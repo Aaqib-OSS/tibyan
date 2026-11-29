@@ -39,16 +39,15 @@
 
 ### التحميل
 
-التطبيق في مرحلة الاختبار:
-
 | المنصة | الرابط |
 |---|---|
-| أندرويد | [اختبار Google Play](https://play.google.com/apps/internaltest/4701465992904267136)، أو APK من [GitHub Releases](https://github.com/helalrules7/tibyan/releases) |
-| آيفون وآيباد | [TestFlight](https://testflight.apple.com/join/gxJ4rrdd) |
-| ماك | من [GitHub Releases](https://github.com/helalrules7/tibyan/releases) |
-| ويندوز ولينكس | من [GitHub Releases](https://github.com/helalrules7/tibyan/releases) (غير موقّعة، **ونحتاج مختبرين**) |
+| أندرويد | [Google Play](https://play.google.com/store/apps/details?id=app.tibyan.tibyan)، أو [AppGallery](https://appgallery.huawei.com/app/C119643893) لأجهزة هواوي، أو APK من [GitHub Releases](https://github.com/helalrules7/tibyan/releases) |
+| آيفون وآيباد | App Store قريبًا، والآن عبر [TestFlight](https://testflight.apple.com/join/gxJ4rrdd) |
+| ماك | Mac App Store قريبًا، والآن من [GitHub Releases](https://github.com/helalrules7/tibyan/releases) |
+| ويندوز | [Microsoft Store](https://apps.microsoft.com/detail/9N944SZ21PTS)، أو المثبّت من [altibyan.app/download](https://altibyan.app/download) |
+| لينكس | مستودع APT الموقّع (أدناه)، أو AppImage من [GitHub Releases](https://github.com/helalrules7/tibyan/releases) |
 
-لتصلك الدعوة عند فتح الاختبار: [altibyan.app/beta](https://altibyan.app/beta)
+كل الروابط في [altibyan.app/download](https://altibyan.app/download)
 
 #### لينكس
 
@@ -93,16 +92,15 @@ sudo apt install tibyan
 
 ### Download
 
-Tibyan is in beta:
-
 | Platform | Link |
 |---|---|
-| Android | [Google Play testing](https://play.google.com/apps/internaltest/4701465992904267136), or the APK on [GitHub Releases](https://github.com/helalrules7/tibyan/releases) |
-| iPhone and iPad | [TestFlight](https://testflight.apple.com/join/gxJ4rrdd) |
-| macOS | [GitHub Releases](https://github.com/helalrules7/tibyan/releases) |
-| Windows and Linux | [GitHub Releases](https://github.com/helalrules7/tibyan/releases) (unsigned, **testers wanted**) |
+| Android | [Google Play](https://play.google.com/store/apps/details?id=app.tibyan.tibyan), [AppGallery](https://appgallery.huawei.com/app/C119643893) on Huawei devices, or the APK on [GitHub Releases](https://github.com/helalrules7/tibyan/releases) |
+| iPhone and iPad | App Store soon; now on [TestFlight](https://testflight.apple.com/join/gxJ4rrdd) |
+| macOS | Mac App Store soon; now on [GitHub Releases](https://github.com/helalrules7/tibyan/releases) |
+| Windows | [Microsoft Store](https://apps.microsoft.com/detail/9N944SZ21PTS), or the installer at [altibyan.app/download](https://altibyan.app/download) |
+| Linux | The signed APT repository (below), or the AppImage on [GitHub Releases](https://github.com/helalrules7/tibyan/releases) |
 
-Get an invite when testing opens: [altibyan.app/beta](https://altibyan.app/beta)
+Every link: [altibyan.app/download](https://altibyan.app/download)
 
 #### Linux
 
