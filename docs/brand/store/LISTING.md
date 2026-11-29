@@ -301,5 +301,5 @@ Tibyan collects no personal data and works locally on your device wherever possi
    - **Android Phone (1080×2400):** `docs/brand/store/screenshots/android_phone/`
    - **Android Tablet 7" (1200×1920):** `docs/brand/store/screenshots/android_tablet_7/`
    - **Android Tablet 10" (1600×2560):** `docs/brand/store/screenshots/android_tablet_10/`
-   - **Wear OS (Google Play):** `docs/brand/play/wear/` (`wear-tile.png`, `wear-misbaha.png`).
+   - **Wear OS (Google Play):** `docs/brand/store/screenshots/wear_os/<ar|en>/454x454/` (real emulator captures).
    - **Apple Watch (App Store):** `docs/brand/appstore/watch/`.

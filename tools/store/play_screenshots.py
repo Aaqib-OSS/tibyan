@@ -19,7 +19,8 @@ import urllib.parse
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from play_upload import API, KEY, PACKAGE, UPLOAD, call, token  # noqa: E402
 
-TYPES = ('phoneScreenshots', 'sevenInchScreenshots', 'tenInchScreenshots')
+TYPES = ('phoneScreenshots', 'sevenInchScreenshots', 'tenInchScreenshots',
+         'wearScreenshots')
 
 
 def main():
@@ -28,9 +29,11 @@ def main():
     p.add_argument('--type', default='phoneScreenshots', choices=TYPES)
     p.add_argument('--dir', action='append', default=[],
                    help='language=folder, e.g. ar=out/play-phone/ar')
-    p.add_argument('--pick', default='', help='image names without .jpg, in order')
+    p.add_argument('--pick', default='', help='image names without the extension, in order')
+    p.add_argument('--ext', default='jpg', choices=('jpg', 'png'))
     p.add_argument('--key', default=KEY)
     a = p.parse_args()
+    mime = 'image/png' if a.ext == 'png' else 'image/jpeg'
 
     tok = token(a.key)
     base = f'{API}/{PACKAGE}/edits'
@@ -57,19 +60,19 @@ def main():
             call('DELETE', e, tok)
             sys.exit(f'no {lang} listing (have {langs}); nothing changed')
         for name in pick:
-            if not os.path.exists(os.path.join(dirs[lang], f'{name}.jpg')):
+            if not os.path.exists(os.path.join(dirs[lang], f'{name}.{a.ext}')):
                 call('DELETE', e, tok)
-                sys.exit(f'missing {dirs[lang]}/{name}.jpg; nothing changed')
+                sys.exit(f'missing {dirs[lang]}/{name}.{a.ext}; nothing changed')
 
     for lang, folder in dirs.items():
         call('DELETE', f'{e}/listings/{lang}/{a.type}', tok)
         for name in pick:
-            with open(os.path.join(folder, f'{name}.jpg'), 'rb') as f:
+            with open(os.path.join(folder, f'{name}.{a.ext}'), 'rb') as f:
                 data = f.read()
             q = urllib.parse.urlencode({'uploadType': 'media'})
             call('POST', f'{UPLOAD}/{PACKAGE}/edits/{edit}/listings/{lang}/{a.type}?{q}',
-                 tok, data=data, headers={'Content-Type': 'image/jpeg'})
-            print(f'  {lang} {a.type} {name}.jpg')
+                 tok, data=data, headers={'Content-Type': mime})
+            print(f'  {lang} {a.type} {name}.{a.ext}')
     call('POST', f'{e}:validate', tok)
     call('POST', f'{e}:commit', tok)
     print('committed')

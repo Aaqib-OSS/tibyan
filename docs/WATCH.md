@@ -92,7 +92,15 @@ The archive holds `Runner.app/Watch/TibyanWatch.app` with
 1. Build: `cd android && ./gradlew :wear:bundleRelease` (signed with the
    phone's upload key from `android/key.properties`).
 2. Play Console > Test and release > Advanced settings > Form factors > add
-   Wear OS; accept the Wear OS review rules (Ahmed); add the Wear
-   screenshots from `docs/brand/play/wear/`.
-3. Upload the wear bundle to the Wear OS track (internal testing first).
+   Wear OS; accept the Wear OS review rules (Ahmed).
+3. Screenshots: real captures only (Play's Wear review checks them against
+   the app). `docs/brand/store/src/templates/capture_wear.py` takes them on
+   a round Wear emulator with the debug wear APK, into
+   `docs/brand/store/screenshots/wear_os/`; upload them with
+   `python3 tools/store/play_screenshots.py --type wearScreenshots --ext png
+   --dir ar=…/wear_os/ar/454x454 --dir en-US=…/wear_os/en/454x454
+   --pick 01_wird,02_misbaha,03_tile`.
+4. Upload the wear bundle to the Wear OS track (`wear:production`), e.g.
+   `python3 tools/play_upload.py build/wear/outputs/bundle/release/wear-release.aab
+   --track wear:production --name "Wear 1.2 (900003)"`.
    Its `versionCode` (900001 and up) must differ from every phone build.

@@ -40,7 +40,7 @@
 - **صور شاشة تابلت 10 بوصة (10-inch Tablet Screenshots):**
   المجلد `docs/brand/store/screenshots/android_tablet_10/` (8 صور).
 - **صور شاشة ساعة Wear OS:**
-  المجلد `docs/brand/play/wear/` (`wear-tile.png` و `wear-misbaha.png`).
+  المجلد `docs/brand/store/screenshots/wear_os/<ar|en>/454x454/` (لقطات حقيقية من المحاكي).
 
 ### 2. الحقول النصية (أدخلها في المتجر الرئيسي)
 ارجع إلى ملف `docs/brand/store/LISTING.md` لنسخ النصوص:
@@ -77,7 +77,7 @@
 - **صور شاشة Mac (2880×1800):**
   المجلد `docs/brand/store/screenshots/mac/` (8 صور).
 - **صور شاشة Apple Watch (Watch Ultra / Series 10):**
-  المجلد `docs/brand/appstore/watch/` و `docs/brand/play/wear/`.
+  المجلد `docs/brand/appstore/watch/` و `docs/brand/store/screenshots/wear_os/`.
 - **فيديو معاينة التطبيق (App Preview):** لا تَرفع أي فيديو لـ Apple. `preview_30s_portrait.mp4` فيه «مجاني · غير ربحي» وأسماء منصات أخرى ويخالف 2.3.10 و2.3.14.
 - **صور شاشة Mac البديلة:** `docs/brand/store/templates/mac/2880x1800/` (01 إلى 10).
 

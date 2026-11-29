@@ -49,7 +49,7 @@ python3 tools/store/play_screenshots.py --type phoneScreenshots \
   --pick 01,02,03,04,05,06,07,08
 ```
 
-Use `sevenInchScreenshots` and `tenInchScreenshots` for the tablet sets. The script replaces every image of that type in each language you list, then commits the edit.
+Use `sevenInchScreenshots` and `tenInchScreenshots` for the tablet sets, and `wearScreenshots --ext png` for the watch (see `docs/WATCH.md`). The script replaces every image of that type in each language you list, then commits the edit.
 
 ## In the repo
 

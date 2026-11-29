@@ -142,7 +142,7 @@
 1. **iCloud:** تمت (2026-10-26). مفاتيح iCloud (CloudDocuments، الحاوية `iCloud.app.tibyan.tibyan`) في `ios/Runner/Runner.entitlements` و`macos/Runner/DebugProfile.entitlements` و`macos/Runner/Release.entitlements`، ومعها `applinks:altibyan.app` في iOS. بروفايل الآيفون للمتجر الآن «Tibyan AppStore 2026-10». الشاشة تفحص الإتاحة وقت التشغيل كما هي.
 2. **Google:** تمت. Web Client ID في `~/.config/tibyan/google.env` (سطر `TIBYAN_GOOGLE_SERVER_CLIENT_ID=...`، خارج المستودع). كل بناء يمرّره بـ `--dart-define-from-file=$HOME/.config/tibyan/google.env` (فلاتر يقبل ملف ‎.env مباشرة)، مثلًا: `flutter build appbundle --release --build-number=N --dart-define-from-file=$HOME/.config/tibyan/google.env`. بدونه يبقى Google Drive «غير متاح في هذه النسخة».
 3. **الساعة:** تمت. `ruby tools/apple/add_watch_target.rb --embed` يضبط التوقيع والأيقونة والإصدار (يتبع إصدار فلاتر تلقائيًا). التفاصيل في `docs/WATCH.md`.
-4. **Wear OS:** صور الشاشة جاهزة في `docs/brand/play/wear/`. الباقي: `cd android && ./gradlew :wear:bundleRelease` ورفعه لمسار Wear OS الداخلي (حين يطلب أحمد)، وقبول أحمد لشروط مراجعة Wear OS في Play.
+4. **Wear OS:** تمت. صور الشاشة لقطات حقيقية من المحاكي في `docs/brand/store/screenshots/wear_os/` (`docs/brand/store/src/templates/capture_wear.py`)، والبناء على مسار Wear OS في Play (الخطوات في `docs/WATCH.md`).
 5. **الرفع:** أرشيف iOS وmacOS ورفعهما (طريقة الرفع في الذاكرة وملف handoff)، وحزمة أندرويد إلى Play الداخلي. فقط حين يطلب أحمد.
 6. **التحقق:** على الآيفون من TestFlight مع الساعة: المسبحة على الساعة تضيف للهاتف، وورد اليوم يظهر، والمزامنة تعمل بين الآيفون والماك عبر iCloud، وبين جهازي أندرويد عبر Google Drive.
 
