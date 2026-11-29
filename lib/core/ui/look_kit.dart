@@ -818,10 +818,14 @@ class _Rail extends StatelessWidget {
                   ),
                 ),
                 // A short window has less height than every destination:
-                // the rest scrolls, settings stay pinned below it.
+                // the rest scrolls, settings stay pinned below it. Not the
+                // screen's primary scroll view: on a tablet the page beside
+                // the rail is, and a scrollbar can't follow a controller
+                // shared by both.
                 Expanded(
                   child: SingleChildScrollView(
                     key: const ValueKey('rail-list'),
+                    primary: false,
                     padding: compact
                         ? const EdgeInsets.fromLTRB(12, 0, 12, 8)
                         : const EdgeInsets.fromLTRB(16, 0, 16, 8),

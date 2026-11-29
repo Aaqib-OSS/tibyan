@@ -15,6 +15,7 @@ import 'package:tibyan/core/theme/theme_registry.dart';
 import 'package:tibyan/core/theme/theme_tokens.dart';
 import 'package:tibyan/features/hifz/hifz_providers.dart';
 import 'package:tibyan/core/ui/look_kit.dart';
+import 'package:tibyan/core/ui/responsive.dart';
 import 'package:tibyan/core/ui/surah_name.dart';
 import 'package:tibyan/features/home/home_screen.dart';
 import 'package:tibyan/features/home/next_prayer_card.dart';
@@ -84,6 +85,8 @@ void main() {
           bookmarkSetsProvider.overrideWith((ref) => Stream.value(const [])),
         ],
         child: MaterialApp(
+          // The app's own: scrollbars on tablets too.
+          scrollBehavior: const AppScrollBehavior(),
           locale: Locale(english ? 'en' : 'ar'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -159,6 +162,40 @@ void main() {
         }
       }
     }
+  }
+
+  // A tablet shows the side rail beside the page. On Android and iOS a
+  // vertical scroll view without its own controller takes the screen's
+  // PrimaryScrollController, so only one of the two may: the tablet
+  // scrollbar asserts on a controller attached to two scroll views as soon
+  // as the page scrolls.
+  for (final size in const [Size(600, 960), Size(1376, 1032)]) {
+    final tag = '${size.width.toInt()}x${size.height.toInt()}';
+    testWidgets('tablet: the rail and the page keep apart scrolling: $tag', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        size: size,
+        scale: 1,
+        style: InterfaceStyle.handasi,
+        elderly: false,
+        english: false,
+      );
+      final rail = find.byKey(const ValueKey('rail-list'));
+      expect(rail, findsOneWidget);
+      final primary = PrimaryScrollController.maybeOf(tester.element(rail));
+      expect(primary?.positions.length ?? 0, lessThanOrEqualTo(1));
+      final page = find
+          .descendant(
+            of: find.byType(HomeScreen),
+            matching: find.byType(ListView),
+          )
+          .first;
+      await tester.drag(page, const Offset(0, -400), warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull);
+    });
   }
 
   // The desktop's default window (1280×820, less its title bar): the
