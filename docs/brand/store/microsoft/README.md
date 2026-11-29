@@ -6,7 +6,7 @@ Listing artwork, tiles, screenshots, and the trailer for «تبيان - القر
 |---|---|
 | `art/` | Poster (2:3), box art (1:1), super hero art (16:9, no title), branded key art, titled hero, featured square. `_preview.png` shows them all. |
 | `tiles/` | App tile icons at 71, 150 and 300 px. |
-| `screenshots/` | Desktop screenshots, 2880×1800, from the macOS App Store listing. |
+| `screenshots/` | Desktop screenshots, 2880×1800 PNG, Arabic (`ar-NN`) and English (`en-NN`), in a plain window. They are made by `tools/store/` (see its README). |
 | `video/tibyan-trailer-store.mp4` | 1920×1080 H.264 trailer. It has a silent AAC track, which Partner Center needs before it will process the upload. It has no music. |
 
 ## Regenerating
