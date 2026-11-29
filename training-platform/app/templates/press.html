@@ -18,6 +18,7 @@
   ('qibla', 'بوصلة القبلة', 'The qibla compass'),
   ('hifz-map', 'خريطة الحفظ', 'The memorization map'),
   ('home-layli', 'النمط الليلي', 'The night style'),
+  ('desktop-home', 'الرئيسية على الحاسوب', 'Home on desktop'),
   ('desktop-spread', 'الصفحتان المتقابلتان على الحاسوب', 'Two-page spread on desktop'),
 ] %}
     <article class="policy" aria-labelledby="press-title">
@@ -53,7 +54,7 @@
         <p>{{ 'لقطات حقيقية من الإصدار الحالي. اضغط على اللقطة لفتحها بحجمها الكامل.' if ar else 'Real screenshots from the current version. Click one to open it at full size.' }}</p>
         <ul class="press-grid press-shots">
           {% for name, ar_cap, en_cap in shots %}
-          <li><a href="/static/screens/{{ name }}.webp" download><img src="/static/screens/{{ name }}.webp?v={{ asset_v }}" alt="{{ ar_cap if ar else en_cap }}" loading="lazy"{% if name == 'desktop-spread' %} class="is-wide"{% endif %}><span>{{ ar_cap if ar else en_cap }}</span></a></li>
+          <li><a href="/static/screens/{{ name }}.webp" download><img src="/static/screens/{{ name }}.webp?v={{ asset_v }}" alt="{{ ar_cap if ar else en_cap }}" loading="lazy"{% if name in ('desktop-spread', 'desktop-home') %} class="is-wide"{% endif %}><span>{{ ar_cap if ar else en_cap }}</span></a></li>
           {% endfor %}
         </ul>
       </section>

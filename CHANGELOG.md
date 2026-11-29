@@ -6,13 +6,23 @@ All notable changes to Tibyan are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.0.2] (build 63) - 2026-11-29
+
 ### Added
-- Misbaha: a true 3D rendering. A misbaha of 33 beads lies on a surface, lit per pixel with soft and contact shadows; the imam and its tassel travel round with the beads and cross the gap by themselves at each lap's end.
-- Misbaha: three new bead materials (rosewood, turquoise, yusr) beside amber, wood and pearl, each with its own surface, thread and metal.
-- Misbaha: bead sounds per material (four variants of a count, two of the lap's end), synthesized in the project.
+- Desktop: the app can keep running in the background after its window closes (next to the clock, or in the Mac's menu bar), so the adhan and reminders still come. It asks on the first close while an alert is on.
+- Desktop: «على الكمبيوتر» under «المظهر»: what closing and minimising the window do, and opening at login.
+- macOS: ⌘Q asks first while an alert is on (logging out or shutting down never waits).
+- Windows: khatma, Friday Surah Al-Kahf, weekly report and occasion reminders.
+- Windows and Linux: the salawat reminder plays.
 
 ### Changed
-- Misbaha: the true 3D rendering is the default where fragment shaders work; a reader's own choice is kept, and the suggested look is used automatically elsewhere. Nothing is repainted while nothing moves.
+- Home: the sections as a mosaic on wide windows (المصحف large, الاستماع wide) and as medallions on phones; no «الأقسام» heading.
+- Cards: soft shadows and the interface style's emblem on the home and settings cards.
+- Desktop: a one-colour tray icon without a background (a template image in the Mac's menu bar).
+- Huawei: the full-screen adhan over the lock screen.
+
+### Fixed
+- Linux: prayer alerts are planned and the adhan plays; reminders show while the app runs.
 
 ## [1.0.1] (build 62) - 2026-11-25
 
@@ -569,7 +579,8 @@ Phase 0: foundation. No Quran or religious text appears in this release.
 4. Switch the language to English and back to Arabic; the layout should flip direction.
 5. Close and reopen the app: every choice should be kept.
 
-[Unreleased]: https://github.com/helalrules7/tibyan/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/helalrules7/tibyan/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/helalrules7/tibyan/compare/v0.9.0...v1.0.2
 [0.9.0]: https://github.com/helalrules7/tibyan/compare/v0.8.7...v0.9.0
 [0.8.7]: https://github.com/helalrules7/tibyan/compare/v0.8.6...v0.8.7
 [0.8.6]: https://github.com/helalrules7/tibyan/compare/v0.8.2...v0.8.6

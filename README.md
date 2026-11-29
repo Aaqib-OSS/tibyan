@@ -148,6 +148,8 @@ Manual steps are at [apt.altibyan.app](https://apt.altibyan.app). For other dist
 | <img src="docs/screenshots/adhkar.webp" width="230" alt="Morning and evening adhkar"> | <img src="docs/screenshots/my-prayers.webp" width="230" alt="My prayers log"> | <img src="docs/screenshots/home.webp" width="230" alt="Home screen"> |
 | الأذكار · Adhkar | صلواتي · My prayers | الرئيسية · Home |
 
+<p align="center"><img src="docs/screenshots/desktop-home.webp" width="820" alt="Home on desktop"><br>الرئيسية على الحاسوب · Home on desktop</p>
+
 <p align="center"><img src="docs/screenshots/desktop-spread.webp" width="820" alt="Two facing pages on desktop"><br>صفحتان متقابلتان على الحاسوب · Two facing pages on desktop</p>
 
 ---
