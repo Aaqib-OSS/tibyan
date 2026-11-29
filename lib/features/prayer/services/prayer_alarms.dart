@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../../core/platform/in_app_notices.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../mushaf/presentation/widgets/illuminated_frame.dart'
     show NumberFormatter;
@@ -106,7 +107,8 @@ String? adhanSlugFor(
 ///   service (MediaSession, «إيقاف», the power key stops it). Without the
 ///   exact-alarm permission it falls back to a notification with the tone.
 /// - Windows: scheduled toasts as a fallback for the tray's adhan.
-/// - Linux: the tray plays it; no system schedule.
+/// - Linux: no system schedule: the running app shows the alerts itself
+///   ([InAppNotices]) and the tray plays the adhan.
 class PrayerAlarms {
   PrayerAlarms({
     required this.plugin,
@@ -262,7 +264,9 @@ class PrayerAlarms {
     }
     final place = s.place;
     final fln = await plugin();
-    if (fln != null) {
+    final inApp = Platform.isLinux ? InAppNotices.instance : null;
+    inApp?.cancelWhere((id) => id >= prayerIdBase && id < prayerIdLimit);
+    if (fln != null && inApp == null && !Platform.isLinux) {
       final pending = await fln.pendingNotificationRequests();
       for (final r in pending) {
         if (r.id >= prayerIdBase && r.id < prayerIdLimit) {
@@ -312,6 +316,18 @@ class PrayerAlarms {
             prayerAt: a.prayerAt,
             shortFiles: shortFiles[a.prayer] ?? const [],
             inUse: s.inUse.name,
+          ),
+        );
+        continue;
+      }
+      if (inApp != null) {
+        inApp.schedule(
+          InAppNotice(
+            id: a.id,
+            at: a.at,
+            title: t.title,
+            body: t.body,
+            payload: alertPayload(a),
           ),
         );
         continue;

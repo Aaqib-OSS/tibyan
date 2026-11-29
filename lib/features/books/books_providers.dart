@@ -224,9 +224,7 @@ class BookDownloads extends Notifier<Map<String, PackProgress>> {
   }
 
   Future<void> start(BookPackSpec spec) async {
-    final l = lookupAppLocalizations(
-      ref.read(settingsProvider).resolvedLocale,
-    );
+    final l = lookupAppLocalizations(ref.read(settingsProvider).resolvedLocale);
     state = {
       ...state,
       spec.id: PackProgress(PackPhase.downloading, total: spec.bytes),

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/ui/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../khatma/khatma_providers.dart' show reminderSchedulerProvider;
+import '../../settings/desktop_background.dart';
 import '../data/adhan_catalog.dart';
 import '../data/adhan_downloads.dart';
 import '../domain/prayer_settings.dart';
@@ -94,7 +95,12 @@ Future<void> enablePrayerTimes(BuildContext context, WidgetRef ref) async {
       if (open == true) await native.requestExact();
     }
   }
-  if (PrayerDesktop.supported && !s.desktopAsked && context.mounted) {
+  // The desktop: keep the app in the tray so the full adhan plays (the
+  // general «البقاء في الخلفية»; asked here once, unless already chosen).
+  if (PrayerDesktop.supported &&
+      !s.desktopAsked &&
+      ref.read(desktopBackgroundProvider).close == CloseAction.ask &&
+      context.mounted) {
     final yes = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -113,10 +119,12 @@ Future<void> enablePrayerTimes(BuildContext context, WidgetRef ref) async {
         ],
       ),
     );
-    final on = yes == true;
-    await ctrl.update(
-      (x) => x.copyWith(desktopAsked: true, tray: on, launchAtLogin: on),
-    );
-    if (on) await ref.read(prayerDesktopProvider).setLaunchAtLogin(true);
+    await ctrl.update((x) => x.copyWith(desktopAsked: true));
+    // «ليس الآن»: asked again the first time the window is closed.
+    if (yes == true) {
+      await ref
+          .read(desktopBackgroundProvider.notifier)
+          .choose(CloseAction.background);
+    }
   }
 }

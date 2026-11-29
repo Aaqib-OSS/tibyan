@@ -21,14 +21,13 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
-import 'features/prayer/domain/prayer_settings.dart' show PrayerSettings;
-import 'features/prayer/prayer_providers.dart' show prayerSettingsKey;
 import 'features/prayer/data/adhan_downloads.dart';
 import 'features/adhkar/presentation/adhkar_screen.dart' show adhkarLocation;
 import 'features/prayer/presentation/prayer_times_screen.dart'
     show prayerTimesLocation;
 import 'features/prayer/services/prayer_runtime.dart';
 import 'features/group_khatma/data/group_khatma_api.dart';
+import 'features/settings/desktop_background.dart';
 import 'features/settings/report/problem_report.dart';
 import 'core/crash/crash_reporting.dart';
 import 'core/crash/native_diagnostics.dart';
@@ -37,6 +36,8 @@ import 'core/db/user_database.dart';
 import 'core/downloads/background_downloads.dart';
 import 'core/flags/feature_flags.dart';
 import 'core/platform/app_shortcuts.dart';
+import 'core/platform/in_app_notices.dart';
+import 'core/ui/responsive.dart' show isDesktopPlatform;
 import 'core/perf/startup_marks.dart';
 import 'core/review/review_prompt.dart';
 import 'core/router/app_router.dart';
@@ -103,13 +104,17 @@ Future<void> main([List<String> args = const []]) async {
   final prefs = await SharedPreferences.getInstance();
   // On the desktop: the window's size and place, as last left.
   // Started at login (`--tray`, the Store build's StartupTask and the Run
-  // key / autostart entry): hidden in the tray, when the tray is on.
-  final prayerPrefs = PrayerSettings.decode(prefs.getString(prayerSettingsKey));
-  await DesktopWindow.init(
-    prefs,
-    title: 'Tibyan',
-    hidden: args.contains('--tray') && prayerPrefs.enabled && prayerPrefs.tray,
-  );
+  // key / autostart entry): only when «التشغيل عند بدء الجهاز» is on (the
+  // Store's StartupTask runs whatever the switch says), hidden in the tray
+  // when there is one.
+  final atLogin = args.contains('--tray') && isDesktopPlatform;
+  var hidden = false;
+  if (atLogin) {
+    final bg = readDesktopBackground(prefs);
+    if (!bg.launchAtLogin) exit(0);
+    hidden = desktopTrayWanted(bg);
+  }
+  await DesktopWindow.init(prefs, title: 'Tibyan', hidden: hidden);
   startupMark('prefs+window');
   final content = await ContentDatabase.openBundled(rootBundle);
   final packRoot = await getApplicationSupportDirectory();
@@ -119,6 +124,11 @@ Future<void> main([List<String> args = const []]) async {
   );
 
   startupMark('content-db+dirs');
+  final reminders = LocalReminderScheduler();
+  // Linux has no system schedule: the running app shows the reminders.
+  if (defaultTargetPlatform == TargetPlatform.linux) {
+    InAppNotices.instance = InAppNotices(show: reminders.showNow);
+  }
   final container = ProviderContainer(
     overrides: [
       themeRegistryProvider.overrideWithValue(registry),
@@ -129,7 +139,7 @@ Future<void> main([List<String> args = const []]) async {
       packRootProvider.overrideWithValue(packRoot),
       timingOverridesProvider.overrideWithValue(timing),
       wordTimingPacksProvider.overrideWithValue(words),
-      reminderSchedulerProvider.overrideWithValue(LocalReminderScheduler()),
+      reminderSchedulerProvider.overrideWithValue(reminders),
       // No widgets (and no home_widget calls) on Windows and Linux.
       homeWidgetSyncProvider.overrideWithValue(homeWidgetSyncFor()),
     ],
@@ -196,6 +206,7 @@ Future<void> main([List<String> args = const []]) async {
   _startLiveActivity(container);
   _startKhatma(container);
   _startPrayer(container);
+  DesktopBackgroundRuntime(container).start();
   // Windows installer builds: check for a new Setup.exe (no-op elsewhere).
   windowsUpdater.start();
   startupMark('main-done');
@@ -360,6 +371,10 @@ void _startKhatma(ProviderContainer container) {
   }
 
   unawaited(refresh());
+  // Kept in the tray for days: the rolling reminders are made again.
+  if (isDesktopPlatform) {
+    Timer.periodic(PrayerRuntime.replanEvery, (_) => unawaited(refresh()));
+  }
   unawaited(container.read(reviewPromptProvider).noteLaunch());
   AppLifecycleListener(
     onResume: refresh,
@@ -476,7 +491,13 @@ void _startKhatma(ProviderContainer container) {
       container.read(settingsProvider),
     ).catchError((_) {}),
   );
-  reminders.onTap = (payload) => open(Uri.tryParse(payload));
+  reminders.onTap = (payload) {
+    // Tapped while the window was closed into the tray: it comes back.
+    if (isDesktopPlatform) {
+      unawaited(container.read(prayerDesktopProvider).showWindow());
+    }
+    open(Uri.tryParse(payload));
+  };
   unawaited(
     reminders
         .launchPayload()

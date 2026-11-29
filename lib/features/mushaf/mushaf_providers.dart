@@ -311,9 +311,8 @@ class PageDownloadController extends Notifier<PackProgress> {
     return const PackProgress(PackPhase.idle);
   }
 
-  AppLocalizations get _l => lookupAppLocalizations(
-    ref.read(settingsProvider).resolvedLocale,
-  );
+  AppLocalizations get _l =>
+      lookupAppLocalizations(ref.read(settingsProvider).resolvedLocale);
 
   Future<void> start() async {
     final edition = ref.read(chosenEditionProvider);
@@ -389,9 +388,7 @@ class EditionDownload extends Notifier<PackProgress> {
       received: state.received,
       total: state.total,
     );
-    final l = lookupAppLocalizations(
-      ref.read(settingsProvider).resolvedLocale,
-    );
+    final l = lookupAppLocalizations(ref.read(settingsProvider).resolvedLocale);
     await ref
         .read(backgroundPacksProvider)
         .enqueue(_spec, editionName(l, edition));

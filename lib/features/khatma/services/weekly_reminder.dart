@@ -1,4 +1,3 @@
-
 import '../../../core/settings/app_settings.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/weekly_report.dart';

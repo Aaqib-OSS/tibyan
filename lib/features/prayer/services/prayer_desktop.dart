@@ -10,10 +10,10 @@ import '../../../core/platform/app_store.dart';
 import '../../../core/ui/responsive.dart';
 import 'prayer_native.dart';
 
-/// The desktop side of prayer times: a tray icon (closing the window keeps
-/// the app there, so the tray can play the full adhan) and launch at
-/// login. Both are asked for when prayer times are switched on.
-class PrayerDesktop with TrayListener, WindowListener {
+/// The desktop's tray icon and launch at login. With «البقاء في الخلفية»
+/// (lib/features/settings/desktop_background.dart) closing the window
+/// leaves the app here, so the adhan and the reminders still come.
+class PrayerDesktop with TrayListener {
   PrayerDesktop(this.native);
 
   final PrayerNative native;
@@ -32,32 +32,67 @@ class PrayerDesktop with TrayListener, WindowListener {
 
   static bool get supported => isDesktopPlatform;
 
-  /// Shows or removes the tray icon; with it, closing the window hides it.
+  /// The app is ending by the reader's own choice (the tray's «إنهاء», or
+  /// an answer already given): nothing asks again.
+  static bool quitting = false;
+
+  bool get trayShown => _tray;
+
+  /// Shows or removes the tray icon.
   Future<void> setTray(bool on) async {
     if (!supported || on == _tray) return;
     _tray = on;
     try {
       if (on) {
-        await trayManager.setIcon(
-          Platform.isWindows
-              ? 'assets/prayer/tray.ico'
-              : 'assets/prayer/tray.png',
-        );
+        await _setIcon();
         if (!Platform.isLinux) await trayManager.setToolTip(tooltip);
         await _menu();
         if (!_listening) {
           trayManager.addListener(this);
-          windowManager.addListener(this);
           _listening = true;
         }
-        await windowManager.setPreventClose(true);
       } else {
         await trayManager.destroy();
-        // macOS keeps its own hide-on-close (DesktopWindow).
-        if (!Platform.isMacOS) await windowManager.setPreventClose(false);
       }
     } catch (_) {
       _tray = false;
+    }
+  }
+
+  /// The wordmark alone, in one colour, like the system's own icons: a
+  /// template image on the Mac (the menu bar tints it), dark or light on
+  /// Windows as the taskbar is, light on Linux (its panels are dark).
+  Future<void> _setIcon() async {
+    if (Platform.isMacOS) {
+      await trayManager.setIcon(
+        'assets/prayer/tray_mac.png',
+        isTemplate: true,
+        iconSize: 22,
+      );
+    } else if (Platform.isWindows) {
+      await trayManager.setIcon(
+        await _windowsLightTaskbar()
+            ? 'assets/prayer/tray_light.ico'
+            : 'assets/prayer/tray_dark.ico',
+      );
+    } else {
+      await trayManager.setIcon('assets/prayer/tray_linux.png');
+    }
+  }
+
+  /// Windows: whether the taskbar is light («SystemUsesLightTheme»);
+  /// unknown counts as dark, the older default.
+  static Future<bool> _windowsLightTaskbar() async {
+    try {
+      final r = await Process.run('reg', [
+        'query',
+        r'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize',
+        '/v',
+        'SystemUsesLightTheme',
+      ]);
+      return RegExp(r'0x0*1\b').hasMatch('${r.stdout}');
+    } catch (_) {
+      return false;
     }
   }
 
@@ -95,23 +130,34 @@ class PrayerDesktop with TrayListener, WindowListener {
     }
   }
 
-  @override
-  void onWindowClose() {
-    // With the tray on, the window hides and the app stays to play the
-    // adhan (macOS hides it already).
-    if (_tray && !Platform.isMacOS) unawaited(windowManager.hide());
+  /// Brings the window back (and the Mac's Dock icon with it).
+  Future<void> showWindow() => _show();
+
+  /// Hides the window; the app keeps running in the tray (on the Mac it
+  /// leaves the Dock too, staying in the menu bar).
+  Future<void> hideToTray() async {
+    await windowManager.hide();
+    if (Platform.isMacOS) await windowManager.setSkipTaskbar(true);
   }
 
   Future<void> _show() async {
+    if (Platform.isMacOS) await windowManager.setSkipTaskbar(false);
+    if (await windowManager.isMinimized()) await windowManager.restore();
     await windowManager.show();
     await windowManager.focus();
   }
 
-  Future<void> _quit() async {
-    await trayManager.destroy();
+  /// Ends the app (the tray's «إنهاء», or closing with «إغلاق تمامًا»).
+  Future<void> quit() async {
+    quitting = true;
+    try {
+      await trayManager.destroy();
+    } catch (_) {}
     await windowManager.setPreventClose(false);
     await windowManager.destroy();
   }
+
+  Future<void> _quit() => quit();
 
   /// Starts the app when the user logs in (hidden in the tray).
   Future<bool> setLaunchAtLogin(bool on) async {

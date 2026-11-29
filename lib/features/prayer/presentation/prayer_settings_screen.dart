@@ -15,6 +15,7 @@ import '../data/adhan_catalog.dart';
 import '../data/adhan_downloads.dart';
 import '../domain/prayer_settings.dart';
 import '../prayer_providers.dart';
+import '../../settings/desktop_background.dart';
 import '../services/prayer_desktop.dart';
 import '../services/prayer_runtime.dart';
 import 'adhan_library_screen.dart' show MuezzinAvatar;
@@ -478,29 +479,7 @@ class PrayerSettingsScreen extends ConsumerWidget {
                     ),
                     if (PrayerDesktop.supported) ...[
                       header(l.prayerSectionDesktop),
-                      SwitchListTile(
-                        key: const ValueKey('prayer-tray'),
-                        title: Text(l.prayerTray),
-                        subtitle: Text(l.prayerTrayNote),
-                        value: s.tray,
-                        onChanged: (v) =>
-                            ctrl.update((x) => x.copyWith(tray: v)),
-                      ),
-                      SwitchListTile(
-                        key: const ValueKey('prayer-login'),
-                        title: Text(l.prayerLaunchAtLogin),
-                        value: s.launchAtLogin,
-                        onChanged: (v) async {
-                          final ok = await ref
-                              .read(prayerDesktopProvider)
-                              .setLaunchAtLogin(v);
-                          if (ok) {
-                            await ctrl.update(
-                              (x) => x.copyWith(launchAtLogin: v),
-                            );
-                          }
-                        },
-                      ),
+                      const DesktopBackgroundTiles(),
                     ],
                   ],
                 ),

@@ -126,6 +126,12 @@ jobs:
           tar -tzf tibyan-linux-x64.tar.gz | grep -q '^./tibyan$'
           # Sentry execs it; 0644 gave "failed to spawn ... Permission denied".
           tar -tvzf tibyan-linux-x64.tar.gz | grep -E '^-rwxr-xr-x .* \./lib/crashpad_handler$'
+      # Kept a week, to try a branch's app before it is released.
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: tibyan-linux-x64
+          path: tibyan-linux-x64.tar.gz
+          retention-days: 7
 
   windows:
     name: Windows desktop
@@ -147,3 +153,8 @@ jobs:
         run: |
           Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath tibyan-windows-x64.zip
           if (-not (Test-Path build/windows/x64/runner/Release/tibyan.exe)) { exit 1 }
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: tibyan-windows-x64
+          path: tibyan-windows-x64.zip
+          retention-days: 7

@@ -88,9 +88,7 @@ class SemanticDownloadController extends Notifier<PackProgress> {
   }
 
   Future<void> start() async {
-    final l = lookupAppLocalizations(
-      ref.read(settingsProvider).resolvedLocale,
-    );
+    final l = lookupAppLocalizations(ref.read(settingsProvider).resolvedLocale);
     state = PackProgress(
       PackPhase.downloading,
       received: state.received,

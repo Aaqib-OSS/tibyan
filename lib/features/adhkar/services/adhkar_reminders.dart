@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../../core/platform/in_app_notices.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../prayer/data/adhan_catalog.dart';
 import '../../prayer/data/adhan_downloads.dart';
@@ -100,6 +101,39 @@ class AdhkarReminders {
   }
 
   Future<void> sync(AdhkarSettings s, AppLocalizations l) async {
+    // Linux: the running app shows them itself, every day.
+    final inApp = !kIsWeb && Platform.isLinux ? InAppNotices.instance : null;
+    if (inApp != null) {
+      inApp.cancelWhere((id) => id == adhkarMorningId || id == adhkarEveningId);
+      final now = tz.TZDateTime.now(tz.local);
+      void daily(int id, int minute, String title, AdhkarTime t) =>
+          inApp.schedule(
+            InAppNotice(
+              id: id,
+              at: nextAt(minute, now),
+              title: title,
+              payload: adhkarPayload(t),
+              daily: true,
+            ),
+          );
+      if (s.morningOn) {
+        daily(
+          adhkarMorningId,
+          s.morningAt,
+          l.adhkarMorningNotice,
+          AdhkarTime.morning,
+        );
+      }
+      if (s.eveningOn) {
+        daily(
+          adhkarEveningId,
+          s.eveningAt,
+          l.adhkarEveningNotice,
+          AdhkarTime.evening,
+        );
+      }
+      return;
+    }
     final fln = await plugin();
     if (fln == null) return;
     for (final id in [

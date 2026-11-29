@@ -2349,7 +2349,6 @@
   "navGroupPrayer": "الصلاة",
   "navCollapse": "طيّ الشريط الجانبي",
   "navExpand": "توسيع الشريط الجانبي",
-  "homeSections": "الأقسام",
   "homeContinueHint": "تابع من حيث توقفت",
   "interfaceStyleTitle": "شكل الواجهة",
   "interfaceStyleHint": "شكل الرئيسية والفهرس والإعدادات والنوافذ، ولا يغيّر شكل صفحة المصحف",
@@ -4796,5 +4795,65 @@
   "@homeStartButton": {
     "description": "Home arch before any reading: the capsule button's label; opens the mushaf at Al-Fatiha"
   },
-  "adhanPreviewMissing": "صوت المؤذن المختار غير محمّل على الجهاز. حمّله من مكتبة الأذان أولًا."
+  "adhanPreviewMissing": "صوت المؤذن المختار غير محمّل على الجهاز. حمّله من مكتبة الأذان أولًا.",
+  "settingsGroupDesktop": "على الكمبيوتر",
+  "desktopPlaceMac": "في شريط القوائم أعلى الشاشة",
+  "desktopPlaceWindows": "بجانب الساعة",
+  "desktopPlaceLinux": "في شريط النظام",
+  "desktopCloseAskTitle": "إبقاء تبيان يعمل في الخلفية؟",
+  "desktopCloseAskBody": "لديك تنبيهات مفعّلة، مثل الأذان أو الأذكار، ولن تصل إذا أُغلق التطبيق تمامًا. يمكن أن يبقى يعمل {place} ويبدأ مع تشغيل الجهاز، ويمكنك تغيير ذلك من الإعدادات.",
+  "desktopCloseKeep": "إبقاؤه في الخلفية",
+  "desktopCloseQuit": "إغلاقه تمامًا",
+  "@desktopCloseAskBody": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "desktopOnClose": "عند إغلاق النافذة",
+  "desktopCloseBackground": "يبقى يعمل في الخلفية",
+  "desktopCloseBackgroundHint": "تبقى أيقونة تبيان {place}، فيصل الأذان والتذكيرات",
+  "desktopCloseQuitOption": "يُغلق تمامًا",
+  "desktopCloseQuitHint": "ينتهي التطبيق مع النافذة، ولا يُسمع الأذان حتى تفتحه",
+  "desktopCloseAskOption": "يسأل عند الإغلاق",
+  "desktopCloseAskHint": "إذا كان لديك تنبيه مفعّل",
+  "desktopOnMinimize": "عند التصغير",
+  "desktopMinimizeNormal": "يُصغَّر إلى {bar}",
+  "desktopMinimizeTray": "يختفي وتبقى أيقونته {place}",
+  "desktopTaskbar": "شريط المهام",
+  "desktopTaskbarMac": "شريط Dock",
+  "desktopRememberChoice": "تذكّر اختياري",
+  "desktopQuitAskTitle": "إنهاء تبيان؟",
+  "desktopQuitAskBody": "لديك تنبيهات مفعّلة، مثل الأذان أو الأذكار. إذا أُنهي التطبيق فلن يُسمع الأذان حتى تفتحه مرة أخرى. يمكن أن يبقى يعمل {place}.",
+  "@desktopCloseBackgroundHint": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "@desktopMinimizeNormal": {
+    "placeholders": {
+      "bar": {
+        "type": "String"
+      }
+    }
+  },
+  "@desktopMinimizeTray": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "@desktopQuitAskBody": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMushafHint": "القراءة في صفحات المصحف",
+  "homeListenHint": "التلاوات والقرّاء"
 }

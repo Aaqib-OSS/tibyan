@@ -236,7 +236,7 @@ void main() {
 
   testWidgets('home: no assistant tile; it lives in settings', (tester) async {
     await pump(tester, const HomeScreen());
-    expect(find.text('الأقسام'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-sections')), findsOneWidget);
     expect(find.text('المساعد'), findsNothing);
     await pump(tester, const HomeScreen(), english: true);
     expect(find.text('Assistant'), findsNothing);
@@ -247,7 +247,7 @@ void main() {
       final tag = '${style.name} ${night ? 'night' : 'light'}';
       testWidgets('home in $tag', (tester) async {
         await pump(tester, const HomeScreen(), style: style, night: night);
-        expect(find.text('الأقسام'), findsOneWidget);
+        expect(find.byKey(const ValueKey('home-sections')), findsOneWidget);
         expect(lookOf(tester, find.byType(HomeScreen)).style, style);
         expect(tester.takeException(), isNull);
       });

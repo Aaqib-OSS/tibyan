@@ -7,6 +7,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../../core/platform/in_app_notices.dart';
 import '../domain/reminder_plan.dart';
 
 /// A reminder with its text, ready to schedule.
@@ -126,6 +127,8 @@ class LocalReminderScheduler implements ReminderScheduler {
   @override
   Future<bool> hasPermission() async {
     if (!_supported) return false;
+    // Windows and Linux ask nothing before notifying.
+    if (_desktopNoAsk) return true;
     try {
       await _init();
       return switch (defaultTargetPlatform) {
@@ -187,6 +190,7 @@ class LocalReminderScheduler implements ReminderScheduler {
           requestBadgePermission: false,
           requestSoundPermission: false,
         ),
+        linux: LinuxInitializationSettings(defaultActionName: 'Open'),
         windows: WindowsInitializationSettings(
           appName: 'Tibyan',
           appUserModelId: 'AhmedHelal.Tibyan',
@@ -200,15 +204,27 @@ class LocalReminderScheduler implements ReminderScheduler {
     );
   }();
 
-  /// Reminders are scheduled on the phones and the Mac; Windows and Linux
-  /// have no scheduled notifications in the plugin, so there the reminder
-  /// is simply not offered a time to fire.
+  /// Reminders are scheduled by the system on the phones, the Mac and
+  /// Windows (scheduled toasts). Linux has no system schedule: the running
+  /// app shows them itself ([InAppNotices]), so they need it kept in the
+  /// tray.
   bool get _supported => switch (defaultTargetPlatform) {
     TargetPlatform.android ||
     TargetPlatform.iOS ||
-    TargetPlatform.macOS => true,
+    TargetPlatform.macOS ||
+    TargetPlatform.windows => true,
+    TargetPlatform.linux => InAppNotices.instance != null,
     _ => false,
   };
+
+  bool get _desktopNoAsk =>
+      defaultTargetPlatform == TargetPlatform.windows ||
+      defaultTargetPlatform == TargetPlatform.linux;
+
+  /// Linux: the app's own schedule.
+  InAppNotices? get _inApp => defaultTargetPlatform == TargetPlatform.linux
+      ? InAppNotices.instance
+      : null;
 
   @override
   Future<bool> requestPermission() async {
@@ -219,6 +235,7 @@ class LocalReminderScheduler implements ReminderScheduler {
 
   Future<bool> _request() async {
     if (!_supported) return false;
+    if (_desktopNoAsk) return true;
     await _init();
     if (defaultTargetPlatform == TargetPlatform.android) {
       return await _plugin
@@ -244,6 +261,20 @@ class LocalReminderScheduler implements ReminderScheduler {
         false;
   }
 
+  /// Shows [n] now (Linux: an in-app notice whose time came).
+  Future<void> showNow(InAppNotice n) async {
+    await _init();
+    await _plugin.show(
+      id: n.id,
+      title: n.title,
+      body: n.body,
+      notificationDetails: const NotificationDetails(
+        linux: LinuxNotificationDetails(),
+      ),
+      payload: n.payload,
+    );
+  }
+
   @override
   Future<String?> launchPayload() async {
     if (!_supported) return null;
@@ -260,17 +291,29 @@ class LocalReminderScheduler implements ReminderScheduler {
     required String channel,
   }) async {
     if (!_supported) return;
+    bool mine(int id) =>
+        (id >= reminderIdBase && id < reminderIdBase + reminderDaysAhead) ||
+        (id >= khatmaReminderIdBase && id < khatmaReminderIdLimit);
+    final inApp = _inApp;
+    if (inApp != null) {
+      inApp.cancelWhere(mine);
+      for (final n in notices) {
+        inApp.schedule(
+          InAppNotice(
+            id: n.plan.id,
+            at: n.plan.at,
+            title: n.title,
+            body: n.body,
+            payload: n.payload,
+          ),
+        );
+      }
+      return;
+    }
     await _init();
     final pending = await _plugin.pendingNotificationRequests();
     for (final request in pending) {
-      final id = request.id;
-      final legacyReminder =
-          id >= reminderIdBase && id < reminderIdBase + reminderDaysAhead;
-      final khatmaReminder =
-          id >= khatmaReminderIdBase && id < khatmaReminderIdLimit;
-      if (legacyReminder || khatmaReminder) {
-        await _plugin.cancel(id: id);
-      }
+      if (mine(request.id)) await _plugin.cancel(id: request.id);
     }
     final details = NotificationDetails(
       android: AndroidNotificationDetails(
@@ -286,15 +329,21 @@ class LocalReminderScheduler implements ReminderScheduler {
       macOS: const DarwinNotificationDetails(),
     );
     for (final n in notices) {
-      await _plugin.zonedSchedule(
-        id: n.plan.id,
-        scheduledDate: tz.TZDateTime.from(n.plan.at, tz.local),
-        notificationDetails: details,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        title: n.title,
-        body: n.body,
-        payload: n.payload,
-      );
+      try {
+        await _plugin.zonedSchedule(
+          id: n.plan.id,
+          scheduledDate: tz.TZDateTime.from(n.plan.at, tz.local),
+          notificationDetails: details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          title: n.title,
+          body: n.body,
+          payload: n.payload,
+        );
+      } catch (e) {
+        // One the system refused (Windows: a time already past): the
+        // others still go.
+        debugPrint('reminder ${n.plan.id}: $e');
+      }
     }
   }
 
@@ -309,6 +358,13 @@ class LocalReminderScheduler implements ReminderScheduler {
     String channelId = khatmaChannelId,
   }) async {
     if (!_supported) return;
+    final inApp = _inApp;
+    if (inApp != null) {
+      inApp.schedule(
+        InAppNotice(id: id, at: at, title: title, body: body, payload: payload),
+      );
+      return;
+    }
     await _init();
     await _plugin.cancel(id: id);
     await _plugin.zonedSchedule(
@@ -334,6 +390,8 @@ class LocalReminderScheduler implements ReminderScheduler {
   @override
   Future<void> cancelOnce(int id) async {
     if (!_supported) return;
+    final inApp = _inApp;
+    if (inApp != null) return inApp.cancel(id);
     await _init();
     await _plugin.cancel(id: id);
   }

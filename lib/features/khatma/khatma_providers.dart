@@ -390,9 +390,8 @@ class KhatmaService {
   KhatmahStore get _store => _ref.read(khatmahStoreProvider);
   Future<KhatmahBook> get _book => _ref.read(khatmahBookProvider.future);
 
-  AppLocalizations get _l => lookupAppLocalizations(
-    _ref.read(settingsProvider).resolvedLocale,
-  );
+  AppLocalizations get _l =>
+      lookupAppLocalizations(_ref.read(settingsProvider).resolvedLocale);
 
   Day get _today =>
       Day.logical(DateTime.now(), _ref.read(settingsProvider).dayStartHour);
@@ -868,9 +867,7 @@ class KhatmaService {
         statuses.where((status) => status.khatmah.isPrimary).firstOrNull ??
         statuses.firstOrNull;
     final l = _l;
-    final digits = NumberFormatter(
-      _ref.read(settingsProvider).resolvedLocale,
-    );
+    final digits = NumberFormatter(_ref.read(settingsProvider).resolvedLocale);
     final today = _today;
     final upcoming = <Day, PageRange>{};
     if (s != null && !s.complete) {

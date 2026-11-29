@@ -160,8 +160,8 @@ void main() {
 
   testWidgets('home has no Assistant tile; Settings keeps it', (tester) async {
     await start(tester, '/');
-    await settle(tester, find.text('الأقسام'));
-    expect(find.text('الأقسام'), findsOneWidget);
+    await settle(tester, find.byKey(const ValueKey('home-sections')));
+    expect(find.byKey(const ValueKey('home-sections')), findsOneWidget);
     expect(find.text('المساعد'), findsNothing);
   });
 

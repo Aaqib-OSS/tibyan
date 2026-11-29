@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/settings/settings_controller.dart';
 import '../../core/theme/interface_style.dart';
-import '../../core/theme/ornaments.dart';
 import '../../core/ui/look_kit.dart';
+import '../../core/ui/look_tile.dart';
 import '../../l10n/app_localizations.dart';
 import 'settings_catalog.dart';
 import '../../core/ui/responsive.dart';
@@ -209,149 +209,14 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final look = context.look;
-    final arabic = Localizations.localeOf(context).languageCode == 'ar';
-    final radius = BorderRadius.circular(look.radius);
-    final Widget emblem = switch (look.style) {
-      InterfaceStyle.makhtuta => SizedBox.square(
-        dimension: 48,
-        child: CustomPaint(
-          painter: StarPainter(look.frame, look.gold),
-          child: Icon(section.icon, size: 22, color: look.onFrame),
-        ),
-      ),
-      InterfaceStyle.handasi => Container(
-        width: 46,
-        height: 46,
-        decoration: BoxDecoration(
-          color: look.control,
-          borderRadius: BorderRadius.circular(13),
-        ),
-        child: Icon(section.icon, size: 24, color: look.onControl),
-      ),
-      InterfaceStyle.layli => SizedBox(
-        width: 40,
-        height: 50,
-        child: CustomPaint(
-          painter: ArchBorder(look.gold, spring: .5, inset: 2),
-          child: Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Icon(section.icon, size: 22, color: look.goldText),
-          ),
-        ),
-      ),
-    };
-    final ornament = switch (look.style) {
-      InterfaceStyle.makhtuta => StarPainter(
-        look.gold.withValues(alpha: .08),
-        look.gold.withValues(alpha: .35),
-      ),
-      InterfaceStyle.handasi => GirihPainter(
-        look.accent.withValues(alpha: look.night ? .22 : .16),
-        cell: 26,
-      ),
-      InterfaceStyle.layli => StarPainter(
-        Colors.transparent,
-        look.gold.withValues(alpha: .35),
-      ),
-    };
-    return Semantics(
-      button: true,
-      label: '${section.title(l)}، ${section.hint(l)}',
-      excludeSemantics: true,
+    return LookTile(
+      inkKey: ValueKey('settings-tile.${section.name}'),
+      icon: section.icon,
+      title: section.title(l),
+      hint: section.hint(l),
+      hintLines: elderly ? 1 : 2,
+      large: elderly,
       onTap: () => context.go(section.location),
-      child: Material(
-        color: look.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(
-            color: look.isMakhtuta ? look.gold : look.line,
-            width: look.isMakhtuta ? 1.4 : 1,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: ValueKey('settings-tile.${section.name}'),
-          onTap: () => context.go(section.location),
-          child: Stack(
-            children: [
-              PositionedDirectional(
-                top: -26,
-                end: -26,
-                width: 96,
-                height: 96,
-                child: ExcludeSemantics(
-                  // The pattern fades out from the corner.
-                  child: ShaderMask(
-                    blendMode: BlendMode.dstIn,
-                    shaderCallback: (rect) => const RadialGradient(
-                      colors: [Colors.white, Colors.transparent],
-                      stops: [.45, 1],
-                    ).createShader(rect),
-                    child: ClipRect(child: CustomPaint(painter: ornament)),
-                  ),
-                ),
-              ),
-              if (look.isMakhtuta)
-                const PositionedDirectional(
-                  start: 0,
-                  end: 0,
-                  bottom: 0,
-                  child: ExcludeSemantics(child: TazhibBand(height: 6)),
-                ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    emblem,
-                    const Spacer(),
-                    Text(
-                      section.title(l),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: arabic ? look.headFont : null,
-                        fontWeight: arabic && look.headFont != null
-                            ? null
-                            : FontWeight.w700,
-                        fontSize:
-                            (elderly ? 20 : 16) +
-                            (arabic && look.headFont != null ? 2 : 0),
-                        height: 1.25,
-                        color: look.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    // The hint keeps room for all its lines, so every
-                    // card's title sits on the same line.
-                    SizedBox(
-                      height:
-                          MediaQuery.textScalerOf(context)
-                              .scale(elderly ? 14 : 12) *
-                          1.35 *
-                          (elderly ? 1 : 2),
-                      child: Align(
-                        alignment: AlignmentDirectional.topStart,
-                        child: Text(
-                          section.hint(l),
-                          maxLines: elderly ? 1 : 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: elderly ? 14 : 12,
-                            height: 1.35,
-                            color: look.sub,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

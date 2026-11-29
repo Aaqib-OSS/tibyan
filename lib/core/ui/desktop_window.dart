@@ -48,17 +48,40 @@ class DesktopWindow with WindowListener {
         await windowManager.focus();
       },
     );
-    // macOS: the close button hides the window and the app stays (the
-    // Dock icon brings it back, ⌘Q quits), as every Mac app does.
-    if (defaultTargetPlatform == TargetPlatform.macOS) {
-      await windowManager.setPreventClose(true);
-    }
+    // The close button comes here first ([onClose]: keep running in the
+    // tray, quit, or ask).
+    await windowManager.setPreventClose(true);
     windowManager.addListener(DesktopWindow._(prefs));
+  }
+
+  /// What the close button does; set once the app has started
+  /// (lib/features/settings/desktop_background.dart). Until then: the Mac
+  /// hides the window as every Mac app does, the others quit.
+  static Future<void> Function()? onClose;
+
+  /// What minimising does beyond the system's own (hide into the tray).
+  static Future<void> Function()? onMinimize;
+
+  @override
+  void onWindowMinimize() {
+    final handler = onMinimize;
+    if (handler != null) unawaited(handler());
   }
 
   @override
   void onWindowClose() {
-    if (defaultTargetPlatform == TargetPlatform.macOS) windowManager.hide();
+    final handler = onClose;
+    if (handler != null) {
+      unawaited(handler());
+    } else if (defaultTargetPlatform == TargetPlatform.macOS) {
+      windowManager.hide();
+    } else {
+      unawaited(
+        windowManager
+            .setPreventClose(false)
+            .then((_) => windowManager.destroy()),
+      );
+    }
   }
 
   /// The saved bounds, or null when there are none or they make no sense

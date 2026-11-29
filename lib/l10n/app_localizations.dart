@@ -5708,12 +5708,6 @@ abstract class AppLocalizations {
   /// **'توسيع الشريط الجانبي'**
   String get navExpand;
 
-  /// No description provided for @homeSections.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأقسام'**
-  String get homeSections;
-
   /// No description provided for @homeContinueHint.
   ///
   /// In ar, this message translates to:
@@ -11280,6 +11274,156 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'صوت المؤذن المختار غير محمّل على الجهاز. حمّله من مكتبة الأذان أولًا.'**
   String get adhanPreviewMissing;
+
+  /// No description provided for @settingsGroupDesktop.
+  ///
+  /// In ar, this message translates to:
+  /// **'على الكمبيوتر'**
+  String get settingsGroupDesktop;
+
+  /// No description provided for @desktopPlaceMac.
+  ///
+  /// In ar, this message translates to:
+  /// **'في شريط القوائم أعلى الشاشة'**
+  String get desktopPlaceMac;
+
+  /// No description provided for @desktopPlaceWindows.
+  ///
+  /// In ar, this message translates to:
+  /// **'بجانب الساعة'**
+  String get desktopPlaceWindows;
+
+  /// No description provided for @desktopPlaceLinux.
+  ///
+  /// In ar, this message translates to:
+  /// **'في شريط النظام'**
+  String get desktopPlaceLinux;
+
+  /// No description provided for @desktopCloseAskTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إبقاء تبيان يعمل في الخلفية؟'**
+  String get desktopCloseAskTitle;
+
+  /// No description provided for @desktopCloseAskBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك تنبيهات مفعّلة، مثل الأذان أو الأذكار، ولن تصل إذا أُغلق التطبيق تمامًا. يمكن أن يبقى يعمل {place} ويبدأ مع تشغيل الجهاز، ويمكنك تغيير ذلك من الإعدادات.'**
+  String desktopCloseAskBody(String place);
+
+  /// No description provided for @desktopCloseKeep.
+  ///
+  /// In ar, this message translates to:
+  /// **'إبقاؤه في الخلفية'**
+  String get desktopCloseKeep;
+
+  /// No description provided for @desktopCloseQuit.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاقه تمامًا'**
+  String get desktopCloseQuit;
+
+  /// No description provided for @desktopOnClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند إغلاق النافذة'**
+  String get desktopOnClose;
+
+  /// No description provided for @desktopCloseBackground.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبقى يعمل في الخلفية'**
+  String get desktopCloseBackground;
+
+  /// No description provided for @desktopCloseBackgroundHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبقى أيقونة تبيان {place}، فيصل الأذان والتذكيرات'**
+  String desktopCloseBackgroundHint(String place);
+
+  /// No description provided for @desktopCloseQuitOption.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُغلق تمامًا'**
+  String get desktopCloseQuitOption;
+
+  /// No description provided for @desktopCloseQuitHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي التطبيق مع النافذة، ولا يُسمع الأذان حتى تفتحه'**
+  String get desktopCloseQuitHint;
+
+  /// No description provided for @desktopCloseAskOption.
+  ///
+  /// In ar, this message translates to:
+  /// **'يسأل عند الإغلاق'**
+  String get desktopCloseAskOption;
+
+  /// No description provided for @desktopCloseAskHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذا كان لديك تنبيه مفعّل'**
+  String get desktopCloseAskHint;
+
+  /// No description provided for @desktopOnMinimize.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند التصغير'**
+  String get desktopOnMinimize;
+
+  /// No description provided for @desktopMinimizeNormal.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُصغَّر إلى {bar}'**
+  String desktopMinimizeNormal(String bar);
+
+  /// No description provided for @desktopMinimizeTray.
+  ///
+  /// In ar, this message translates to:
+  /// **'يختفي وتبقى أيقونته {place}'**
+  String desktopMinimizeTray(String place);
+
+  /// No description provided for @desktopTaskbar.
+  ///
+  /// In ar, this message translates to:
+  /// **'شريط المهام'**
+  String get desktopTaskbar;
+
+  /// No description provided for @desktopTaskbarMac.
+  ///
+  /// In ar, this message translates to:
+  /// **'شريط Dock'**
+  String get desktopTaskbarMac;
+
+  /// No description provided for @desktopRememberChoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكّر اختياري'**
+  String get desktopRememberChoice;
+
+  /// No description provided for @desktopQuitAskTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء تبيان؟'**
+  String get desktopQuitAskTitle;
+
+  /// No description provided for @desktopQuitAskBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك تنبيهات مفعّلة، مثل الأذان أو الأذكار. إذا أُنهي التطبيق فلن يُسمع الأذان حتى تفتحه مرة أخرى. يمكن أن يبقى يعمل {place}.'**
+  String desktopQuitAskBody(String place);
+
+  /// No description provided for @homeMushafHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'القراءة في صفحات المصحف'**
+  String get homeMushafHint;
+
+  /// No description provided for @homeListenHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلاوات والقرّاء'**
+  String get homeListenHint;
 }
 
 class _AppLocalizationsDelegate

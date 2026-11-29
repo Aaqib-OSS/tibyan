@@ -3387,9 +3387,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navExpand => 'Expand sidebar';
 
   @override
-  String get homeSections => 'Sections';
-
-  @override
   String get homeContinueHint => 'Continue where you stopped';
 
   @override
@@ -6704,4 +6701,90 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adhanPreviewMissing =>
       'The chosen muezzin\'s recording isn\'t on this device yet. Download it from the adhan library first.';
+
+  @override
+  String get settingsGroupDesktop => 'On this computer';
+
+  @override
+  String get desktopPlaceMac => 'in the menu bar';
+
+  @override
+  String get desktopPlaceWindows => 'next to the clock';
+
+  @override
+  String get desktopPlaceLinux => 'in the system tray';
+
+  @override
+  String get desktopCloseAskTitle => 'Keep Tibyan running in the background?';
+
+  @override
+  String desktopCloseAskBody(String place) {
+    return 'You have alerts on, like the adhan or adhkar, and they won\'t come if the app quits. It can keep running $place and open when the computer starts. You can change this in Settings.';
+  }
+
+  @override
+  String get desktopCloseKeep => 'Keep running';
+
+  @override
+  String get desktopCloseQuit => 'Quit';
+
+  @override
+  String get desktopOnClose => 'When the window closes';
+
+  @override
+  String get desktopCloseBackground => 'Keep running in the background';
+
+  @override
+  String desktopCloseBackgroundHint(String place) {
+    return 'Tibyan stays $place, so the adhan and reminders still come';
+  }
+
+  @override
+  String get desktopCloseQuitOption => 'Quit';
+
+  @override
+  String get desktopCloseQuitHint =>
+      'The app ends with the window; the adhan won\'t play until you open it';
+
+  @override
+  String get desktopCloseAskOption => 'Ask when closing';
+
+  @override
+  String get desktopCloseAskHint => 'When you have an alert on';
+
+  @override
+  String get desktopOnMinimize => 'When minimised';
+
+  @override
+  String desktopMinimizeNormal(String bar) {
+    return 'Minimise to the $bar';
+  }
+
+  @override
+  String desktopMinimizeTray(String place) {
+    return 'Hide and stay $place';
+  }
+
+  @override
+  String get desktopTaskbar => 'taskbar';
+
+  @override
+  String get desktopTaskbarMac => 'Dock';
+
+  @override
+  String get desktopRememberChoice => 'Remember my choice';
+
+  @override
+  String get desktopQuitAskTitle => 'Quit Tibyan?';
+
+  @override
+  String desktopQuitAskBody(String place) {
+    return 'You have alerts on, like the adhan or adhkar. If the app quits, the adhan won\'t play until you open it again. It can keep running $place.';
+  }
+
+  @override
+  String get homeMushafHint => 'Read the mushaf\'s pages';
+
+  @override
+  String get homeListenHint => 'Recitations and reciters';
 }

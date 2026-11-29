@@ -161,10 +161,35 @@ void main() {
     }
   }
 
+  // The desktop's default window (1280×820, less its title bar): the
+  // sections' mosaic is exactly as tall as the reading column beside it.
+  testWidgets('wide home: the sections end level with the reading column', (
+    tester,
+  ) async {
+    for (final style in InterfaceStyle.values) {
+      await tester.pumpWidget(const SizedBox());
+      await pump(
+        tester,
+        size: const Size(1280, 790),
+        scale: 1,
+        style: style,
+        elderly: false,
+        english: false,
+      );
+      final grid = tester.getRect(find.byKey(const ValueKey('home-sections')));
+      final prayer = tester.getRect(find.byType(NextPrayerCard));
+      expect(
+        (grid.bottom - prayer.bottom).abs(),
+        lessThan(1),
+        reason: style.name,
+      );
+    }
+  });
+
   for (final size in const [Size(1440, 900), Size(1280, 800)]) {
     for (final scale in const [1.0, 1.5]) {
       final tag = '${size.width.toInt()}x${size.height.toInt()} x$scale';
-      testWidgets('wide home: columns end level with the sections: $tag', (
+      testWidgets('wide home: the reading column reaches the sections: $tag', (
         tester,
       ) async {
         for (final style in InterfaceStyle.values) {
@@ -184,9 +209,12 @@ void main() {
             find.byKey(const ValueKey('home-sections')),
           );
           final prayer = tester.getRect(find.byType(NextPrayerCard));
+          // Never a gap under the reading column beside the sections: it
+          // grows to meet them (it may run past them when its own content
+          // is the taller).
           expect(
-            (prayer.bottom - grid.bottom).abs(),
-            lessThan(1),
+            prayer.bottom,
+            greaterThan(grid.bottom - 1),
             reason: '${style.name} $tag bottom',
           );
           if (style != InterfaceStyle.makhtuta) {

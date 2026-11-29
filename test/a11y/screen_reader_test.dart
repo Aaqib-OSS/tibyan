@@ -131,6 +131,11 @@ void main() {
       ],
     );
     await guidelines(tester);
+    // The wordmark heads the page (checked before scrolling it away).
+    expect(
+      tester.getSemantics(find.bySemanticsLabel(RegExp('^تبيان'))),
+      isSemantics(isHeader: true),
+    );
     // The third row: each tile is a named button.
     for (final name in ['القبلة', 'الأذكار', 'صلواتي', 'البحث']) {
       final f = find.bySemanticsLabel(RegExp('^$name\$'));
@@ -145,10 +150,6 @@ void main() {
     expect(
       tester.getSemantics(find.bySemanticsLabel(RegExp('^الاستماع'))),
       isSemantics(label: 'الاستماع', isButton: true, hasTapAction: true),
-    );
-    expect(
-      tester.getSemantics(find.bySemanticsLabel(RegExp('^تبيان'))),
-      isSemantics(isHeader: true),
     );
     handle.dispose();
   });

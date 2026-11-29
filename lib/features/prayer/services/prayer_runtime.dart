@@ -19,6 +19,7 @@ import 'prayer_desktop.dart';
 import 'occasion_reminders.dart';
 import 'prayer_native.dart';
 import '../../adhkar/adhkar_providers.dart';
+import '../../adhkar/domain/adhkar_settings.dart' show planSalawat;
 import '../../adhkar/services/adhkar_reminders.dart';
 
 final prayerNativeProvider = Provider<PrayerNative>((ref) => PrayerNative());
@@ -44,9 +45,7 @@ final prayerAlarmsProvider = Provider<PrayerAlarms>((ref) {
       return salawatNatives(
         s,
         ref.read(prayerSettingsProvider),
-        lookupAppLocalizations(
-          ref.read(settingsProvider).resolvedLocale,
-        ),
+        lookupAppLocalizations(ref.read(settingsProvider).resolvedLocale),
         audio,
       );
     },
@@ -87,12 +86,16 @@ class PrayerRuntime {
   Timer? _debounce;
   List<PlannedAlert> _plan = const [];
   DateTime _last = DateTime.now();
+  DateTime _planned = DateTime.now();
+
+  /// The desktop kept in the tray for days: the plan is made again this
+  /// often (Windows shows a daily reminder once per scheduling).
+  static const replanEvery = Duration(hours: 3);
   bool _front = true;
   final _played = <int>{};
 
-  AppLocalizations get _l => lookupAppLocalizations(
-    _c.read(settingsProvider).resolvedLocale,
-  );
+  AppLocalizations get _l =>
+      lookupAppLocalizations(_c.read(settingsProvider).resolvedLocale);
 
   /// The running one (screens play the adhan through it).
   static PrayerRuntime? instance;
@@ -112,33 +115,15 @@ class PrayerRuntime {
       },
       onHide: () => _front = false,
     );
-    unawaited(_applyDesktop());
-    _c.listen(
-      prayerSettingsProvider.select((s) => (s.tray, s.enabled)),
-      (_, _) => unawaited(_applyDesktop()),
-    );
     if (playsAdhanInApp) {
       _tick = Timer.periodic(const Duration(seconds: 15), (_) => _onTick());
     }
     schedule();
   }
 
-  Future<void> _applyDesktop() async {
-    if (!PrayerDesktop.supported) return;
-    final s = _c.read(prayerSettingsProvider);
-    final d = _c.read(prayerDesktopProvider);
-    final l = _l;
-    d.labels = (
-      show: l.prayerTrayShow,
-      stop: l.adhanStop,
-      quit: l.prayerTrayQuit,
-    );
-    d.tooltip = l.prayerTimesTitle;
-    await d.setTray(s.enabled && s.tray);
-  }
-
   /// Plans the alerts again (soon, once for a burst of changes).
   void schedule() {
+    _planned = DateTime.now();
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), () async {
       try {
@@ -174,6 +159,8 @@ class PrayerRuntime {
     final since = _last;
     _last = now;
     final desktop = PrayerDesktop.supported;
+    if (desktop && now.difference(_planned) > replanEvery) schedule();
+    if (desktop && !Platform.isMacOS) await _salawat(since, now);
     // iOS: only in front; the notification has the sound otherwise.
     if (!desktop && !_front) return;
     for (final a in _plan) {
@@ -186,6 +173,31 @@ class PrayerRuntime {
       await playAdhan(a.prayer);
       onAdhan?.call(a.prayer, a.prayerAt);
     }
+  }
+
+  /// Windows and Linux: the salawat reminder whose time came, played by the
+  /// app (Apple's notification sounds it; Android's adhan service plays
+  /// it). Never over an adhan that is playing.
+  Future<void> _salawat(DateTime since, DateTime now) async {
+    final s = _c.read(adhkarSettingsProvider);
+    if (!s.salawatOn) return;
+    final adhan = _c.read(adhanDownloadsProvider);
+    if (!adhan.isInstalled(salawatSlug)) return;
+    final due = planSalawat(s, since, limit: 4).where(
+      (t) => !t.isAfter(now) && now.difference(t) <= const Duration(minutes: 2),
+    );
+    if (due.isEmpty) return;
+    final native = _c.read(prayerNativeProvider);
+    if (native.playing.value) return;
+    final file = await adhan.fileOf(salawatSlug, 'salawat_minshawi.m4a');
+    if (!await file.exists()) return;
+    final l = _l;
+    await native.play(
+      [file.path],
+      title: l.salawatNoticeTitle,
+      body: l.salawatAudioName,
+      volume: _c.read(prayerSettingsProvider).adhanVolume,
+    );
   }
 
   /// Plays the chosen adhan now (and the dua after it when chosen).
