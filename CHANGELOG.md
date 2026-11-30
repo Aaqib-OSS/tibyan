@@ -6,7 +6,7 @@ All notable changes to Tibyan are recorded here. The format follows
 
 ## [Unreleased]
 
-## [1.0.3] (build 66) - 2026-11-30
+## [1.0.3] (build 67) - 2026-11-30
 
 ### Added
 - Qibla: «أماكني» — keep the qibla of your places (home and its rooms, work, the mosque, family, study, travel) with a photo from the camera view marked with a green arrow and the Kaaba. The app knows the place you are in, and places and photos sync across your devices.
@@ -19,6 +19,7 @@ All notable changes to Tibyan are recorded here. The format follows
 ### Changed
 - Widgets: the «الزليج» design, interlaced eight-point stars in each interface style's colours, the verse number in a star and today's portion as a ring.
 - Widgets: the misbaha counts wherever it is touched, with the electronic counter's key.
+- Android: every widget has a preview in the widget picker and fills its cell to the edges; the portion and the misbaha start at 4×2, and every widget resizes down to 2×2.
 
 ### Fixed
 - macOS: a widget opens what was tapped (the verse, the recitation, the portion, the prayer times) and brings the window back from the menu bar.
