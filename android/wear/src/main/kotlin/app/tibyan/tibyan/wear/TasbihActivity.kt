@@ -6,6 +6,8 @@ import android.os.Handler
 import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
+import android.text.StaticLayout
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.GestureDetector
 import android.view.Gravity
@@ -20,6 +22,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.TextView
 import kotlin.math.abs
 
 /**
@@ -261,10 +264,21 @@ class TasbihActivity : Activity() {
         text = getString(R.string.stage, Look.number(s.stage), Look.number(s.stages))
       })
     }
-    column.addView(Look.text(this, 14f, Look.DIM, lines = 2).apply {
+    // The whole dhikr, as large as fits in three lines: a long one (the
+    // staged dhikr's last stage) was cut after two. It is a little narrower
+    // than the column, as the round screen is up there, and a third line
+    // takes room from the count.
+    val screen = resources.displayMetrics.widthPixels
+    val side = (screen * 0.05f).toInt()
+    val label = Look.text(this, 14f, Look.DIM, lines = 3).apply {
       text = s.label.ifEmpty { getString(R.string.tasbih_title) }
+      ellipsize = TextUtils.TruncateAt.END
+    }
+    val lines = fit(label, 14f, 10f, screen - column.paddingLeft - column.paddingRight - 2 * side)
+    column.addView(label, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply {
+      setMargins(side, 0, side, 0)
     })
-    column.addView(Look.text(this, 58f, face = Look.digits(this), lines = 1).apply {
+    column.addView(Look.text(this, if (lines > 2) 40f else 58f, face = Look.digits(this), lines = 1).apply {
       text = Look.number(s.count)
     })
     if (s.target > 0) {
@@ -277,6 +291,25 @@ class TasbihActivity : Activity() {
       if (s.target > 0) getString(R.string.count_of, Look.number(s.count), Look.number(s.target))
       else Look.number(s.count),
     ).joinToString("، ")
+  }
+
+  /**
+   * Sets [view]'s text size to the largest from [max] down to [min] sp at
+   * which its text fits in its max lines across [width] pixels; returns the
+   * lines it then takes (at most its max lines).
+   */
+  private fun fit(view: TextView, max: Float, min: Float, width: Int): Int {
+    var sp = max
+    while (true) {
+      view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
+      val lines = StaticLayout.Builder
+        .obtain(view.text, 0, view.text.length, view.paint, width)
+        .setIncludePad(false)
+        .build()
+        .lineCount
+      if (lines <= view.maxLines || sp <= min) return minOf(lines, view.maxLines)
+      sp -= 1f
+    }
   }
 
   /** «ابدأ من جديد» and «ورد اليوم», off the main surface. */

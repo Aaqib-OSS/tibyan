@@ -24,8 +24,8 @@ android {
         targetSdk = 36
         // Play needs a code no phone build uses: the phone's codes are small
         // build numbers, so the watch counts from 900000 (docs/WATCH.md).
-        versionCode = 900004
-        versionName = "1.3"
+        versionCode = 900005
+        versionName = "1.4"
     }
 
     signingConfigs {
