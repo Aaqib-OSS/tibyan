@@ -10693,6 +10693,252 @@ abstract class AppLocalizations {
   /// **'أمسك الهاتف قائمًا واستدر حتى تصير الكعبة في الوسط.'**
   String get qiblaCameraHint;
 
+  /// No description provided for @qiblaPlacesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أماكني'**
+  String get qiblaPlacesTitle;
+
+  /// No description provided for @qiblaPlacesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} من الأماكن المحفوظة'**
+  String qiblaPlacesCount(String n);
+
+  /// No description provided for @qiblaPlacesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ اتجاه القبلة في بيتك وعملك لتعود إليه بسهولة'**
+  String get qiblaPlacesEmpty;
+
+  /// No description provided for @qiblaPlacesNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أماكن محفوظة بعد. حين تتجه إلى القبلة في مكان جديد سيقترح تبيان حفظه.'**
+  String get qiblaPlacesNone;
+
+  /// No description provided for @qiblaSaveAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ هذا الاتجاه؟'**
+  String get qiblaSaveAsk;
+
+  /// No description provided for @qiblaSaveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ المكان لتجد القبلة فيه لاحقًا بصورة أو علامة.'**
+  String get qiblaSaveBody;
+
+  /// No description provided for @qiblaSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ'**
+  String get qiblaSave;
+
+  /// No description provided for @qiblaNotNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس الآن'**
+  String get qiblaNotNow;
+
+  /// No description provided for @qiblaHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت في: {place}'**
+  String qiblaHere(String place);
+
+  /// No description provided for @qiblaAddRoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف غرفة'**
+  String get qiblaAddRoom;
+
+  /// No description provided for @qiblaRoomName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الغرفة'**
+  String get qiblaRoomName;
+
+  /// No description provided for @qiblaPlaceName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المكان'**
+  String get qiblaPlaceName;
+
+  /// No description provided for @qiblaTakePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقط صورة'**
+  String get qiblaTakePhoto;
+
+  /// No description provided for @qiblaRetakePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعد التقاط الصورة'**
+  String get qiblaRetakePhoto;
+
+  /// No description provided for @qiblaShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get qiblaShare;
+
+  /// No description provided for @qiblaShareCaption.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتجاه القبلة في {room} · {place}'**
+  String qiblaShareCaption(String room, String place);
+
+  /// No description provided for @qiblaMark.
+  ///
+  /// In ar, this message translates to:
+  /// **'علامة مكتوبة'**
+  String get qiblaMark;
+
+  /// No description provided for @qiblaMarkHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: القبلة ناحية الشباك'**
+  String get qiblaMarkHint;
+
+  /// No description provided for @qiblaRename.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة التسمية'**
+  String get qiblaRename;
+
+  /// No description provided for @qiblaChangeKind.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير النوع'**
+  String get qiblaChangeKind;
+
+  /// No description provided for @qiblaDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get qiblaDelete;
+
+  /// No description provided for @qiblaDeleteAsk.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف «{name}»؟'**
+  String qiblaDeleteAsk(String name);
+
+  /// No description provided for @qiblaSavedAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظ في {date}'**
+  String qiblaSavedAt(String date);
+
+  /// No description provided for @qiblaAccuracy.
+  ///
+  /// In ar, this message translates to:
+  /// **'دقة البوصلة ±{deg}°'**
+  String qiblaAccuracy(String deg);
+
+  /// No description provided for @qiblaPhotoMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تصل الصورة بعد من جهازك الآخر.'**
+  String get qiblaPhotoMissing;
+
+  /// No description provided for @qiblaPhotoSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'حُفظت الصورة'**
+  String get qiblaPhotoSaved;
+
+  /// No description provided for @qiblaPhotoInstruction.
+  ///
+  /// In ar, this message translates to:
+  /// **'القبلة في اتجاه السهم'**
+  String get qiblaPhotoInstruction;
+
+  /// No description provided for @qiblaRooms.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} من الغرف'**
+  String qiblaRooms(String n);
+
+  /// No description provided for @qiblaKindHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنزل'**
+  String get qiblaKindHome;
+
+  /// No description provided for @qiblaKindWork.
+  ///
+  /// In ar, this message translates to:
+  /// **'العمل'**
+  String get qiblaKindWork;
+
+  /// No description provided for @qiblaKindMosque.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسجد أو مصلّى'**
+  String get qiblaKindMosque;
+
+  /// No description provided for @qiblaKindFamily.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيت العائلة'**
+  String get qiblaKindFamily;
+
+  /// No description provided for @qiblaKindStudy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجامعة أو المدرسة'**
+  String get qiblaKindStudy;
+
+  /// No description provided for @qiblaKindTravel.
+  ///
+  /// In ar, this message translates to:
+  /// **'فندق أو سفر'**
+  String get qiblaKindTravel;
+
+  /// No description provided for @qiblaKindOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكان غير معلوم'**
+  String get qiblaKindOther;
+
+  /// No description provided for @qiblaRoomLiving.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرفة المعيشة'**
+  String get qiblaRoomLiving;
+
+  /// No description provided for @qiblaRoomKids.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرفة الأطفال'**
+  String get qiblaRoomKids;
+
+  /// No description provided for @qiblaRoomBedroom.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرفة النوم'**
+  String get qiblaRoomBedroom;
+
+  /// No description provided for @qiblaRoomHall.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصالة'**
+  String get qiblaRoomHall;
+
+  /// No description provided for @qiblaRoomOffice.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكتب'**
+  String get qiblaRoomOffice;
+
+  /// No description provided for @qiblaRoomOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'غرفة أخرى'**
+  String get qiblaRoomOther;
+
   /// No description provided for @qiblaCameraDenied.
   ///
   /// In ar, this message translates to:

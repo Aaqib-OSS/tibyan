@@ -77,11 +77,14 @@ class NativeAdhan {
 /// one coarse position, the adhan player, the Android adhan alarms, and
 /// the Mac login item. Every call is safe where it is not implemented.
 class PrayerNative {
-  PrayerNative() {
+  PrayerNative({@visibleForTesting this.nativeForTest}) {
     _ch.setMethodCallHandler((call) async {
       if (call.method == 'playing') playing.value = call.arguments == true;
     });
   }
+
+  /// Whether the native side exists, for tests (by platform otherwise).
+  final bool? nativeForTest;
 
   static const _ch = MethodChannel('app.tibyan/prayer');
 
@@ -91,7 +94,8 @@ class PrayerNative {
   AudioPlayer? _desktop;
 
   bool get _mobileOrMac =>
-      !kIsWeb && (Platform.isAndroid || Platform.isIOS || Platform.isMacOS);
+      nativeForTest ??
+      (!kIsWeb && (Platform.isAndroid || Platform.isIOS || Platform.isMacOS));
 
   Future<T?> _call<T>(String method, [Object? args]) async {
     try {
@@ -103,15 +107,30 @@ class PrayerNative {
     }
   }
 
-  /// One coarse position (the system asks for permission the first time);
-  /// null when refused, off, or unavailable. No tracking: one fix only.
-  Future<({double lat, double lon})?> locate() async {
+  /// One position, coarse unless [precise]; null when refused, off, or
+  /// unavailable. No tracking: one fix only. [ask]: the system may ask for
+  /// the permission (the first time); false never prompts and gives null
+  /// until it was given. [precise] («أماكني»): fine location is asked for
+  /// and used where the reader allows it. [accuracy] is in metres, when
+  /// the system says.
+  Future<({double lat, double lon, double? accuracy})?> locate({
+    bool ask = true,
+    bool precise = false,
+  }) async {
     if (!_mobileOrMac) return null;
-    final r = await _call<Map<Object?, Object?>>('locate');
+    final r = await _call<Map<Object?, Object?>>('locate', {
+      'ask': ask,
+      'precise': precise,
+    });
     final lat = r?['lat'];
     final lon = r?['lon'];
+    final accuracy = r?['accuracy'];
     if (lat is num && lon is num) {
-      return (lat: lat.toDouble(), lon: lon.toDouble());
+      return (
+        lat: lat.toDouble(),
+        lon: lon.toDouble(),
+        accuracy: accuracy is num ? accuracy.toDouble() : null,
+      );
     }
     return null;
   }

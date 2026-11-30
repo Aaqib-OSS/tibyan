@@ -28,6 +28,7 @@ import '../../features/adhkar/data/adhkar_data.dart' show AdhkarTime;
 import '../../features/adhkar/presentation/adhkar_screen.dart';
 import '../../features/adhkar/presentation/adhkar_settings_screen.dart';
 import '../../features/prayer/presentation/prayer_tracker_screen.dart';
+import '../../features/prayer/presentation/qibla_places_screen.dart';
 import '../../features/prayer/presentation/qibla_screen.dart';
 import '../../features/search/search_screen.dart';
 import '../../features/khatma/presentation/journal_screen.dart';
@@ -370,7 +371,20 @@ final appRouterProvider = Provider<GoRouter>(
           ),
           GoRoute(
             path: 'qibla',
-            builder: (context, state) => const LookTheme(child: QiblaScreen()),
+            // `?capture=<room>`: the camera opens to take that room's photo.
+            builder: (context, state) => LookTheme(
+              child: QiblaScreen(
+                captureFor: state.uri.queryParameters['capture'],
+              ),
+            ),
+            routes: [
+              // «أماكني»: opened only from the qibla screen's card.
+              GoRoute(
+                path: 'places',
+                builder: (context, state) =>
+                    const LookTheme(child: QiblaPlacesScreen()),
+              ),
+            ],
           ),
           GoRoute(
             path: 'tracker',

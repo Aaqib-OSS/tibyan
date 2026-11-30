@@ -382,6 +382,74 @@ enum ICloudSyncChannel {
         if let e = coordError ?? removeError { throw e }
       }
       return nil
+    case "listFiles":
+      let dir = try photoFolder(call)
+      let items = (try? FileManager.default.contentsOfDirectory(
+        at: dir, includingPropertiesForKeys: nil)) ?? []
+      return items.compactMap { url -> String? in
+        var name = url.lastPathComponent
+        if name.hasPrefix("."), name.hasSuffix(".icloud") {
+          name = String(name.dropFirst().dropLast(".icloud".count))
+        }
+        return isPhotoName(name) ? name : nil
+      }
+    case "writeFile":
+      let dir = try photoFolder(call)
+      guard let args = call.arguments as? [String: Any],
+        let name = args["name"] as? String, isPhotoName(name),
+        let bytes = args["bytes"] as? FlutterStandardTypedData
+      else { throw SyncError.badArguments }
+      let url = dir.appendingPathComponent(name)
+      var coordError: NSError?
+      var writeError: Error?
+      NSFileCoordinator(filePresenter: nil).coordinate(
+        writingItemAt: url, options: .forReplacing, error: &coordError
+      ) { target in
+        do { try bytes.data.write(to: target, options: .atomic) } catch { writeError = error }
+      }
+      if let e = coordError ?? writeError { throw e }
+      return nil
+    case "readFile":
+      let dir = try photoFolder(call)
+      guard let args = call.arguments as? [String: Any],
+        let name = args["name"] as? String, isPhotoName(name)
+      else { throw SyncError.badArguments }
+      let url = dir.appendingPathComponent(name)
+      let status = try? url.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey])
+        .ubiquitousItemDownloadingStatus
+      if !FileManager.default.fileExists(atPath: url.path) || (status != nil && status != .current)
+      {
+        // Not on this device yet: asked for now, read at a later try.
+        try? FileManager.default.startDownloadingUbiquitousItem(at: url)
+        return nil
+      }
+      var data: Data?
+      var coordError: NSError?
+      NSFileCoordinator(filePresenter: nil).coordinate(
+        readingItemAt: url, options: [], error: &coordError
+      ) { target in
+        data = try? Data(contentsOf: target)
+      }
+      return data.map { FlutterStandardTypedData(bytes: $0) }
+    case "deleteFile":
+      let dir = try photoFolder(call)
+      guard let args = call.arguments as? [String: Any],
+        let name = args["name"] as? String, isPhotoName(name)
+      else { throw SyncError.badArguments }
+      // The file, or its placeholder while it is not downloaded.
+      let placeholder = dir.appendingPathComponent(".\(name).icloud")
+      let url = FileManager.default.fileExists(atPath: placeholder.path)
+        ? placeholder : dir.appendingPathComponent(name)
+      guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+      var coordError: NSError?
+      var removeError: Error?
+      NSFileCoordinator(filePresenter: nil).coordinate(
+        writingItemAt: url, options: .forDeleting, error: &coordError
+      ) { target in
+        do { try FileManager.default.removeItem(at: target) } catch { removeError = error }
+      }
+      if let e = coordError ?? removeError { throw e }
+      return nil
     default:
       return FlutterMethodNotImplemented
     }
@@ -396,6 +464,23 @@ enum ICloudSyncChannel {
       text = try? String(contentsOf: target, encoding: .utf8)
     }
     return text
+  }
+
+  /// `Sync/qibla`: the rooms' photos of «أماكني», apart from the sync files.
+  private static func photoFolder(_ call: FlutterMethodCall) throws -> URL {
+    guard let dir = folder() else { throw SyncError.unavailable }
+    guard let args = call.arguments as? [String: Any], args["folder"] as? String == "qibla"
+    else { throw SyncError.badArguments }
+    let sub = dir.appendingPathComponent("qibla", isDirectory: true)
+    try? FileManager.default.createDirectory(at: sub, withIntermediateDirectories: true)
+    return sub
+  }
+
+  /// A photo's name: `<uuid>.jpg`, nothing else.
+  private static func isPhotoName(_ name: String) -> Bool {
+    name.range(
+      of: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.jpg$",
+      options: .regularExpression) != nil
   }
 
   enum SyncError: LocalizedError {
@@ -654,7 +739,8 @@ final class PrayerChannel: NSObject, CLLocationManagerDelegate {
     let args = call.arguments as? [String: Any]
     switch call.method {
     case "locate":
-      locate(result)
+      locate(
+        ask: args?["ask"] as? Bool ?? true, precise: args?["precise"] as? Bool ?? false, result)
     case "play":
       play((args?["files"] as? [String]) ?? [], volume: Float(args?["volume"] as? Double ?? 0.7))
       result(nil)
@@ -670,16 +756,20 @@ final class PrayerChannel: NSObject, CLLocationManagerDelegate {
 
   // MARK: Location
 
-  private func locate(_ result: @escaping FlutterResult) {
+  /// One position. `ask`: the permission may be asked for (false: none
+  /// given yet → nil, no prompt). `precise` («أماكني»): about 100 m instead
+  /// of the reduced accuracy prayer times need (still reduced when the
+  /// reader turned «Precise Location» off). The reply has its accuracy.
+  private func locate(ask: Bool, precise: Bool, _ result: @escaping FlutterResult) {
     pending?(nil)
     pending = result
     let m = manager ?? CLLocationManager()
     manager = m
     m.delegate = self
-    m.desiredAccuracy = kCLLocationAccuracyReduced
+    m.desiredAccuracy = precise ? kCLLocationAccuracyHundredMeters : kCLLocationAccuracyReduced
     switch m.authorizationStatus {
     case .notDetermined:
-      m.requestWhenInUseAuthorization()
+      if ask { m.requestWhenInUseAuthorization() } else { finish(nil) }
     case .denied, .restricted:
       finish(nil)
     default:
@@ -709,7 +799,9 @@ final class PrayerChannel: NSObject, CLLocationManagerDelegate {
     pending = nil
     guard let r = r else { return }
     if let l = l {
-      r(["lat": l.coordinate.latitude, "lon": l.coordinate.longitude])
+      var reply: [String: Double] = ["lat": l.coordinate.latitude, "lon": l.coordinate.longitude]
+      if l.horizontalAccuracy >= 0 { reply["accuracy"] = l.horizontalAccuracy }
+      r(reply)
     } else {
       r(nil)
     }

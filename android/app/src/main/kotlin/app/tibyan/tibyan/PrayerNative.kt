@@ -77,7 +77,11 @@ class PrayerNative(
         channel.setMethodCallHandler { call, result ->
             val ctx = activity.applicationContext
             when (call.method) {
-                "locate" -> locate(result)
+                "locate" -> locate(
+                    result,
+                    ask = call.argument<Boolean>("ask") ?: true,
+                    precise = call.argument<Boolean>("precise") ?: false,
+                )
                 "play" -> {
                     val files = call.argument<List<String>>("files") ?: emptyList()
                     if (call.argument<Boolean>("preview") == true) {
@@ -143,44 +147,93 @@ class PrayerNative(
         }
     }
 
-    private fun locate(result: MethodChannel.Result) {
-        if (activity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) !=
-            PackageManager.PERMISSION_GRANTED
-        ) {
+    private var pendingPrecise = false
+
+    private fun has(permission: String) =
+        activity.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+
+    /**
+     * One position. [ask]: the permission may be asked for (false: none
+     * given yet → null, no prompt). [precise] («أماكني»): fine location is
+     * asked for too (the reader may still choose approximate) and used.
+     */
+    private fun locate(result: MethodChannel.Result, ask: Boolean, precise: Boolean) {
+        val coarse = has(Manifest.permission.ACCESS_COARSE_LOCATION)
+        val fine = has(Manifest.permission.ACCESS_FINE_LOCATION)
+        if (ask && (!coarse || (precise && !fine))) {
             pendingLocate?.success(null)
             pendingLocate = result
+            pendingPrecise = precise
             activity.requestPermissions(
-                arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION),
+                if (precise) {
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION,
+                    )
+                } else {
+                    arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)
+                },
                 LOCATION_REQUEST,
             )
             return
         }
-        fix(result)
+        if (!coarse && !fine) {
+            result.success(null)
+            return
+        }
+        fix(result, precise && fine)
     }
 
-    /** Called from the activity's permission result. */
+    /**
+     * Called from the activity's permission result. What was granted is
+     * read again: approximate instead of precise is still a position.
+     */
+    @Suppress("UNUSED_PARAMETER")
     fun onPermissionResult(requestCode: Int, granted: Boolean): Boolean {
         if (requestCode != LOCATION_REQUEST) return false
         val r = pendingLocate ?: return true
         pendingLocate = null
-        if (granted) fix(r) else r.success(null)
+        val fine = has(Manifest.permission.ACCESS_FINE_LOCATION)
+        if (fine || has(Manifest.permission.ACCESS_COARSE_LOCATION)) {
+            fix(r, pendingPrecise && fine)
+        } else {
+            r.success(null)
+        }
         return true
     }
 
-    /** One network fix (coarse); the last known one when it is recent. */
+    /**
+     * One fix: coarse from the network (the last known one when under 6 h
+     * old), or [precise] from the fused or GPS provider (the last known one
+     * only when under 2 min old). With its accuracy in metres.
+     */
     @SuppressLint("MissingPermission")
-    private fun fix(result: MethodChannel.Result) {
+    private fun fix(result: MethodChannel.Result, precise: Boolean) {
         val lm = activity.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         var answered = false
         fun answer(l: Location?) {
             if (answered) return
             answered = true
             activity.runOnUiThread {
-                result.success(l?.let { mapOf("lat" to it.latitude, "lon" to it.longitude) })
+                result.success(
+                    l?.let {
+                        buildMap {
+                            put("lat", it.latitude)
+                            put("lon", it.longitude)
+                            if (it.hasAccuracy()) put("accuracy", it.accuracy.toDouble())
+                        }
+                    },
+                )
             }
         }
         try {
             val provider = when {
+                precise && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    lm.hasProvider(LocationManager.FUSED_PROVIDER) &&
+                    lm.isProviderEnabled(LocationManager.FUSED_PROVIDER) ->
+                    LocationManager.FUSED_PROVIDER
+                precise && lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ->
+                    LocationManager.GPS_PROVIDER
                 lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ->
                     LocationManager.NETWORK_PROVIDER
                 lm.isProviderEnabled(LocationManager.PASSIVE_PROVIDER) ->
@@ -192,22 +245,25 @@ class PrayerNative(
                 return
             }
             val last = lm.getLastKnownLocation(provider)
-            if (last != null &&
-                System.currentTimeMillis() - last.time < 6 * 60 * 60 * 1000L
-            ) {
+            val maxAge = if (precise) 2 * 60 * 1000L else 6 * 60 * 60 * 1000L
+            if (last != null && System.currentTimeMillis() - last.time < maxAge) {
                 answer(last)
                 return
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 lm.getCurrentLocation(provider, CancellationSignal(), activity.mainExecutor) {
-                    answer(it ?: last)
+                    answer(it ?: if (precise) null else last)
                 }
             } else {
                 @Suppress("DEPRECATION")
                 lm.requestSingleUpdate(provider, { answer(it) }, activity.mainLooper)
             }
-            // No answer in 20 s: the last known position, or none.
-            activity.window.decorView.postDelayed({ answer(last) }, 20_000)
+            // No answer in 20 s: the last known position (a stale one is
+            // no use for a precise fix), or none.
+            activity.window.decorView.postDelayed(
+                { answer(if (precise) null else last) },
+                20_000,
+            )
         } catch (e: Exception) {
             answer(null)
         }

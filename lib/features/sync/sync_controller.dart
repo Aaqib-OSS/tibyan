@@ -14,6 +14,8 @@ import '../../core/sync/cloud/google_drive_store.dart';
 import '../../core/sync/cloud/icloud_store.dart';
 import '../../core/sync/cloud/sync_records.dart';
 import '../khatma/khatma_providers.dart';
+import '../prayer/data/qibla_photo_sync.dart';
+import '../prayer/data/qibla_places_repository.dart';
 import '../mushaf/mushaf_providers.dart';
 
 /// The reader's own cloud on this platform: iCloud on Apple devices,
@@ -213,6 +215,16 @@ class CloudSyncController extends Notifier<CloudSyncState> {
       _applying = true;
       final report = await _engine(store).sync();
       await _afterApply(report.changedEntities);
+      // «أماكني»: the rooms' photos, after their records. A failure here
+      // leaves the records synced; the photos go next time.
+      try {
+        await QiblaPhotoSync(
+          store,
+          ref.read(qiblaPlacesRepositoryProvider),
+        ).run();
+      } on Object catch (e) {
+        debugPrint('qibla photos: $e');
+      }
       final now = DateTime.now();
       await ref
           .read(sharedPreferencesProvider)

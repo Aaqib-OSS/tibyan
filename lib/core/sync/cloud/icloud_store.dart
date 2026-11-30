@@ -53,5 +53,28 @@ class ICloudStore implements CloudStore {
   Future<void> deleteAll() => _channel.invokeMethod('deleteAll');
 
   @override
+  Future<Set<String>> listFiles(String folder) async =>
+      (await _channel.invokeListMethod<String>('listFiles', {
+        'folder': folder,
+      }))?.toSet() ??
+      const {};
+
+  @override
+  Future<void> writeFile(String folder, String name, Uint8List bytes) =>
+      _channel.invokeMethod('writeFile', {
+        'folder': folder,
+        'name': name,
+        'bytes': bytes,
+      });
+
+  @override
+  Future<Uint8List?> readFile(String folder, String name) => _channel
+      .invokeMethod<Uint8List>('readFile', {'folder': folder, 'name': name});
+
+  @override
+  Future<void> deleteFile(String folder, String name) =>
+      _channel.invokeMethod('deleteFile', {'folder': folder, 'name': name});
+
+  @override
   Future<void> disconnect() async {}
 }

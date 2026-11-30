@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 /// Why a cloud store cannot be used right now.
 enum CloudUnavailable {
   /// This build was made without what the store needs (the iCloud
@@ -37,8 +39,21 @@ abstract interface class CloudStore {
 
   Future<void> write(String name, String content);
 
-  /// Deletes every sync file of every device.
+  /// Deletes every sync file of every device (and the files below).
   Future<void> deleteAll();
+
+  /// The files kept apart from the sync files, in [folder] (`qibla`: the
+  /// rooms' photos of «أماكني»): their names, whether or not they are on
+  /// this device yet.
+  Future<Set<String>> listFiles(String folder);
+
+  Future<void> writeFile(String folder, String name, Uint8List bytes);
+
+  /// Null when it is not there, or not on this device yet (iCloud fetches
+  /// it then, for a later try).
+  Future<Uint8List?> readFile(String folder, String name);
+
+  Future<void> deleteFile(String folder, String name);
 
   /// Forgets the account (Google); nothing for iCloud.
   Future<void> disconnect();
@@ -55,6 +70,9 @@ class MemoryCloudStore implements CloudStore {
   /// Set to make the store unavailable.
   CloudUnavailable? down;
   final files = <String, String>{};
+
+  /// The files apart, by `folder/name`.
+  final blobs = <String, Uint8List>{};
   int writes = 0;
 
   @override
@@ -77,7 +95,37 @@ class MemoryCloudStore implements CloudStore {
   }
 
   @override
-  Future<void> deleteAll() async => files.clear();
+  Future<void> deleteAll() async {
+    files.clear();
+    blobs.clear();
+  }
+
+  @override
+  Future<Set<String>> listFiles(String folder) async {
+    if (down != null) throw StateError('store unavailable');
+    return {
+      for (final k in blobs.keys)
+        if (k.startsWith('$folder/')) k.substring(folder.length + 1),
+    };
+  }
+
+  @override
+  Future<void> writeFile(String folder, String name, Uint8List bytes) async {
+    if (down != null) throw StateError('store unavailable');
+    blobs['$folder/$name'] = Uint8List.fromList(bytes);
+  }
+
+  @override
+  Future<Uint8List?> readFile(String folder, String name) async {
+    if (down != null) throw StateError('store unavailable');
+    return blobs['$folder/$name'];
+  }
+
+  @override
+  Future<void> deleteFile(String folder, String name) async {
+    if (down != null) throw StateError('store unavailable');
+    blobs.remove('$folder/$name');
+  }
 
   @override
   Future<void> disconnect() async {}

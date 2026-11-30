@@ -37,6 +37,9 @@
          adhan starts at its time from an exact alarm (the user allows it
          in the system settings; without it a notification is shown). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- «أماكني» (the qibla places): asked for only when the reader saves a
+         place, so the qibla screen can tell home from work. Foreground only. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <!-- androidx.credentials (via google_sign_in_android) pulls in
          androidx.biometric, which adds these. The app never shows a

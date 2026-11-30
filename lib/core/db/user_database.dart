@@ -6,11 +6,13 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'habit_tables.dart';
 import 'hifz_tables.dart';
 import 'prayer_log_tables.dart';
+import 'qibla_tables.dart';
 import 'tasbih_tables.dart';
 
 export 'habit_tables.dart';
 export 'hifz_tables.dart';
 export 'prayer_log_tables.dart';
+export 'qibla_tables.dart';
 export 'tasbih_tables.dart';
 
 part 'user_database.g.dart';
@@ -143,6 +145,8 @@ class ReadingPositions extends Table {
     SyncJournal,
     PrayerLogs,
     QadaCounts,
+    QiblaPlaces,
+    QiblaSpots,
   ],
 )
 class UserDatabase extends _$UserDatabase {
@@ -151,7 +155,7 @@ class UserDatabase extends _$UserDatabase {
   UserDatabase.open() : super(driftDatabase(name: 'user'));
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -245,6 +249,11 @@ class UserDatabase extends _$UserDatabase {
         // «صلواتي»: the prayer log and the qada counts. New tables only.
         await m.createTable(prayerLogs);
         await m.createTable(qadaCounts);
+      }
+      if (from < 12) {
+        // «أماكني»: qibla places and their rooms. New tables only.
+        await m.createTable(qiblaPlaces);
+        await m.createTable(qiblaSpots);
       }
     },
   );

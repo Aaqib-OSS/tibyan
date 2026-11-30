@@ -4388,6 +4388,99 @@
   "qiblaOpenCamera": "افتح الكاميرا",
   "qiblaCloseCamera": "أغلق الكاميرا",
   "qiblaCameraHint": "أمسك الهاتف قائمًا واستدر حتى تصير الكعبة في الوسط.",
+  "qiblaPlacesTitle": "أماكني",
+  "qiblaPlacesCount": "{n} من الأماكن المحفوظة",
+  "@qiblaPlacesCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaPlacesEmpty": "احفظ اتجاه القبلة في بيتك وعملك لتعود إليه بسهولة",
+  "qiblaPlacesNone": "لا أماكن محفوظة بعد. حين تتجه إلى القبلة في مكان جديد سيقترح تبيان حفظه.",
+  "qiblaSaveAsk": "احفظ هذا الاتجاه؟",
+  "qiblaSaveBody": "احفظ المكان لتجد القبلة فيه لاحقًا بصورة أو علامة.",
+  "qiblaSave": "احفظ",
+  "qiblaNotNow": "ليس الآن",
+  "qiblaHere": "أنت في: {place}",
+  "@qiblaHere": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaAddRoom": "أضف غرفة",
+  "qiblaRoomName": "اسم الغرفة",
+  "qiblaPlaceName": "اسم المكان",
+  "qiblaTakePhoto": "التقط صورة",
+  "qiblaRetakePhoto": "أعد التقاط الصورة",
+  "qiblaShare": "مشاركة",
+  "qiblaShareCaption": "اتجاه القبلة في {room} · {place}",
+  "@qiblaShareCaption": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaMark": "علامة مكتوبة",
+  "qiblaMarkHint": "مثال: القبلة ناحية الشباك",
+  "qiblaRename": "إعادة التسمية",
+  "qiblaChangeKind": "تغيير النوع",
+  "qiblaDelete": "حذف",
+  "qiblaDeleteAsk": "حذف «{name}»؟",
+  "@qiblaDeleteAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaSavedAt": "حُفظ في {date}",
+  "@qiblaSavedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaAccuracy": "دقة البوصلة ±{deg}°",
+  "@qiblaAccuracy": {
+    "placeholders": {
+      "deg": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaPhotoMissing": "لم تصل الصورة بعد من جهازك الآخر.",
+  "qiblaPhotoSaved": "حُفظت الصورة",
+  "qiblaPhotoInstruction": "القبلة في اتجاه السهم",
+  "qiblaRooms": "{n} من الغرف",
+  "@qiblaRooms": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaKindHome": "المنزل",
+  "qiblaKindWork": "العمل",
+  "qiblaKindMosque": "مسجد أو مصلّى",
+  "qiblaKindFamily": "بيت العائلة",
+  "qiblaKindStudy": "الجامعة أو المدرسة",
+  "qiblaKindTravel": "فندق أو سفر",
+  "qiblaKindOther": "مكان غير معلوم",
+  "qiblaRoomLiving": "غرفة المعيشة",
+  "qiblaRoomKids": "غرفة الأطفال",
+  "qiblaRoomBedroom": "غرفة النوم",
+  "qiblaRoomHall": "الصالة",
+  "qiblaRoomOffice": "المكتب",
+  "qiblaRoomOther": "غرفة أخرى",
   "qiblaCameraDenied": "لم يُسمح باستخدام الكاميرا. يمكنك السماح بها من إعدادات الجهاز، أو متابعة البوصلة.",
   "qiblaCameraUnavailable": "تعذّر تشغيل الكاميرا على هذا الجهاز.",
   "qiblaCameraLabel": "عرض الكاميرا مع سهم اتجاه القبلة",

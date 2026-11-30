@@ -2463,6 +2463,99 @@
   "qiblaOpenCamera": "Open camera",
   "qiblaCloseCamera": "Close camera",
   "qiblaCameraHint": "Hold the phone upright and turn until the Kaaba is in the middle.",
+  "qiblaPlacesTitle": "My places",
+  "qiblaPlacesCount": "{n} saved places",
+  "@qiblaPlacesCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaPlacesEmpty": "Save the qibla at home and at work to find it easily",
+  "qiblaPlacesNone": "No saved places yet. When you face the qibla somewhere new, Tibyan will offer to save it.",
+  "qiblaSaveAsk": "Save this direction?",
+  "qiblaSaveBody": "Save the place to find its qibla later from a photo or a mark.",
+  "qiblaSave": "Save",
+  "qiblaNotNow": "Not now",
+  "qiblaHere": "You're at: {place}",
+  "@qiblaHere": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaAddRoom": "Add a room",
+  "qiblaRoomName": "Room name",
+  "qiblaPlaceName": "Place name",
+  "qiblaTakePhoto": "Take a photo",
+  "qiblaRetakePhoto": "Retake the photo",
+  "qiblaShare": "Share",
+  "qiblaShareCaption": "The qibla in {room} · {place}",
+  "@qiblaShareCaption": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaMark": "Written mark",
+  "qiblaMarkHint": "e.g. the qibla is toward the window",
+  "qiblaRename": "Rename",
+  "qiblaChangeKind": "Change the kind",
+  "qiblaDelete": "Delete",
+  "qiblaDeleteAsk": "Delete «{name}»?",
+  "@qiblaDeleteAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaSavedAt": "Saved on {date}",
+  "@qiblaSavedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaAccuracy": "Compass accuracy ±{deg}°",
+  "@qiblaAccuracy": {
+    "placeholders": {
+      "deg": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaPhotoMissing": "The photo hasn't arrived from your other device yet.",
+  "qiblaPhotoSaved": "Photo saved",
+  "qiblaPhotoInstruction": "The qibla is where the arrow points",
+  "qiblaRooms": "{n} rooms",
+  "@qiblaRooms": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "qiblaKindHome": "Home",
+  "qiblaKindWork": "Work",
+  "qiblaKindMosque": "Mosque",
+  "qiblaKindFamily": "Family home",
+  "qiblaKindStudy": "School",
+  "qiblaKindTravel": "Hotel or trip",
+  "qiblaKindOther": "Unknown place",
+  "qiblaRoomLiving": "Living room",
+  "qiblaRoomKids": "Kids' room",
+  "qiblaRoomBedroom": "Bedroom",
+  "qiblaRoomHall": "Hall",
+  "qiblaRoomOffice": "Office",
+  "qiblaRoomOther": "Other room",
   "qiblaCameraDenied": "Camera access was not allowed. You can allow it in the device settings, or keep using the compass.",
   "qiblaCameraUnavailable": "The camera could not be started on this device.",
   "qiblaCameraLabel": "Camera view with the Qibla direction arrow",

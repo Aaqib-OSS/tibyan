@@ -6380,6 +6380,146 @@ class AppLocalizationsAr extends AppLocalizations {
       'أمسك الهاتف قائمًا واستدر حتى تصير الكعبة في الوسط.';
 
   @override
+  String get qiblaPlacesTitle => 'أماكني';
+
+  @override
+  String qiblaPlacesCount(String n) {
+    return '$n من الأماكن المحفوظة';
+  }
+
+  @override
+  String get qiblaPlacesEmpty =>
+      'احفظ اتجاه القبلة في بيتك وعملك لتعود إليه بسهولة';
+
+  @override
+  String get qiblaPlacesNone =>
+      'لا أماكن محفوظة بعد. حين تتجه إلى القبلة في مكان جديد سيقترح تبيان حفظه.';
+
+  @override
+  String get qiblaSaveAsk => 'احفظ هذا الاتجاه؟';
+
+  @override
+  String get qiblaSaveBody =>
+      'احفظ المكان لتجد القبلة فيه لاحقًا بصورة أو علامة.';
+
+  @override
+  String get qiblaSave => 'احفظ';
+
+  @override
+  String get qiblaNotNow => 'ليس الآن';
+
+  @override
+  String qiblaHere(String place) {
+    return 'أنت في: $place';
+  }
+
+  @override
+  String get qiblaAddRoom => 'أضف غرفة';
+
+  @override
+  String get qiblaRoomName => 'اسم الغرفة';
+
+  @override
+  String get qiblaPlaceName => 'اسم المكان';
+
+  @override
+  String get qiblaTakePhoto => 'التقط صورة';
+
+  @override
+  String get qiblaRetakePhoto => 'أعد التقاط الصورة';
+
+  @override
+  String get qiblaShare => 'مشاركة';
+
+  @override
+  String qiblaShareCaption(String room, String place) {
+    return 'اتجاه القبلة في $room · $place';
+  }
+
+  @override
+  String get qiblaMark => 'علامة مكتوبة';
+
+  @override
+  String get qiblaMarkHint => 'مثال: القبلة ناحية الشباك';
+
+  @override
+  String get qiblaRename => 'إعادة التسمية';
+
+  @override
+  String get qiblaChangeKind => 'تغيير النوع';
+
+  @override
+  String get qiblaDelete => 'حذف';
+
+  @override
+  String qiblaDeleteAsk(String name) {
+    return 'حذف «$name»؟';
+  }
+
+  @override
+  String qiblaSavedAt(String date) {
+    return 'حُفظ في $date';
+  }
+
+  @override
+  String qiblaAccuracy(String deg) {
+    return 'دقة البوصلة ±$deg°';
+  }
+
+  @override
+  String get qiblaPhotoMissing => 'لم تصل الصورة بعد من جهازك الآخر.';
+
+  @override
+  String get qiblaPhotoSaved => 'حُفظت الصورة';
+
+  @override
+  String get qiblaPhotoInstruction => 'القبلة في اتجاه السهم';
+
+  @override
+  String qiblaRooms(String n) {
+    return '$n من الغرف';
+  }
+
+  @override
+  String get qiblaKindHome => 'المنزل';
+
+  @override
+  String get qiblaKindWork => 'العمل';
+
+  @override
+  String get qiblaKindMosque => 'مسجد أو مصلّى';
+
+  @override
+  String get qiblaKindFamily => 'بيت العائلة';
+
+  @override
+  String get qiblaKindStudy => 'الجامعة أو المدرسة';
+
+  @override
+  String get qiblaKindTravel => 'فندق أو سفر';
+
+  @override
+  String get qiblaKindOther => 'مكان غير معلوم';
+
+  @override
+  String get qiblaRoomLiving => 'غرفة المعيشة';
+
+  @override
+  String get qiblaRoomKids => 'غرفة الأطفال';
+
+  @override
+  String get qiblaRoomBedroom => 'غرفة النوم';
+
+  @override
+  String get qiblaRoomHall => 'الصالة';
+
+  @override
+  String get qiblaRoomOffice => 'المكتب';
+
+  @override
+  String get qiblaRoomOther => 'غرفة أخرى';
+
+  @override
   String get qiblaCameraDenied =>
       'لم يُسمح باستخدام الكاميرا. يمكنك السماح بها من إعدادات الجهاز، أو متابعة البوصلة.';
 

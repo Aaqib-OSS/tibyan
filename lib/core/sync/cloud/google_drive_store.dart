@@ -139,10 +139,15 @@ class GoogleDriveStore implements CloudStore {
     return out;
   }
 
+  /// A device's sync file (not a photo kept apart).
+  static bool _isSyncFile(String name) =>
+      name.startsWith('tibyan-sync-') && name.endsWith('.json');
+
   @override
   Future<Map<String, String>> readAll() async {
     final out = <String, String>{};
     for (final MapEntry(key: name, value: id) in (await _list()).entries) {
+      if (!_isSyncFile(name)) continue;
       final res = await _send(
         'GET',
         Uri.parse('$_api/$id').replace(queryParameters: {'alt': 'media'}),
@@ -191,6 +196,67 @@ class GoogleDriveStore implements CloudStore {
     for (final id in (await _list()).values) {
       await _send('DELETE', Uri.parse('$_api/$id'));
     }
+  }
+
+  @override
+  Future<Set<String>> listFiles(String folder) async => {
+    for (final name in (await _list()).keys)
+      if (name.startsWith('$folder/')) name.substring(folder.length + 1),
+  };
+
+  @override
+  Future<void> writeFile(String folder, String name, Uint8List bytes) async {
+    final full = '$folder/$name';
+    final id = (await _list())[full];
+    if (id != null) {
+      await _send(
+        'PATCH',
+        Uri.parse('$_upload/$id')
+            .replace(queryParameters: {'uploadType': 'media'}),
+        headers: {'Content-Type': 'image/jpeg'},
+        body: bytes,
+      );
+      return;
+    }
+    const boundary = 'tibyan-file-boundary';
+    final meta = jsonEncode({
+      'name': full,
+      'parents': ['appDataFolder'],
+    });
+    final body = <int>[
+      ...utf8.encode(
+        '--$boundary\r\n'
+        'Content-Type: application/json; charset=UTF-8\r\n\r\n'
+        '$meta\r\n'
+        '--$boundary\r\n'
+        'Content-Type: image/jpeg\r\n\r\n',
+      ),
+      ...bytes,
+      ...utf8.encode('\r\n--$boundary--'),
+    ];
+    await _send(
+      'POST',
+      Uri.parse(_upload).replace(queryParameters: {'uploadType': 'multipart'}),
+      headers: {'Content-Type': 'multipart/related; boundary=$boundary'},
+      body: body,
+    );
+  }
+
+  @override
+  Future<Uint8List?> readFile(String folder, String name) async {
+    final id = (await _list())['$folder/$name'];
+    if (id == null) return null;
+    final res = await _send(
+      'GET',
+      Uri.parse('$_api/$id').replace(queryParameters: {'alt': 'media'}),
+    );
+    return res.bodyBytes;
+  }
+
+  @override
+  Future<void> deleteFile(String folder, String name) async {
+    final id = (await _list())['$folder/$name'];
+    if (id != null) await _send('DELETE', Uri.parse('$_api/$id'));
   }
 
   @override

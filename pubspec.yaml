@@ -85,6 +85,9 @@ dependencies:
   tray_manager: ^0.5.2
   flutter_compass: ^0.8.1
   camera: ^0.12.2
+  # «أماكني»: the room's qibla photo is encoded as JPEG (already in the
+  # app through other packages; the same version).
+  image: ^4.10.1
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
 dev_dependencies:

@@ -6320,6 +6320,147 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hold the phone upright and turn until the Kaaba is in the middle.';
 
   @override
+  String get qiblaPlacesTitle => 'My places';
+
+  @override
+  String qiblaPlacesCount(String n) {
+    return '$n saved places';
+  }
+
+  @override
+  String get qiblaPlacesEmpty =>
+      'Save the qibla at home and at work to find it easily';
+
+  @override
+  String get qiblaPlacesNone =>
+      'No saved places yet. When you face the qibla somewhere new, Tibyan will offer to save it.';
+
+  @override
+  String get qiblaSaveAsk => 'Save this direction?';
+
+  @override
+  String get qiblaSaveBody =>
+      'Save the place to find its qibla later from a photo or a mark.';
+
+  @override
+  String get qiblaSave => 'Save';
+
+  @override
+  String get qiblaNotNow => 'Not now';
+
+  @override
+  String qiblaHere(String place) {
+    return 'You\'re at: $place';
+  }
+
+  @override
+  String get qiblaAddRoom => 'Add a room';
+
+  @override
+  String get qiblaRoomName => 'Room name';
+
+  @override
+  String get qiblaPlaceName => 'Place name';
+
+  @override
+  String get qiblaTakePhoto => 'Take a photo';
+
+  @override
+  String get qiblaRetakePhoto => 'Retake the photo';
+
+  @override
+  String get qiblaShare => 'Share';
+
+  @override
+  String qiblaShareCaption(String room, String place) {
+    return 'The qibla in $room · $place';
+  }
+
+  @override
+  String get qiblaMark => 'Written mark';
+
+  @override
+  String get qiblaMarkHint => 'e.g. the qibla is toward the window';
+
+  @override
+  String get qiblaRename => 'Rename';
+
+  @override
+  String get qiblaChangeKind => 'Change the kind';
+
+  @override
+  String get qiblaDelete => 'Delete';
+
+  @override
+  String qiblaDeleteAsk(String name) {
+    return 'Delete «$name»?';
+  }
+
+  @override
+  String qiblaSavedAt(String date) {
+    return 'Saved on $date';
+  }
+
+  @override
+  String qiblaAccuracy(String deg) {
+    return 'Compass accuracy ±$deg°';
+  }
+
+  @override
+  String get qiblaPhotoMissing =>
+      'The photo hasn\'t arrived from your other device yet.';
+
+  @override
+  String get qiblaPhotoSaved => 'Photo saved';
+
+  @override
+  String get qiblaPhotoInstruction => 'The qibla is where the arrow points';
+
+  @override
+  String qiblaRooms(String n) {
+    return '$n rooms';
+  }
+
+  @override
+  String get qiblaKindHome => 'Home';
+
+  @override
+  String get qiblaKindWork => 'Work';
+
+  @override
+  String get qiblaKindMosque => 'Mosque';
+
+  @override
+  String get qiblaKindFamily => 'Family home';
+
+  @override
+  String get qiblaKindStudy => 'School';
+
+  @override
+  String get qiblaKindTravel => 'Hotel or trip';
+
+  @override
+  String get qiblaKindOther => 'Unknown place';
+
+  @override
+  String get qiblaRoomLiving => 'Living room';
+
+  @override
+  String get qiblaRoomKids => 'Kids\' room';
+
+  @override
+  String get qiblaRoomBedroom => 'Bedroom';
+
+  @override
+  String get qiblaRoomHall => 'Hall';
+
+  @override
+  String get qiblaRoomOffice => 'Office';
+
+  @override
+  String get qiblaRoomOther => 'Other room';
+
+  @override
   String get qiblaCameraDenied =>
       'Camera access was not allowed. You can allow it in the device settings, or keep using the compass.';
 

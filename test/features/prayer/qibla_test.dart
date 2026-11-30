@@ -3,6 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tibyan/features/prayer/data/qibla_places_repository.dart';
+import 'package:tibyan/features/prayer/domain/qibla_places.dart';
+import 'package:tibyan/features/prayer/presentation/qibla_places_widgets.dart';
+import 'package:tibyan/features/prayer/services/prayer_native.dart';
+import 'package:tibyan/features/prayer/services/prayer_runtime.dart';
 import 'package:tibyan/core/ui/look_kit.dart';
 import 'package:tibyan/features/prayer/domain/magnetic_declination.dart';
 import 'package:tibyan/features/prayer/domain/prayer_settings.dart';
@@ -121,6 +127,8 @@ void main() {
       double textScale = 1,
       bool desktop = false,
       Size size = const Size(390, 1400),
+      List overrides = const [],
+      Future<void> Function(ProviderContainer)? before,
     }) async {
       tester.view
         ..physicalSize = size
@@ -133,7 +141,11 @@ void main() {
         tester,
         data,
         prefs: {prayerSettingsKey: s.encode()},
+        overrides: overrides,
       );
+      // Data first: a write while the screen watches the tables would wait
+      // on fake time.
+      if (before != null) await tester.runAsync(() => before(container));
       await tester.pumpWidget(
         tasmeeApp(
           container,
@@ -296,6 +308,114 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    group('«أماكني»', () {
+      // 50 m from the saved home, with a precise fix.
+      const fix = (lat: 30.0444, lon: 31.2357, accuracy: 12.0);
+
+      Future<(_Native, QiblaPlacesRepository, StreamController<CompassReading>)>
+      open(
+        WidgetTester tester, {
+        Future<void> Function(QiblaPlacesRepository)? seed,
+        bool supported = true,
+      }) async {
+        final native = _Native(fix);
+        final c = StreamController<CompassReading>();
+        addTearDown(c.close);
+        late QiblaPlacesRepository repo;
+        await pump(
+          tester,
+          readings: c.stream,
+          overrides: [
+            prayerNativeProvider.overrideWithValue(native),
+            qiblaPlacesSupportedProvider.overrideWithValue(supported),
+          ],
+          before: (container) async {
+            repo = container.read(qiblaPlacesRepositoryProvider);
+            if (seed != null) await seed(repo);
+          },
+        );
+        await settle(tester);
+        return (native, repo, c);
+      }
+
+      Future<void> face(
+        WidgetTester tester,
+        StreamController<CompassReading> c,
+      ) async {
+        for (var i = 0; i < 30; i++) {
+          c.add((heading: 136.0, accuracy: 10));
+          await tester.pump();
+        }
+        await settle(tester);
+      }
+
+      testWidgets('facing the qibla somewhere new offers to save it; «احفظ» '
+          'asks for a precise fix, then the room', (tester) async {
+        final (native, repo, c) = await open(tester);
+        expect(native.calls.first, (ask: false, precise: true));
+        expect(find.byKey(const ValueKey('qibla-places-card')), findsOneWidget);
+        await face(tester, c);
+        expect(find.byKey(const ValueKey('qibla-save-card')), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('qibla-save-kind-work')));
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('qibla-save')));
+        await settle(tester);
+        expect(native.calls.last, (ask: true, precise: true));
+        await tester.tap(find.byKey(const ValueKey('qibla-kind-office')));
+        await settle(tester);
+        await tester.tap(find.byKey(const ValueKey('qibla-text-save')));
+        await settle(tester);
+        final place = (await tester.runAsync(repo.places))!.single;
+        expect(place.kind, QiblaPlaceKind.work);
+        expect(place.row.name, 'العمل');
+        expect(place.row.lat, 30.044);
+        expect(place.spots.single.kind, 'office');
+        expect(
+          place.spots.single.bearing,
+          closeTo(qiblaBearing(fix.lat, fix.lon), 1e-9),
+        );
+        expect(place.spots.single.accuracy, 10);
+      });
+
+      testWidgets('«ليس الآن» puts it off here', (tester) async {
+        final (_, repo, c) = await open(tester);
+        await face(tester, c);
+        await tester.tap(find.byKey(const ValueKey('qibla-not-now')));
+        await settle(tester);
+        expect(find.byKey(const ValueKey('qibla-save-card')), findsNothing);
+        expect(repo.snoozed(fix.lat, fix.lon, DateTime.now()), isTrue);
+        expect(await tester.runAsync(repo.places), isEmpty);
+      });
+
+      testWidgets('at a saved place: «أنت في: …» with its rooms, no offer', (
+        tester,
+      ) async {
+        final (_, _, c) = await open(
+          tester,
+          seed: (repo) async {
+            final h = await repo.addPlace(
+              QiblaPlaceKind.home,
+              'المنزل',
+              lat: 30.0448,
+              lon: 31.2360,
+            );
+            await repo.addSpot(h, QiblaRoomKind.living, 'غرفة المعيشة');
+          },
+        );
+        expect(find.text('أنت في: المنزل'), findsOneWidget);
+        expect(find.text('غرفة المعيشة'), findsOneWidget);
+        await face(tester, c);
+        expect(find.byKey(const ValueKey('qibla-save-card')), findsNothing);
+      });
+
+      testWidgets('not offered where there is no compass or cloud', (
+        tester,
+      ) async {
+        await open(tester, supported: false);
+        expect(find.byKey(const ValueKey('qibla-places-card')), findsNothing);
+      });
+    });
+
     testWidgets('desktop at 200% text: no overflow', (tester) async {
       await pump(
         tester,
@@ -308,4 +428,20 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+}
+
+class _Native extends PrayerNative {
+  _Native(this.fix);
+
+  final ({double lat, double lon, double? accuracy})? fix;
+  final calls = <({bool ask, bool precise})>[];
+
+  @override
+  Future<({double lat, double lon, double? accuracy})?> locate({
+    bool ask = true,
+    bool precise = false,
+  }) async {
+    calls.add((ask: ask, precise: precise));
+    return fix;
+  }
 }
