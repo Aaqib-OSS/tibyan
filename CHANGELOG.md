@@ -6,6 +6,25 @@ All notable changes to Tibyan are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.0.3] (build 66) - 2026-11-30
+
+### Added
+- Qibla: «أماكني» — keep the qibla of your places (home and its rooms, work, the mosque, family, study, travel) with a photo from the camera view marked with a green arrow and the Kaaba. The app knows the place you are in, and places and photos sync across your devices.
+- Onboarding: a prayer times step (the city and the alerts) before the recitation model.
+- Widgets: «الصلاة القادمة» over the adhan screen's scene before the next prayer, with a live countdown, small and medium.
+- Widgets: a large verse of the day.
+- macOS: the misbaha widget, which counts without opening the app.
+- Windows: a desktop shortcut, offered on the last first-run step of the Store version and in the settings.
+
+### Changed
+- Widgets: the «الزليج» design, interlaced eight-point stars in each interface style's colours, the verse number in a star and today's portion as a ring.
+- Widgets: the misbaha counts wherever it is touched, with the electronic counter's key.
+
+### Fixed
+- macOS: a widget opens what was tapped (the verse, the recitation, the portion, the prayer times) and brings the window back from the menu bar.
+- iPhone and Mac: the buttons of the small widgets work (the verse's play button, the shortcuts).
+- Android: only the drawn play button starts the recitation in the verse widget.
+
 ## [1.0.2] (build 63) - 2026-11-29
 
 ### Added
@@ -579,7 +598,8 @@ Phase 0: foundation. No Quran or religious text appears in this release.
 4. Switch the language to English and back to Arabic; the layout should flip direction.
 5. Close and reopen the app: every choice should be kept.
 
-[Unreleased]: https://github.com/helalrules7/tibyan/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/helalrules7/tibyan/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/helalrules7/tibyan/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/helalrules7/tibyan/compare/v0.9.0...v1.0.2
 [0.9.0]: https://github.com/helalrules7/tibyan/compare/v0.8.7...v0.9.0
 [0.8.7]: https://github.com/helalrules7/tibyan/compare/v0.8.6...v0.8.7
