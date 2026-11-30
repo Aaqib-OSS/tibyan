@@ -119,6 +119,8 @@ class TasbihActivity : Activity() {
   override fun onPause() {
     handler.removeCallbacks(send)
     WatchData.sendTotal(this)
+    // The tile names the current dhikr stage: redraw it with the new count.
+    androidx.wear.tiles.TileService.getUpdater(this).requestUpdate(WirdTileService::class.java)
     super.onPause()
   }
 

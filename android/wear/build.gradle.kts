@@ -24,8 +24,8 @@ android {
         targetSdk = 36
         // Play needs a code no phone build uses: the phone's codes are small
         // build numbers, so the watch counts from 900000 (docs/WATCH.md).
-        versionCode = 900003
-        versionName = "1.2"
+        versionCode = 900004
+        versionName = "1.3"
     }
 
     signingConfigs {
@@ -61,8 +61,14 @@ kotlin {
 
 dependencies {
     implementation("com.google.android.gms:play-services-wearable:19.0.0")
-    implementation("androidx.wear.tiles:tiles:1.4.1")
-    implementation("androidx.wear.protolayout:protolayout:1.2.1")
+    // 1.5.0 and later: 1.4.1 can throw a SecurityException on Wear OS 5
+    // (API 34) when the app targets API 35 or higher.
+    implementation("androidx.wear.tiles:tiles:1.6.2")
+    implementation("androidx.wear.protolayout:protolayout:1.4.2")
     implementation("androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.1")
     implementation("com.google.guava:guava:33.3.1-android")
+    // Play Services and the complications library bring activity 1.0.0 and
+    // fragment 1.1.0, which Play flags as outdated: use current ones.
+    implementation("androidx.activity:activity:1.13.0")
+    implementation("androidx.fragment:fragment:1.9.1")
 }

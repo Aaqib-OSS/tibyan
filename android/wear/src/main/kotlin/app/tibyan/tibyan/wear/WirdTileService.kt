@@ -47,9 +47,13 @@ class WirdTileService : TileService() {
       }
       column.addContent(gap(2f))
       column.addContent(text(Look.percent(percent), 16f, GOLD, lines = 1, bold = true))
-      val dhikr = WatchData.value(this, "tasbih_dhikr")
+      // The misbaha's current dhikr (its current stage for a staged one),
+      // as the misbaha shows it; a long one ends in an ellipsis.
+      val dhikr = WatchData.tasbih(this, WatchData.counts(this).getInt("session", 0)).label
       column.addContent(gap(4f))
-      column.addContent(text(dhikr.ifEmpty { getString(R.string.tasbih_open) }, 11f, DIM, lines = 1))
+      column.addContent(
+        text(dhikr.ifEmpty { getString(R.string.tasbih_open) }, 11f, DIM, lines = 2, ellipsize = true),
+      )
     }
     val open = ModifiersBuilders.Clickable.Builder()
       .setId("tasbih")
@@ -142,10 +146,21 @@ class WirdTileService : TileService() {
 
   private fun gap(h: Float) = LayoutElementBuilders.Spacer.Builder().setHeight(dp(h)).build()
 
-  private fun text(s: String, size: Float, color: Int, lines: Int = 2, bold: Boolean = false) =
+  private fun text(
+    s: String,
+    size: Float,
+    color: Int,
+    lines: Int = 2,
+    bold: Boolean = false,
+    ellipsize: Boolean = false,
+  ) =
     LayoutElementBuilders.Text.Builder()
       .setText(s)
       .setMaxLines(lines)
+      .setOverflow(
+        if (ellipsize) LayoutElementBuilders.TEXT_OVERFLOW_ELLIPSIZE
+        else LayoutElementBuilders.TEXT_OVERFLOW_TRUNCATE,
+      )
       .setFontStyle(
         LayoutElementBuilders.FontStyle.Builder()
           .setSize(sp(size))

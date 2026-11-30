@@ -102,5 +102,5 @@ The archive holds `Runner.app/Watch/TibyanWatch.app` with
    --pick 01_wird,02_misbaha,03_tile`.
 4. Upload the wear bundle to the Wear OS track (`wear:production`), e.g.
    `python3 tools/play_upload.py build/wear/outputs/bundle/release/wear-release.aab
-   --track wear:production --name "Wear 1.2 (900003)"`.
+   --track wear:production --name "Wear 1.3 (900004)"`.
    Its `versionCode` (900001 and up) must differ from every phone build.
