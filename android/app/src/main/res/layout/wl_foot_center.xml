@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A widget in the app's interface look (WidgetLooks.kt) whose button sits
+     at the bottom's centre: the large verse's «استمع» pill (widget_art.dart:
+     128 × 38, centred 43 above the bottom, of 364 × 382). Only the pill
+     plays; the rest opens the verse. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wl_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/wl_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY" />
+
+    <LinearLayout
+        android:id="@+id/wl_taps"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+        <FrameLayout android:id="@+id/wl_main" android:layout_width="match_parent"
+            android:layout_height="0dp" android:layout_weight="320" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="38" android:orientation="horizontal">
+            <FrameLayout android:id="@+id/wl_main2" android:layout_width="0dp"
+                android:layout_height="match_parent" android:layout_weight="118" />
+            <FrameLayout android:id="@+id/wl_button" android:layout_width="0dp"
+                android:layout_height="match_parent" android:layout_weight="128" />
+            <FrameLayout android:id="@+id/wl_main3" android:layout_width="0dp"
+                android:layout_height="match_parent" android:layout_weight="118" />
+        </LinearLayout>
+        <FrameLayout android:id="@+id/wl_main4" android:layout_width="match_parent"
+            android:layout_height="0dp" android:layout_weight="24" />
+    </LinearLayout>
+</FrameLayout>

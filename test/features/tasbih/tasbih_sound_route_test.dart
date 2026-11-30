@@ -86,6 +86,61 @@ void main() {
     expect(sounds.played, isEmpty);
   });
 
+  group('the misbaha widget on macOS', () {
+    const widget = MethodChannel('app.tibyan/widget');
+    final widgetCalls = <MethodCall>[];
+
+    setUp(() {
+      widgetCalls.clear();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(widget, (c) async {
+            widgetCalls.add(c);
+            return c.method == 'takeTasbih' ? 3 : null;
+          });
+    });
+
+    tearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(widget, null);
+    });
+
+    ChannelTasbihPlatform mac() =>
+        ChannelTasbihPlatform(platform: TargetPlatform.macOS, web: false);
+
+    test('writes the dhikr and its count as the widget reads them', () async {
+      await mac().writeWidget(
+        dhikr: 'سبحان الله',
+        count: '١٢',
+        label: 'المسبحة',
+        stages: '33,33,34',
+        round: 12,
+      );
+      expect(widgetCalls.single.method, 'save');
+      expect(widgetCalls.single.arguments, {
+        'tasbih_dhikr': 'سبحان الله',
+        'tasbih_count': '١٢',
+        'tasbih_label': 'المسبحة',
+        'tasbih_stages': '33,33,34',
+        'tasbih_round': '12',
+      });
+      // No watch and no volume keys on the Mac.
+      expect(calls, isEmpty);
+    });
+
+    test("takes the widget's counts", () async {
+      expect(await mac().takePending(), 3);
+      expect(widgetCalls.single.method, 'takeTasbih');
+    });
+
+    test('no widget storage: nothing to take', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(widget, (c) async {
+            throw PlatformException(code: 'none');
+          });
+      expect(await mac().takePending(), 0);
+    });
+  });
+
   test('Android keeps its native calls', () async {
     final t = ChannelTasbihPlatform(
       platform: TargetPlatform.android,

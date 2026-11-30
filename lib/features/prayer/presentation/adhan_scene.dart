@@ -262,12 +262,14 @@ void paintMoon(Canvas canvas, Path lit, Paint litPaint, Paint halo, double r) {
 /// Where the design (390 × 844 units, the mosque's base at y 708) lands on
 /// a screen of any shape: the mosque keeps its proportions and stands near
 /// the bottom; the sky, the hills and the ground stretch to every edge.
+/// [at] is where the mosque stands across the width (the home screen
+/// widget sets it aside, clear of its words).
 @immutable
 class AdhanSceneGeometry {
-  factory AdhanSceneGeometry(Size size) {
+  factory AdhanSceneGeometry(Size size, {double at = .5}) {
     final k = math.min(size.width / 390, size.height / 600);
     final baseY = size.height * .86;
-    return AdhanSceneGeometry._(size, k, size.width / 2, baseY);
+    return AdhanSceneGeometry._(size, k, size.width * at, baseY);
   }
   const AdhanSceneGeometry._(this.size, this.k, this.cx, this.baseY);
 
@@ -315,9 +317,23 @@ class AdhanBackdrop extends StatefulWidget {
     required this.prayer,
     this.hijriDay = 15,
     this.night = .5,
+    this.mosqueAt = .5,
+    this.compact = false,
+    this.lightX,
   });
 
   final PrayerKind prayer;
+
+  /// Where the mosque stands across the width ([AdhanSceneGeometry]).
+  final double mosqueAt;
+
+  /// The home screen widget's small scene: no lanterns and no clouds,
+  /// which would cross its words.
+  final bool compact;
+
+  /// Where the sun or the moon stands across the width, instead of the
+  /// scene's own place (a share of the width).
+  final double? lightX;
 
   /// The Hijri day of the month (the reader's ±days included).
   final int hijriDay;
@@ -378,6 +394,9 @@ class _AdhanBackdropState extends State<AdhanBackdrop>
           widget.prayer,
           widget.hijriDay,
           widget.night,
+          widget.mosqueAt,
+          compact: widget.compact,
+          lightX: widget.lightX,
         );
         return Stack(
           fit: StackFit.expand,
@@ -412,7 +431,15 @@ double _ease(double x) {
 /// Everything a frame draws that does not move by itself: paths, shaders
 /// and colours for one size, built once.
 class _SceneArt {
-  _SceneArt._(this.geo, this.scene, this.prayer, this.hijriDay, this.night) {
+  _SceneArt._(
+    this.geo,
+    this.scene,
+    this.prayer,
+    this.hijriDay,
+    this.night, {
+    required this.compact,
+    required this.lightX,
+  }) {
     _build();
   }
 
@@ -424,10 +451,16 @@ class _SceneArt {
     PrayerKind prayer,
     int hijriDay,
     double night,
-  ) {
+    double at, {
+    bool compact = false,
+    double? lightX,
+  }) {
     final l = _last;
     if (l != null &&
         l.geo.size == size &&
+        l.geo.cx == size.width * at &&
+        l.compact == compact &&
+        l.lightX == lightX &&
         l.scene == scene &&
         l.prayer == prayer &&
         l.hijriDay == hijriDay &&
@@ -435,15 +468,19 @@ class _SceneArt {
       return l;
     }
     return _last = _SceneArt._(
-      AdhanSceneGeometry(size),
+      AdhanSceneGeometry(size, at: at),
       scene,
       prayer,
       hijriDay,
       night,
+      compact: compact,
+      lightX: lightX,
     );
   }
 
   final AdhanSceneGeometry geo;
+  final bool compact;
+  final double? lightX;
   final AdhanScene scene;
   final PrayerKind prayer;
   final int hijriDay;
@@ -456,9 +493,10 @@ class _SceneArt {
 
   /// Two hanging lanterns at night only: maghrib, isha and fajr.
   bool get lanterns =>
-      prayer == PrayerKind.maghrib ||
-      prayer == PrayerKind.isha ||
-      prayer == PrayerKind.fajr;
+      !compact &&
+      (prayer == PrayerKind.maghrib ||
+          prayer == PrayerKind.isha ||
+          prayer == PrayerKind.fajr);
 
   late final Paint sky, overlay, star, trail, halo, moonLit;
   late final Paint glow, rayPaint, sunDisc, lit, mist, dawn, cloud, bird;
@@ -473,6 +511,10 @@ class _SceneArt {
   late final Path lanternTip;
   late final Path far, hills, ground, ridge;
   late final Paint groundPaint;
+
+  /// [p] moved across to [lightX], where it is set.
+  Offset _light(Offset p) =>
+      lightX == null ? p : Offset(geo.size.width * lightX!, p.dy);
 
   void _build() {
     final s = scene;
@@ -542,9 +584,11 @@ class _SceneArt {
     // The moon of the Hijri day, along the night's arc.
     final f = night.clamp(0.0, 1.0);
     moonR = (prayer == PrayerKind.isha ? 26 : 20) * k;
-    moonAt = geo.sky(
-      300 - 210 * f,
-      150 + 90 * (1 - math.sin(math.pi * (.1 + .8 * f))),
+    moonAt = _light(
+      geo.sky(
+        300 - 210 * f,
+        150 + 90 * (1 - math.sin(math.pi * (.1 + .8 * f))),
+      ),
     );
     moonPath = moonPhasePath(moonAge(hijriDay), moonR);
     moonLit = Paint()..color = s.moonColor;
@@ -560,7 +604,7 @@ class _SceneArt {
     // The sun and its glow, drawn around zero.
     sunR = s.sunR * k;
     glowR = s.glowR * k;
-    sunAt = geo.sky(s.sunX, s.sunY);
+    sunAt = _light(geo.sky(s.sunX, s.sunY));
     glow = Paint()
       ..shader = RadialGradient(
         colors: [
@@ -826,7 +870,7 @@ class _SkyPainter extends CustomPainter {
       canvas.drawCircle(Offset.zero, a.sunR, a.sunDisc);
       canvas.restore();
     }
-    if (a.daytime) _clouds(canvas, size, t);
+    if (a.daytime && !a.compact) _clouds(canvas, size, t);
     if (a.daytime) {
       _birds(canvas, size, t, t % 14 / 14);
     } else if (a.prayer == PrayerKind.fajr && t > 8 && t < 26) {

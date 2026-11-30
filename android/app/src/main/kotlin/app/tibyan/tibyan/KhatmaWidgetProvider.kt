@@ -34,6 +34,7 @@ class KhatmaWidgetProvider : AsyncWidgetProvider() {
     val idle = widgetData.getString("idle", null)
 
     val share = widgetData.getString("share_$today", null)?.toFloatOrNull()
+    val ar = (widgetData.getString("lang", null) ?: "ar").startsWith("ar")
     for (id in appWidgetIds) {
       val open =
           HomeWidgetLaunchIntent.getActivity(context, MainActivity::class.java, Uri.parse(uri ?: "tibyan://khatma"))
@@ -48,6 +49,8 @@ class KhatmaWidgetProvider : AsyncWidgetProvider() {
                   "portion" to (portion ?: idle ?: context.inAppLanguage(widgetData).getString(R.string.khatma_widget_open)),
                   "day" to (widgetData.getString("dayof_$today", null)?.takeIf { it.isNotEmpty() } ?: reference),
                   "bar" to share?.let { "${it / 100f}" },
+                  "ring" to share?.let { "${it / 100f}" },
+                  "pct" to share?.let { percent(it, ar) },
               ),
           ) { if (it == WidgetLooks.Shape.small) R.layout.wl_foot_full else R.layout.wl_foot_end }
       if (look != null) {
@@ -82,6 +85,12 @@ class KhatmaWidgetProvider : AsyncWidgetProvider() {
       views.setOnClickPendingIntent(R.id.khatma_root, launch)
       appWidgetManager.updateAppWidget(id, views)
     }
+  }
+
+  /** The khatma's [share] (0 … 100) as the star shows it: «٤٨٪» or «48%». */
+  private fun percent(share: Float, ar: Boolean): String {
+    val n = share.coerceIn(0f, 100f).toInt().toString()
+    return if (ar) n.map { (0x0660 + (it - '0')).toChar() }.joinToString("") + "٪" else "$n%"
   }
 
   override fun onAppWidgetOptionsChanged(

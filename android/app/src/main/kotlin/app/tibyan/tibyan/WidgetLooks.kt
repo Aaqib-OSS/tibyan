@@ -12,10 +12,13 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Build
 import android.text.Layout
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import android.text.TextUtils
+import android.text.style.MetricAffectingSpan
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONObject
@@ -34,7 +37,7 @@ import java.io.File
  * keeps its plain layout.
  */
 object WidgetLooks {
-  enum class Shape { small, medium }
+  enum class Shape { small, medium, large }
 
   /** A widget ready to show: its views and what it was built for. */
   class Look(val views: RemoteViews, val shape: Shape)
@@ -50,18 +53,24 @@ object WidgetLooks {
     return "${style}_$mode"
   }
 
-  /** The nearer of the two shapes drawn, by the widget's size now. */
-  fun shape(manager: AppWidgetManager, id: Int): Shape {
+  /**
+   * The nearest shape drawn, by the widget's size now: the large one only
+   * for the verse (`face`), when it is about 4×4.
+   */
+  fun shape(manager: AppWidgetManager, id: Int, face: String = ""): Shape {
     val o = manager.getAppWidgetOptions(id)
     val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
     val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
-    return if (w <= 0 || h <= 0 || w.toFloat() / h >= 1.5f) Shape.medium else Shape.small
+    if (w <= 0 || h <= 0 || w.toFloat() / h >= 1.5f) return Shape.medium
+    if (face == "verse" && w >= 250 && h >= 220) return Shape.large
+    return Shape.small
   }
 
   /**
    * The picture of [face] for widget [id] with [texts] drawn into its
    * slots (`bar`: the progress, 0 … 1, as text), in [layout]; null when the
-   * app has not drawn it yet.
+   * app has not drawn it yet. [look]: the picture's own variant instead of
+   * the widget's look (the prayer's scene).
    */
   fun build(
       context: Context,
@@ -70,10 +79,11 @@ object WidgetLooks {
       id: Int,
       face: String,
       texts: Map<String, String?>,
+      look: String? = null,
       layout: (Shape) -> Int,
   ): Look? {
-    val shape = shape(manager, id)
-    val spec = spec(data, face, shape, variant(data, id)) ?: return null
+    val shape = shape(manager, id, face)
+    val spec = spec(data, face, shape, look ?: variant(data, id)) ?: return null
     val picture = draw(context, spec, texts) ?: return null
     // Whole and unstretched in a widget of another shape; the taps move
     // in with the picture.
@@ -94,6 +104,28 @@ object WidgetLooks {
         if (spec.optBoolean("rtl", true)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR,
     )
     return Look(views, shape)
+  }
+
+  /**
+   * [slotId]'s colour and size (a share of the picture's height) in the
+   * picture widget [id] shows; null when there is none. For what the system
+   * draws over the picture (the prayer's countdown).
+   */
+  fun slotStyle(
+      data: SharedPreferences,
+      manager: AppWidgetManager,
+      id: Int,
+      face: String,
+      slotId: String,
+      look: String? = null,
+  ): Pair<Int, Float>? {
+    val spec = spec(data, face, shape(manager, id, face), look ?: variant(data, id)) ?: return null
+    val slots = spec.optJSONArray("slots") ?: return null
+    for (i in 0 until slots.length()) {
+      val s = slots.getJSONObject(i)
+      if (s.optString("id") == slotId) return color(s.optString("color")) to s.optDouble("size").toFloat()
+    }
+    return null
   }
 
   /** The look's ground: the spec's, or the picture's corner. */
@@ -173,6 +205,10 @@ object WidgetLooks {
           ((s.optDouble("x") + s.optDouble("w")) * w).toFloat(),
           ((s.optDouble("y") + s.optDouble("h")) * h).toFloat(),
       )
+      if (id == "ring") {
+        ring(canvas, r, text.toFloatOrNull() ?: 0f, color(s.optString("color")), color(s.optString("track")))
+        continue
+      }
       if (id == "bar") {
         bar(
             canvas,
@@ -184,17 +220,19 @@ object WidgetLooks {
         )
         continue
       }
+      val quranFace = s.optString("font") == "quran"
       text(
           canvas,
           r,
-          text,
-          face(context, s.optString("font") == "quran", s.optInt("weight", 400)),
+          bolded(text, face(context, quranFace, 700)),
+          face(context, quranFace, s.optInt("weight", 400)),
           (s.optDouble("size") * h).toFloat(),
           (s.optDouble("min") * h).toFloat(),
           color(s.optString("color")),
-          s.optString("align") == "center",
+          s.optString("align"),
           s.optInt("lines", 1),
           spec.optBoolean("rtl", true),
+          s.optBoolean("shadow", false),
       )
     }
     return bitmap
@@ -221,30 +259,84 @@ object WidgetLooks {
     canvas.drawRoundRect(part, radius, radius, p)
   }
 
-  /** [text] in [r], shrunk from [size] toward [min] until it fits. */
+  /** A progress ring in [r]: its track, then [value] (0 … 1) from the top. */
+  private fun ring(canvas: Canvas, r: RectF, value: Float, fill: Int, track: Int) {
+    val width = r.width() * 0.055f
+    val box = RectF(r).apply { inset(width / 2, width / 2) }
+    val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      style = Paint.Style.STROKE
+      strokeWidth = width
+      strokeCap = Paint.Cap.ROUND
+      color = track
+    }
+    canvas.drawOval(box, p)
+    val v = value.coerceIn(0f, 1f)
+    if (v <= 0f) return
+    p.color = fill
+    canvas.drawArc(box, -90f, 360f * v, false, p)
+  }
+
+  /** A typeface for part of a text: the bold names. */
+  private class FaceSpan(private val face: Typeface) : MetricAffectingSpan() {
+    override fun updateDrawState(tp: TextPaint) {
+      tp.typeface = face
+    }
+
+    override fun updateMeasureState(tp: TextPaint) {
+      tp.typeface = face
+    }
+  }
+
+  /** [text] with its `**…**` parts in [bold] (the prayers after the next). */
+  private fun bolded(text: String, bold: Typeface): CharSequence {
+    if (!text.contains("**")) return text
+    val out = SpannableStringBuilder()
+    text.split("**").forEachIndexed { i, part ->
+      val start = out.length
+      out.append(part)
+      if (i % 2 == 1 && part.isNotEmpty()) {
+        out.setSpan(FaceSpan(bold), start, out.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+      }
+    }
+    return out
+  }
+
+  /**
+   * [text] in [r], shrunk from [size] toward [min] until it fits; [align]
+   * `start`, `center` or `end` (from the reading side); [shadow]: the home
+   * card's soft shadow, for words over a sky.
+   */
   private fun text(
       canvas: Canvas,
       r: RectF,
-      text: String,
+      text: CharSequence,
       face: Typeface,
       size: Float,
       min: Float,
       color: Int,
-      center: Boolean,
+      align: String,
       lines: Int,
       rtl: Boolean,
+      shadow: Boolean,
   ) {
     val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
       typeface = face
       this.color = color
     }
+    val alignment =
+        when (align) {
+          "center" -> Layout.Alignment.ALIGN_CENTER
+          "end" -> Layout.Alignment.ALIGN_OPPOSITE
+          else -> Layout.Alignment.ALIGN_NORMAL
+        }
     var s = size
     var layout: StaticLayout
     while (true) {
       paint.textSize = s
+      if (shadow) paint.setShadowLayer(s * 0.25f, 0f, s * 0.06f, 0x59000000)
       layout = StaticLayout.Builder
           .obtain(text, 0, text.length, paint, r.width().toInt().coerceAtLeast(1))
-          .setAlignment(if (center) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL)
+          .setAlignment(alignment)
           .setTextDirection(if (rtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
           .setLineSpacing(0f, 1.05f)
           .setIncludePad(false)
@@ -257,7 +349,7 @@ object WidgetLooks {
       // At the least size and still too long: the last lines end in «…».
       layout = StaticLayout.Builder
           .obtain(text, 0, text.length, paint, r.width().toInt().coerceAtLeast(1))
-          .setAlignment(if (center) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL)
+          .setAlignment(alignment)
           .setTextDirection(if (rtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
           .setIncludePad(false)
           .setEllipsize(TextUtils.TruncateAt.END)

@@ -7,10 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/settings/settings_controller.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../khatma/khatma_providers.dart' show reminderSchedulerProvider;
+import '../../khatma/khatma_providers.dart'
+    show homeWidgetSyncProvider, reminderSchedulerProvider;
 import '../../khatma/services/reminder_scheduler.dart';
+import '../../home_widgets/widget_look_sync.dart';
 import '../data/adhan_catalog.dart';
 import '../data/adhan_downloads.dart';
+import '../domain/prayer_calc.dart' show hijriOf, placeToday;
 import '../domain/prayer_plan.dart';
 import '../domain/prayer_settings.dart';
 import '../prayer_providers.dart';
@@ -18,6 +21,7 @@ import 'prayer_alarms.dart';
 import 'prayer_desktop.dart';
 import 'occasion_reminders.dart';
 import 'prayer_native.dart';
+import 'prayer_widget_feed.dart';
 import '../../adhkar/adhkar_providers.dart';
 import '../../adhkar/domain/adhkar_settings.dart' show planSalawat;
 import '../../adhkar/services/adhkar_reminders.dart';
@@ -132,6 +136,35 @@ class PrayerRuntime {
             .sync(_c.read(prayerSettingsProvider), _l);
       } catch (e) {
         debugPrint('prayer alerts: $e');
+      }
+      // «الصلاة القادمة» on the home screen: the coming days' times.
+      try {
+        await _c
+            .read(homeWidgetSyncProvider)
+            .writePrayers(
+              prayerWidgetEntries(
+                _c.read(prayerSettingsProvider),
+                _l,
+                DateTime.now(),
+              ),
+            );
+        // Its pictures: the adhan scene before each prayer, with the moon
+        // of today's Hijri date (drawn again when the day or language
+        // changes).
+        final s = _c.read(prayerSettingsProvider);
+        final now = DateTime.now();
+        final place = s.place;
+        await _c
+            .read(widgetLookSyncProvider)
+            .drawPrayers(
+              l: _l,
+              hijriDay: hijriOf(
+                place == null ? now : placeToday(place, now),
+                s.hijriOffset,
+              ).hDay,
+            );
+      } catch (e) {
+        debugPrint('prayer widget: $e');
       }
       try {
         await _c

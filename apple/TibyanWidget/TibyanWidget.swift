@@ -102,6 +102,8 @@ struct KhatmaWidgetView: View {
             "portion": entry.portion,
             "day": entry.dayOf.isEmpty ? entry.reference : entry.dayOf,
             "bar": entry.share.map { "\($0)" } ?? "",
+            "ring": entry.share.map { "\($0)" } ?? "",
+            "pct": entry.share.map { WidgetStore.percent($0) } ?? "",
           ],
           taps: family == .systemSmall ? [:] : entry.url.map { ["button": .link($0)] } ?? [:]
         )
@@ -151,6 +153,7 @@ struct TibyanWidgets: WidgetBundle {
   var body: some Widget {
     TibyanWidget()
     TibyanVerseWidget()
+    TibyanPrayerWidget()
   }
 }
 
@@ -253,17 +256,25 @@ struct VerseWidgetView: View {
       .containerBackground(.clear, for: .widget)
     #endif
     default:
-      if let spec = LookSpec.load(
-        face: "verse", shape: family == .systemMedium ? .medium : .small, variant: entry.variant)
+      // The large verse has its own picture (drawn since the Zellige
+      // widgets); until the app draws it, the small one, scaled.
+      if let spec = family == .systemLarge
+        ? (LookSpec.load(face: "verse", shape: .large, variant: entry.variant)
+          ?? LookSpec.load(face: "verse", shape: .small, variant: entry.variant))
+        : LookSpec.load(
+          face: "verse", shape: family == .systemMedium ? .medium : .small,
+          variant: entry.variant)
       {
         LookCanvas(
           spec: spec,
           texts: [
             "text": entry.text, "ref": entry.reference, "surah": entry.surah, "num": entry.number,
           ],
-          // A small widget has one target, the verse; «استمع» from medium up.
-          taps: family == .systemSmall
-            ? [:] : (entry.listen ?? entry.url).map { ["button": .link($0)] } ?? [:]
+          // «استمع» plays from the verse; anywhere else opens it. A small
+          // widget's button opens its link through an intent (LookTap).
+          taps: (entry.listen ?? entry.url).map {
+            ["button": family == .systemSmall ? LookTap.open($0) : LookTap.link($0)]
+          } ?? [:]
         )
         .widgetURL(entry.url)
         .containerBackground(for: .widget) { LookGround(spec: spec) }
@@ -323,5 +334,131 @@ struct TibyanVerseWidget: Widget {
     .configurationDisplayName("آية اليوم")
     .description("آية من القرآن كل يوم")
     .supportedFamilies(verseFamilies)
+  }
+}
+
+// MARK: - «الصلاة القادمة»
+//
+// The app writes the coming days' five prayers at the reader's city
+// (lib/features/prayer/services/prayer_widget_feed.dart): `pt_days`, and
+// for each `pt_<day>` = [{"k": "asr", "n": name, "t": epoch ms, "s":
+// "٢:٣٥ م"}], with `pt_adhan` («الأذان %@») and `pt_setup` (no city yet).
+// The widget picks the next prayer by the clock, with an entry as each one
+// comes, shows the adhan screen's scene before it (`wl_prayer_<shape>_<k>`,
+// widget_art.dart buildPrayerArt, the same in every interface look), and
+// the system runs the countdown.
+
+struct PrayerTime {
+  let kind: String
+  let name: String
+  let at: Date
+  let shown: String
+}
+
+struct PrayerEntry: TimelineEntry {
+  let date: Date
+  let next: PrayerTime?
+  let rest: [PrayerTime]
+}
+
+private func prayerTimes() -> [PrayerTime] {
+  let data = WidgetStore.defaults
+  var out: [PrayerTime] = []
+  for day in (data?.string(forKey: "pt_days") ?? "").split(separator: ",") {
+    guard let raw = data?.string(forKey: "pt_\(day)"),
+      let list = try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [[String: Any]]
+    else { continue }
+    for p in list {
+      guard let name = p["n"] as? String, let t = p["t"] as? Double else { continue }
+      out.append(
+        PrayerTime(
+          kind: p["k"] as? String ?? "isha", name: name,
+          at: Date(timeIntervalSince1970: t / 1000), shown: p["s"] as? String ?? ""))
+    }
+  }
+  return out.sorted { $0.at < $1.at }
+}
+
+private func prayerEntry(at date: Date, _ all: [PrayerTime]) -> PrayerEntry {
+  let coming = all.filter { $0.at > date }
+  return PrayerEntry(date: date, next: coming.first, rest: Array(coming.dropFirst().prefix(2)))
+}
+
+struct PrayerProvider: TimelineProvider {
+  func placeholder(in context: Context) -> PrayerEntry {
+    PrayerEntry(date: Date(), next: nil, rest: [])
+  }
+
+  func getSnapshot(in context: Context, completion: @escaping (PrayerEntry) -> Void) {
+    completion(prayerEntry(at: Date(), prayerTimes()))
+  }
+
+  func getTimeline(in context: Context, completion: @escaping (Timeline<PrayerEntry>) -> Void) {
+    let now = Date()
+    let all = prayerTimes()
+    var entries = [prayerEntry(at: now, all)]
+    // As each prayer comes, the next one; for about a day and a half.
+    for p in all where p.at > now && p.at < now.addingTimeInterval(36 * 3600) {
+      entries.append(prayerEntry(at: p.at, all))
+    }
+    completion(Timeline(entries: entries, policy: .atEnd))
+  }
+}
+
+struct PrayerWidgetView: View {
+  var entry: PrayerEntry
+  @Environment(\.widgetFamily) private var family
+
+  var body: some View {
+    let data = WidgetStore.defaults
+    let url = URL(string: "tibyan://prayer?homeWidget")
+    let name =
+      entry.next?.name
+      ?? data?.string(forKey: "pt_setup") ?? WidgetStore.text("اختر المدينة", "Choose your city")
+    // The scene before the next prayer; without a city, the night's.
+    if let spec = LookSpec.load(
+      face: "prayer", shape: family == .systemMedium ? .medium : .small,
+      variant: entry.next?.kind ?? "isha")
+    {
+      let adhan = data?.string(forKey: "pt_adhan") ?? "%@"
+      LookCanvas(
+        spec: spec,
+        texts: [
+          "prayer": name,
+          "adhan": entry.next.map { adhan.replacingOccurrences(of: "%@", with: $0.shown) } ?? "",
+          "countdown": entry.next.map { "\($0.at.timeIntervalSince1970 * 1000)" } ?? "",
+          // The names bold, as on the home card.
+          "rest": entry.rest.map { "**\($0.name)** \($0.shown)" }.joined(separator: "   "),
+        ]
+      )
+      .widgetURL(url)
+      .containerBackground(for: .widget) { LookGround(spec: spec) }
+    } else {
+      VStack(spacing: 4) {
+        Text(name).font(.title3.bold()).lineLimit(1)
+        if let next = entry.next {
+          Text(next.at, style: .timer).font(.headline).monospacedDigit()
+        }
+      }
+      .widgetURL(url)
+      .containerBackground(.clear, for: .widget)
+    }
+  }
+}
+
+struct TibyanPrayerWidget: Widget {
+  // Must match PluginHomeWidgetSync.iosPrayerKind.
+  let kind = "TibyanPrayerWidget"
+
+  var body: some WidgetConfiguration {
+    // No look to choose: the scene has the sky's own colours.
+    StaticConfiguration(kind: kind, provider: PrayerProvider()) { entry in
+      PrayerWidgetView(entry: entry)
+        .environment(\.layoutDirection, WidgetStore.direction)
+    }
+    .contentMarginsDisabled()
+    .configurationDisplayName("الصلاة القادمة")
+    .description("الصلاة القادمة وعدّ تنازلي لأذانها")
+    .supportedFamilies([.systemSmall, .systemMedium])
   }
 }

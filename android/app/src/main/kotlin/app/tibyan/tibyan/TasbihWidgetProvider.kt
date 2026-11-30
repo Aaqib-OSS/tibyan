@@ -43,12 +43,6 @@ class TasbihWidgetProvider : AsyncWidgetProvider() {
             Intent(context, TasbihWidgetProvider::class.java).setAction(COUNT),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-    val open =
-        HomeWidgetLaunchIntent.getActivity(
-            context,
-            MainActivity::class.java,
-            Uri.parse("tibyan://action/tasbih?homeWidget"),
-        )
     for (id in appWidgetIds) {
       val look =
           WidgetLooks.build(
@@ -61,9 +55,10 @@ class TasbihWidgetProvider : AsyncWidgetProvider() {
                   "dhikr" to dhikrSlot(written),
                   "count" to (stage ?: if (ar) arabicDigits(count) else "$count"),
               ),
-          ) { if (it == WidgetLooks.Shape.small) R.layout.wl_foot_full else R.layout.wl_side_end }
+          ) { if (it == WidgetLooks.Shape.small) R.layout.wl_head_full else R.layout.wl_side_end }
       if (look != null) {
-        look.views.setOnClickPendingIntent(R.id.wl_main, open)
+        // A touch anywhere on the picture counts.
+        look.views.setOnClickPendingIntent(R.id.wl_main, countIntent)
         look.views.setOnClickPendingIntent(R.id.wl_button, countIntent)
         appWidgetManager.updateAppWidget(id, look.views)
         continue

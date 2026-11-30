@@ -20,6 +20,9 @@
     <string name="tile_listen_label">Listen</string>
     <string name="verse_widget_label">Verse of the Day</string>
     <string name="verse_widget_description">A verse of the Quran every day</string>
+    <string name="prayer_widget_label">Next prayer</string>
+    <string name="prayer_widget_description">The next prayer and a countdown to its adhan</string>
+    <string name="prayer_widget_setup">Choose your city</string>
     <string name="tasbih_widget_label">Tasbih</string>
     <string name="tasbih_widget_description">The dhikr being counted, with a button that counts</string>
     <string name="tasbih_count">Count</string>

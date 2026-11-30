@@ -126,6 +126,10 @@ abstract interface class HomeWidgetSync {
   /// Writes the looks' [entries] (the pictures' specs, `wl_app`) and
   /// redraws every widget.
   Future<void> writeLooks(Map<String, String> entries);
+
+  /// «الصلاة القادمة»'s prayer times (prayer_widget_feed.dart), then that
+  /// widget redrawn.
+  Future<void> writePrayers(Map<String, String> entries);
 }
 
 class NoHomeWidget implements HomeWidgetSync {
@@ -154,6 +158,12 @@ class NoHomeWidget implements HomeWidgetSync {
   @override
   Future<void> saveFile(String key, Uint8List bytes, String ext) async =>
       files['$key.$ext'] = bytes;
+
+  final Map<String, String> prayers = {};
+
+  @override
+  Future<void> writePrayers(Map<String, String> entries) async =>
+      prayers.addAll(entries);
 
   @override
   Future<void> writeLooks(Map<String, String> entries) async =>
@@ -221,6 +231,29 @@ class PluginHomeWidgetSync implements HomeWidgetSync {
   static const androidTasbihProvider = 'app.tibyan.tibyan.TasbihWidgetProvider';
   static const iosTasbihKind = 'TibyanTasbihWidget';
 
+  /// «الصلاة القادمة».
+  static const androidPrayerProvider = 'app.tibyan.tibyan.PrayerWidgetProvider';
+  static const iosPrayerKind = 'TibyanPrayerWidget';
+
+  @override
+  Future<void> writePrayers(Map<String, String> entries) async {
+    if (!_supported) return;
+    try {
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        await HomeWidget.setAppGroupId(appGroup);
+      }
+      for (final MapEntry(key: k, value: v) in entries.entries) {
+        await HomeWidget.saveWidgetData<String>(k, v);
+      }
+      await HomeWidget.updateWidget(
+        qualifiedAndroidName: androidPrayerProvider,
+        iOSName: iosPrayerKind,
+      );
+    } catch (_) {
+      // No widget support (or the extension is not set up yet).
+    }
+  }
+
   /// The plugin exists on Android and iOS only; elsewhere every call is a
   /// no-op (no `MissingPluginException`).
   bool get _supported => homeWidgetPluginSupported();
@@ -249,6 +282,7 @@ class PluginHomeWidgetSync implements HomeWidgetSync {
         (androidProvider, iosKind),
         (androidActionsProvider, iosActionsKind),
         (androidTasbihProvider, iosTasbihKind),
+        (androidPrayerProvider, iosPrayerKind),
       ]) {
         await HomeWidget.updateWidget(
           qualifiedAndroidName: android,
@@ -400,6 +434,10 @@ class MacHomeWidgetSync implements HomeWidgetSync {
 
   @override
   Future<void> writeLooks(Map<String, String> entries) => writeVerses(entries);
+
+  @override
+  Future<void> writePrayers(Map<String, String> entries) =>
+      writeVerses(entries);
 
   @override
   Future<List<WidgetAction>> takePending() async {

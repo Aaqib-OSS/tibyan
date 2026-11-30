@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «الصلاة القادمة», square (PrayerWidgetProvider.kt): the adhan scene
+     with the day's words drawn in, and the countdown run by the system
+     after «بعد», where the picture's `countdown` slot is (widget_art.dart
+     buildPrayerArt: 106 × 26 at 50 from the reading side and 86 from the
+     top, of 170 × 170). The rows follow the reading side: in Arabic the
+     start is the right. The whole widget opens the prayer times. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wl_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/wl_image"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY" />
+
+    <LinearLayout
+        android:id="@+id/wl_taps"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+        <FrameLayout android:layout_width="match_parent"
+            android:layout_height="0dp" android:layout_weight="86" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="26"
+            android:orientation="horizontal">
+            <FrameLayout android:id="@+id/wl_main" android:layout_width="0dp"
+                android:layout_height="match_parent" android:layout_weight="50" />
+            <FrameLayout android:layout_width="0dp"
+                android:layout_height="match_parent" android:layout_weight="106">
+                <Chronometer
+                    android:id="@+id/wl_timer"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="start|center_vertical"
+                    android:maxLines="1"
+                    android:shadowColor="#59000000"
+                    android:shadowDy="2"
+                    android:shadowRadius="7"
+                    android:textStyle="bold"
+                    android:textSize="16sp" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="0dp"
+                android:layout_height="match_parent" android:layout_weight="14" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent"
+            android:layout_height="0dp" android:layout_weight="58" />
+    </LinearLayout>
+</FrameLayout>

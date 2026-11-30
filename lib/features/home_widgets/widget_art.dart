@@ -1,9 +1,10 @@
 // The home screen widgets in the app's interface look («شكل الواجهة»).
 //
 // RemoteViews (Android) and WidgetKit (iOS, macOS) cannot run the look's
-// painters, so the app draws each widget's frame as a picture with the
-// home screen's own pieces (look_kit.dart): the ground, the hero arch or
-// the manuscript's frame, the label, the buttons and the section tiles.
+// painters, so the app draws each widget's frame as a picture: «الزليج»
+// (approved 30 Nov 2026), a panel of interlaced eight-point stars with a
+// star medallion and a double rule, in the look's own colours, with the
+// labels, the buttons and the shortcuts' star tiles.
 // What changes from day to day (the verse, the portion, the count) is not
 // in the picture: each picture comes with a spec of slots, where and how
 // that text goes, and the widget draws the day's text into them from the
@@ -14,28 +15,35 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/interface_style.dart';
-import '../../core/theme/ornaments.dart';
 import '../../core/theme/theme_tokens.dart';
-import '../../core/ui/look_kit.dart';
 import '../../l10n/app_localizations.dart';
+import '../prayer/domain/prayer_settings.dart';
+import '../prayer/presentation/adhan_scene.dart';
+import 'zellige.dart';
 
 /// The pictures' version: a change to the art draws them all again.
-const widgetArtVersion = 2;
+const widgetArtVersion = 5;
 
 /// What a picture is drawn for. [actionsDone]: the shortcuts with today's
-/// portion marked read.
-enum WidgetFace { verse, khatma, tasbih, actions, actionsDone }
+/// portion marked read. [prayer]: «الصلاة القادمة».
+enum WidgetFace { verse, khatma, tasbih, actions, actionsDone, prayer }
 
-/// The two shapes drawn: a square (iOS small and large, Android 2×2) and a
-/// wide one (iOS medium, Android 4×2). A widget of another size shows the
-/// nearer one, scaled.
+/// The shapes drawn: a square (iOS small, Android 2×2), a wide one (iOS
+/// medium, Android 4×2) and, for the verse, a large one (iOS large,
+/// Android 4×4). A widget of another size shows the nearer one, scaled.
 enum WidgetShape {
   small(Size(170, 170)),
-  medium(Size(364, 170));
+  medium(Size(364, 170)),
+  large(Size(364, 382));
 
   const WidgetShape(this.size);
   final Size size;
 }
+
+/// The shapes [face] is drawn in: the large one only for the verse.
+List<WidgetShape> widgetShapesFor(WidgetFace face) => face == WidgetFace.verse
+    ? WidgetShape.values
+    : const [WidgetShape.small, WidgetShape.medium];
 
 /// The looks the pictures are drawn in: each interface style, light and
 /// night (what a widget can be set to), and the app's own when it is
@@ -82,7 +90,9 @@ class WidgetSlot {
     required this.color,
     this.track,
     this.center = false,
+    this.end = false,
     this.lines = 1,
+    this.shadow = false,
   });
 
   /// `text`, `ref`, `surah`, `num`, `portion`, `day`, `bar`, `dhikr`,
@@ -101,7 +111,13 @@ class WidgetSlot {
   /// The bar's track; set for the progress bar only.
   final Color? track;
   final bool center;
+
+  /// Set to the far side from the reading start (`align: end`).
+  final bool end;
   final int lines;
+
+  /// A soft shadow under the text, for words over a sky.
+  final bool shadow;
 
   Map<String, Object> toJson(Size s) => {
     'id': id,
@@ -116,8 +132,13 @@ class WidgetSlot {
     'weight': weight,
     'color': _hex(color),
     if (track != null) 'track': _hex(track!),
-    'align': center ? 'center' : 'start',
+    'align': center
+        ? 'center'
+        : end
+        ? 'end'
+        : 'start',
     'lines': lines,
+    if (shadow) 'shadow': true,
   };
 }
 
@@ -206,17 +227,18 @@ class _Builder {
 
   Size get size => shape.size;
   bool get small => shape == WidgetShape.small;
-  bool get arch => !look.isMakhtuta;
-  late final HeroArchColors _c = heroArchColors(look);
+  bool get large => shape == WidgetShape.large;
 
-  // The card's colours: on the arch, the home hero's; in the manuscript
-  // frame, the look's own.
-  Color get ink => arch ? _c.ink : look.ink;
-  Color get sub => arch ? _c.sub : look.sub;
-  Color get label => arch ? (look.isLayli ? _c.rim : _c.sub) : look.goldText;
-  Color get buttonBg => arch ? _c.buttonBg : look.control;
-  Color get buttonFg => arch ? _c.buttonFg : look.onControl;
-  double get buttonRadius => arch ? (look.isLayli ? 24 : 12) : 4;
+  // The Zellige's colours, from the look: the face on its surface, the
+  // panel on its ground, the lattice and the stars in its gold (teal in
+  // «هندسي»).
+  Color get face0 => look.surface;
+  Color get panel => look.bg;
+  Color get ink => look.ink;
+  Color get sub => look.sub;
+  // «هندسي» draws its Zellige in its own teal; the others in their gold.
+  Color get gold => look.isHandasi ? look.accent : look.gold;
+  Color get goldText => look.isHandasi ? look.accent : look.goldText;
 
   /// [start] from the reading side: the right in Arabic.
   Rect _at(double start, double top, double width, double height) =>
@@ -241,26 +263,41 @@ class _Builder {
   void _put(Rect r, Widget child) =>
       _layers.add(Positioned.fromRect(rect: r, child: child));
 
-  static const _m = 6.0;
+  void _paint(Rect r, CustomPainter p) => _put(r, CustomPaint(painter: p));
+
+  void _text(
+    Rect r,
+    String text,
+    double size,
+    Color color, {
+    FontWeight weight = FontWeight.w600,
+    TextAlign? align,
+  }) => _put(
+    r,
+    Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: align,
+      style: _ui(size, color, weight: weight),
+    ),
+  );
 
   WidgetArt build() {
-    _layers
-      ..add(Positioned.fill(child: ColoredBox(color: look.bg)))
-      ..add(const Positioned.fill(child: LookBackground(hero: true)));
-    // The shortcuts stand on the ground, like the home's section tiles.
-    final body = face == WidgetFace.actions || face == WidgetFace.actionsDone
-        ? Rect.zero
-        : _card();
+    _layers.add(Positioned.fill(child: ColoredBox(color: face0)));
     switch (face) {
       case WidgetFace.verse:
-        _verse(body);
+        _verse();
       case WidgetFace.khatma:
-        _khatma(body);
+        _khatma();
       case WidgetFace.tasbih:
-        _tasbih(body);
+        _tasbih();
       case WidgetFace.actions:
       case WidgetFace.actionsDone:
         _actions();
+      case WidgetFace.prayer:
+        // Drawn per prayer, not per look: buildPrayerArt.
+        throw ArgumentError.value(face, 'face', 'see buildPrayerArt');
     }
     final art = MediaQuery(
       data: const MediaQueryData(textScaler: TextScaler.noScaling),
@@ -281,107 +318,79 @@ class _Builder {
       art: art,
       slots: _slots,
       taps: _taps,
-      ground: look.bg,
+      ground: face0,
     );
   }
 
-  String get _title => switch (face) {
-    WidgetFace.verse => l.verseOfDayTitle,
-    WidgetFace.khatma => l.widgetTodayWird,
-    WidgetFace.tasbih => l.sectionTasbih,
-    _ => '',
-  };
+  /// A band of Zellige across the top, [height] high, with its double rule.
+  void _band(double height) {
+    final r = Rect.fromLTWH(0, 0, size.width, height);
+    _put(r, ColoredBox(color: panel));
+    _paint(r, ZelligeLattice(gold.withValues(alpha: .38)));
+    _paint(Rect.fromLTWH(0, height - .5, size.width, 6), ZelligeRule(gold));
+  }
 
-  /// The card (the hero arch, or the manuscript's frame with its band) and
-  /// its label; returns the room left for the rest.
-  Rect _card() {
-    final card = Rect.fromLTRB(_m, _m, size.width - _m, size.height - _m);
-    if (arch) {
-      // A low arch: the widget is short beside the home's hero card.
-      final sy = card.height * .30;
-      _put(card, HeroArch(spring: sy / card.width, inset: 5));
-      final top = _m + sy * .38;
-      _put(
-        Rect.fromCenter(
-          center: Offset(size.width / 2, top + 8),
-          width: card.width * .6,
-          height: 16,
-        ),
-        Text(
-          _title,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: _ui(11.5, label),
-        ),
-      );
-      return Rect.fromLTRB(
-        card.left + 16,
-        top + 18,
-        card.right - 16,
-        card.bottom - 10,
-      );
-    }
+  /// A panel of Zellige at the end of the reading line, [width] wide; its
+  /// box.
+  Rect _panel(double width) {
+    final r = _side(Rect.fromLTWH(size.width - width, 0, width, size.height));
+    _put(r, ColoredBox(color: panel));
+    _paint(r, ZelligeLattice(gold.withValues(alpha: .38)));
+    _paint(
+      Rect.fromLTWH(rtl ? r.right - .5 : r.left - 5.5, 0, 6, size.height),
+      ZelligeRule(gold, vertical: true),
+    );
+    return r;
+  }
+
+  /// A star medallion of radius [r] at [c]; its box.
+  Rect _star(Offset c, double r, {Color? fill, double width = 1.3}) {
+    final box = Rect.fromCircle(center: c, radius: r);
+    _paint(box, ZelligeStar(fill: fill ?? face0, stroke: gold, width: width));
+    return box;
+  }
+
+  /// The round play button: a gold ring with the play mark; its box.
+  Rect _play(Rect box) {
     _put(
-      card,
-      Container(
-        padding: const EdgeInsets.all(5),
+      box,
+      DecoratedBox(
         decoration: BoxDecoration(
-          color: look.frame,
-          borderRadius: BorderRadius.circular(6),
+          shape: BoxShape.circle,
+          color: face0,
+          border: Border.all(color: gold, width: 1),
         ),
-        child: Container(
-          decoration: BoxDecoration(
-            color: look.surface,
-            border: Border.all(color: look.gold, width: 1.4),
-            borderRadius: BorderRadius.circular(3),
-          ),
+        child: Icon(
+          Icons.play_arrow_rounded,
+          size: box.height * .55,
+          color: goldText,
         ),
       ),
     );
-    final inner = card.deflate(5);
-    _put(
-      Rect.fromLTWH(inner.left + 8, inner.top + 6, inner.width - 16, 9),
-      const TazhibBand(height: 9),
-    );
-    _put(
-      _at(10 + inner.left, inner.top + 18, inner.width - 20, 16),
-      Text(
-        _title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: _ui(11.5, label),
-      ),
-    );
-    return Rect.fromLTRB(
-      inner.left + 10,
-      inner.top + 36,
-      inner.right - 10,
-      inner.bottom - 8,
-    );
+    return box;
   }
 
-  /// A pill button at [r]: the home hero's, with [icon] before [text].
-  void _button(Rect r, String text, {IconData? icon}) => _put(
+  /// A pill with a gold edge: [icon] then [text].
+  void _pill(Rect r, String text, {IconData? icon}) => _put(
     r,
     DecoratedBox(
       decoration: BoxDecoration(
-        color: buttonBg,
-        borderRadius: BorderRadius.circular(buttonRadius),
+        borderRadius: BorderRadius.circular(r.height / 2),
+        border: Border.all(color: gold, width: 1),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 16, color: buttonFg),
-            const SizedBox(width: 4),
+            Icon(icon, size: 16, color: goldText),
+            const SizedBox(width: 6),
           ],
           Flexible(
             child: Text(
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: _ui(12, buttonFg, weight: FontWeight.w700),
+              style: _ui(13, goldText, weight: FontWeight.w700),
             ),
           ),
         ],
@@ -389,270 +398,550 @@ class _Builder {
     ),
   );
 
-  static const _foot = 26.0;
-
-  void _verse(Rect b) {
-    final foot = b.bottom - _foot;
-    final Rect button;
-    if (small) {
-      button = Rect.fromCenter(
-        center: Offset(size.width / 2, foot + _foot / 2),
-        width: 96,
-        height: _foot,
-      );
-      _slots.add(
-        WidgetSlot(
-          'ref',
-          Rect.fromLTRB(b.left, foot - 19, b.right, foot - 3),
-          size: 10.5,
-          color: sub,
-          center: true,
-        ),
-      );
-      _slots.add(
-        WidgetSlot(
-          'text',
-          Rect.fromLTRB(b.left + 2, b.top, b.right - 2, foot - 21),
-          quran: true,
-          size: 15,
-          color: ink,
-          center: true,
-          lines: 5,
-        ),
-      );
-    } else {
-      const width = 88.0;
-      // The reference on the reading side, the button at the end.
-      button = _side(Rect.fromLTWH(b.right - width, foot, width, _foot));
-      final ref = _side(
-        Rect.fromLTRB(b.left, foot, b.right - width - 8, b.bottom),
-      );
-      final middle = Rect.fromLTRB(b.left, b.top, b.right, foot - 4);
-      if (arch) {
-        _slots.add(WidgetSlot('ref', ref, size: 11.5, color: sub));
-        _slots.add(
-          WidgetSlot(
-            'text',
-            middle.deflate(6),
-            quran: true,
-            size: 17,
-            color: ink,
-            center: true,
-            lines: 5,
-          ),
-        );
-      } else {
-        // The manuscript: the verse's number in a star medallion beside it,
-        // and the surah's name below.
-        const star = 44.0;
-        final badge = _at(b.left, middle.center.dy - star / 2, star, star);
-        _put(
-          badge,
-          CustomPaint(
-            painter: StarPainter(look.gold.withValues(alpha: .14), look.gold),
-          ),
-        );
+  /// The verse: its number in the star of a Zellige band (small, large) or
+  /// panel (medium), the verse in the mushaf's face, the surah, and play.
+  void _verse() {
+    switch (shape) {
+      case WidgetShape.small:
+        _band(60);
+        final star = _star(Offset(size.width / 2, 30), 21);
         _slots.add(
           WidgetSlot(
             'num',
-            badge.deflate(9),
+            star.deflate(7),
             size: 13,
-            weight: 600,
-            color: look.accent,
+            weight: 700,
+            color: goldText,
             center: true,
           ),
         );
-        _slots.add(WidgetSlot('surah', ref, size: 12, color: sub));
         _slots.add(
           WidgetSlot(
             'text',
-            _side(
-              Rect.fromLTRB(
-                middle.left + star + 10,
-                middle.top,
-                middle.right,
-                middle.bottom,
-              ),
-            ),
+            Rect.fromLTRB(14, 68, size.width - 14, 132),
             quran: true,
-            size: 17,
+            size: 14.5,
+            min: 9,
             color: ink,
+            lines: 3,
+          ),
+        );
+        final button = _play(_at(size.width - 14 - 26, 136, 26, 26));
+        _taps['button'] = button;
+        _slots.add(
+          WidgetSlot(
+            'surah',
+            _at(16, 140, size.width - 62, 18),
+            size: 11,
+            color: sub,
+          ),
+        );
+      case WidgetShape.medium:
+        final p = _panel(120);
+        final star = _star(Offset(p.center.dx, 70), 34);
+        _slots.add(
+          WidgetSlot(
+            'num',
+            Rect.fromLTWH(star.left, star.center.dy - 16, star.width, 24),
+            size: 21,
+            weight: 700,
+            color: goldText,
+            center: true,
+          ),
+        );
+        _text(
+          Rect.fromLTWH(star.left, star.center.dy + 7, star.width, 14),
+          l.widgetAyahWord,
+          10,
+          sub,
+          weight: FontWeight.w400,
+          align: TextAlign.center,
+        );
+        // Under the star, at the bottom of the panel: where Android's tap
+        // for it is (wl_foot_end).
+        final button = _play(
+          Rect.fromCenter(
+            center: Offset(p.center.dx, 142),
+            width: 30,
+            height: 30,
+          ),
+        );
+        _taps['button'] = button;
+        _text(_at(20, 14, 200, 16), l.verseOfDayTitle, 11, goldText);
+        _slots.add(
+          WidgetSlot(
+            'text',
+            _at(20, 34, size.width - 160, 94),
+            quran: true,
+            size: 18,
+            min: 10,
+            color: ink,
+            lines: 3,
+          ),
+        );
+        _slots.add(
+          WidgetSlot(
+            'surah',
+            _at(20, 136, size.width - 160, 18),
+            size: 12,
+            color: sub,
+          ),
+        );
+      case WidgetShape.large:
+        _band(124);
+        final star = _star(Offset(size.width / 2, 62), 40, width: 1.5);
+        _slots.add(
+          WidgetSlot(
+            'num',
+            Rect.fromLTWH(star.left, star.center.dy - 19, star.width, 30),
+            size: 26,
+            weight: 700,
+            color: goldText,
+            center: true,
+          ),
+        );
+        _text(
+          Rect.fromLTWH(star.left, star.center.dy + 10, star.width, 14),
+          l.widgetAyahWord,
+          10,
+          sub,
+          weight: FontWeight.w400,
+          align: TextAlign.center,
+        );
+        _slots.add(
+          WidgetSlot(
+            'surah',
+            Rect.fromLTWH(30, 140, size.width - 60, 20),
+            size: 15,
+            weight: 700,
+            color: goldText,
+            center: true,
+          ),
+        );
+        _slots.add(
+          WidgetSlot(
+            'text',
+            Rect.fromLTWH(26, 168, size.width - 52, 140),
+            quran: true,
+            size: 25,
+            min: 12,
+            color: ink,
+            center: true,
             lines: 5,
           ),
         );
-      }
+        final button = Rect.fromCenter(
+          center: Offset(size.width / 2, size.height - 43),
+          width: 128,
+          height: 38,
+        );
+        _pill(button, l.widgetListen, icon: Icons.play_arrow_rounded);
+        _taps['button'] = button;
     }
-    _button(button, l.widgetListen, icon: Icons.play_arrow);
-    _taps['button'] = button;
   }
 
-  void _khatma(Rect b) {
-    final foot = b.bottom - _foot;
-    final fill = arch ? _c.buttonBg : look.control;
-    final track = arch ? _c.ink.withValues(alpha: .22) : look.line;
-    final Rect button;
-    final Rect bar;
+  /// Today's portion: the khatma's share as a ring around the panel's star
+  /// (medium) or in the band's star with a bar (small).
+  void _khatma() {
+    final track = gold.withValues(alpha: .22);
     if (small) {
-      button = Rect.fromCenter(
-        center: Offset(size.width / 2, foot + _foot / 2),
-        width: 112,
-        height: _foot,
+      _band(60);
+      final star = _star(Offset(size.width / 2, 30), 21);
+      _slots.add(
+        WidgetSlot(
+          'pct',
+          star.deflate(6),
+          size: 12,
+          weight: 700,
+          color: goldText,
+          center: true,
+        ),
+      );
+      _slots.add(
+        WidgetSlot(
+          'portion',
+          _at(14, 68, size.width - 28, 50),
+          size: 17,
+          min: 10,
+          weight: 700,
+          color: ink,
+          lines: 2,
+        ),
+      );
+      _slots.add(
+        WidgetSlot(
+          'bar',
+          Rect.fromLTRB(16, 132, size.width - 16, 136),
+          color: gold,
+          track: track,
+        ),
       );
       _slots.add(
         WidgetSlot(
           'day',
-          Rect.fromLTRB(b.left, foot - 18, b.right, foot - 3),
-          size: 10.5,
-          color: sub,
-          center: true,
-        ),
-      );
-      bar = Rect.fromLTRB(b.left + 4, foot - 26, b.right - 4, foot - 21);
-      _slots.add(
-        WidgetSlot(
-          'portion',
-          Rect.fromLTRB(b.left, b.top, b.right, bar.top - 4),
-          size: 14,
-          weight: 700,
-          color: ink,
-          center: true,
-          lines: 3,
-        ),
-      );
-    } else {
-      const width = 100.0;
-      button = _side(Rect.fromLTWH(b.right - width, foot, width, _foot));
-      _slots.add(
-        WidgetSlot(
-          'day',
-          _side(Rect.fromLTRB(b.left, foot, b.right - width - 8, b.bottom)),
-          size: 11.5,
+          _at(16, 142, size.width - 32, 16),
+          size: 11,
           color: sub,
         ),
       );
-      bar = Rect.fromLTRB(b.left + 4, foot - 12, b.right - 4, foot - 6);
-      _slots.add(
-        WidgetSlot(
-          'portion',
-          Rect.fromLTRB(b.left, b.top, b.right, bar.top - 4),
-          size: 17,
-          weight: 700,
-          color: ink,
-          center: true,
-          lines: 2,
-        ),
-      );
+      _taps['button'] = Offset.zero & size;
+      return;
     }
-    _slots.add(WidgetSlot('bar', bar, color: fill, track: track));
-    _button(button, l.widgetStartWird);
-    _taps['button'] = button;
-  }
-
-  void _tasbih(Rect b) {
-    final count = look.isLayli
-        ? look.goldText
-        : arch
-        ? _c.ink
-        : look.accent;
-    final Rect bead;
-    if (small) {
-      bead = Rect.fromCenter(
-        center: Offset(size.width / 2, b.bottom - 17),
-        width: 34,
-        height: 34,
-      );
-      _slots.add(
-        WidgetSlot(
-          'count',
-          Rect.fromLTRB(b.left, bead.top - 32, b.right, bead.top - 2),
-          size: 24,
-          weight: 700,
-          color: count,
-          center: true,
-        ),
-      );
-      _slots.add(
-        WidgetSlot(
-          'dhikr',
-          Rect.fromLTRB(b.left, b.top, b.right, bead.top - 34),
-          quran: true,
-          size: 15,
-          color: ink,
-          center: true,
-          lines: 2,
-        ),
-      );
-    } else {
-      bead = _at(b.right - 60, b.center.dy - 26, 52, 52);
-      final text = _side(Rect.fromLTRB(b.left, b.top, b.right - 76, b.bottom));
-      _slots.add(
-        WidgetSlot(
-          'dhikr',
-          Rect.fromLTRB(text.left, text.top, text.right, text.bottom - 38),
-          quran: true,
-          size: 17,
-          color: ink,
-          center: true,
-          lines: 2,
-        ),
-      );
-      _slots.add(
-        WidgetSlot(
-          'count',
-          Rect.fromLTRB(text.left, text.bottom - 36, text.right, text.bottom),
-          size: 26,
-          weight: 700,
-          color: count,
-          center: true,
-        ),
-      );
-    }
-    _put(
-      bead,
-      DecoratedBox(
-        decoration: BoxDecoration(color: buttonBg, shape: BoxShape.circle),
-        child: Icon(Icons.add, size: bead.width * .55, color: buttonFg),
+    final p = _panel(120);
+    // The ring's track under the star; its share is drawn by the widget.
+    final ring = Rect.fromCircle(center: p.center, radius: 45);
+    _slots.add(WidgetSlot('ring', ring, color: gold, track: track));
+    final star = _star(p.center, 31);
+    _slots.add(
+      WidgetSlot(
+        'pct',
+        star.deflate(8),
+        size: 14,
+        weight: 700,
+        color: goldText,
+        center: true,
       ),
     );
-    _taps['count'] = bead;
+    _text(_at(20, 14, 200, 16), l.widgetTodayWird, 11, goldText);
+    _slots.add(
+      WidgetSlot(
+        'portion',
+        _at(20, 38, size.width - 160, 74),
+        size: 24,
+        min: 12,
+        weight: 700,
+        color: ink,
+        lines: 2,
+      ),
+    );
+    _slots.add(
+      WidgetSlot(
+        'day',
+        _at(20, 134, size.width - 160, 18),
+        size: 12,
+        color: sub,
+      ),
+    );
+    _taps['button'] = Offset.zero & size;
   }
 
+  /// The misbaha: the electronic counter's metal key in the star, the count
+  /// large beside it, the dhikr in the mushaf's face. A touch anywhere on
+  /// it counts.
+  void _tasbih() {
+    _taps['count'] = Offset.zero & size;
+    if (small) {
+      _band(60);
+      final bead = _star(Offset(size.width / 2, 30), 21);
+      _put(
+        Rect.fromCircle(center: bead.center, radius: 13),
+        const _CounterKey(),
+      );
+      _slots.add(
+        WidgetSlot(
+          'count',
+          Rect.fromLTWH(10, 66, size.width - 20, 46),
+          size: 36,
+          min: 16,
+          weight: 700,
+          color: ink,
+          center: true,
+        ),
+      );
+      _slots.add(
+        WidgetSlot(
+          'dhikr',
+          Rect.fromLTWH(12, 114, size.width - 24, 46),
+          quran: true,
+          size: 15,
+          min: 9,
+          color: ink,
+          center: true,
+          lines: 2,
+        ),
+      );
+      return;
+    }
+    final p = _panel(120);
+    final bead = _star(p.center, 36);
+    _put(Rect.fromCircle(center: bead.center, radius: 22), const _CounterKey());
+    _text(_at(20, 14, 200, 16), l.sectionTasbih, 11, goldText);
+    _slots.add(
+      WidgetSlot(
+        'dhikr',
+        _at(20, 34, size.width - 160, 62),
+        quran: true,
+        size: 18,
+        min: 10,
+        color: ink,
+        lines: 2,
+      ),
+    );
+    _slots.add(
+      WidgetSlot(
+        'count',
+        _at(20, 104, size.width - 160, 50),
+        size: 38,
+        min: 16,
+        weight: 700,
+        color: ink,
+      ),
+    );
+  }
+
+  /// The shortcuts: four star tiles on a light lattice; «قرأت الورد» is
+  /// filled once today's portion is read.
   void _actions() {
     final done = face == WidgetFace.actionsDone;
+    _paint(Offset.zero & size, ZelligeLattice(gold.withValues(alpha: .14)));
     // The home screen's own icons for these sections.
     final tiles = [
       (Icons.menu_book_outlined, l.widgetTileContinue),
       (Icons.headphones_outlined, l.widgetTileListen),
       (Icons.search, l.widgetTileSearch),
       done
-          ? (Icons.task_alt, l.widgetTileDone)
+          ? (Icons.check_rounded, l.widgetTileDone)
           : (Icons.task_alt_outlined, l.widgetTileRead),
     ];
     final columns = small ? 2 : 4;
     final rows = small ? 2 : 1;
     final w = size.width / columns;
     final h = size.height / rows;
-    final k = small ? .6 : .72;
+    final r = small ? 22.0 : 30.0;
     for (var i = 0; i < 4; i++) {
       final cell = _at((i % columns) * w, (i ~/ columns) * h, w, h);
       _taps['t$i'] = cell;
+      final c = Offset(cell.center.dx, cell.top + h * (small ? .40 : .37));
+      final filled = done && i == 3;
+      _star(c, r, fill: filled ? gold : panel);
       _put(
-        cell.deflate(2),
-        Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SectionIcon(tiles[i].$1, k: k),
-            SizedBox(height: small ? 3 : 6),
-            Text(
-              tiles[i].$2,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: _ui(small ? 10 : 11.5, look.ink),
+        Rect.fromCircle(center: c, radius: r),
+        Icon(
+          tiles[i].$1,
+          size: small ? 18 : 22,
+          color: filled ? face0 : goldText,
+        ),
+      );
+      _text(
+        Rect.fromLTWH(cell.left, c.dy + r + (small ? 3 : 8), cell.width, 16),
+        tiles[i].$2,
+        small ? 10.5 : 12,
+        filled ? goldText : ink,
+        align: TextAlign.center,
+      );
+    }
+  }
+}
+
+/// The prayers «الصلاة القادمة» is drawn for: one picture each, the scene
+/// before it.
+const prayerWidgetScenes = obligatoryPrayers;
+
+/// `wl_prayer_medium_asr`: the key of [scene]'s picture. The widget picks
+/// it by the next prayer (`k` in prayer_widget_feed.dart).
+String prayerArtKey(WidgetShape shape, PrayerKind scene) =>
+    'wl_${WidgetFace.prayer.name}_${shape.name}_${scene.name}';
+
+const _skyText = Color(0xFFFFFFFF);
+const _skySoft = Color(0xEBFFFFFF);
+const _skyShadow = [
+  Shadow(color: Color(0x59000000), blurRadius: 14, offset: Offset(0, 2)),
+];
+
+/// «الصلاة القادمة» (Ahmed, 30 Nov 2026): the home card's words over the
+/// adhan screen's scene before [scene], still: its sky, the sun or the
+/// moon of [hijriDay], the stars, the hills and the mosque with its lit
+/// windows, in the scene's own colours whatever the interface look. The
+/// mosque stands at the far side, clear of the words. The widget writes
+/// the prayer, its adhan, the countdown (run by the system) and, on the
+/// wide one, the two after it.
+WidgetArt buildPrayerArt(
+  PrayerKind scene,
+  WidgetShape shape,
+  AppLocalizations l, {
+  required int hijriDay,
+}) {
+  final rtl = l.localeName == 'ar';
+  final size = shape.size;
+  final small = shape == WidgetShape.small;
+  final slots = <WidgetSlot>[];
+  final layers = <Widget>[];
+  // From the reading side, or from the far side.
+  Rect at(double start, double top, double width, double height) =>
+      Rect.fromLTWH(
+        rtl ? size.width - start - width : start,
+        top,
+        width,
+        height,
+      );
+  Rect far(double end, double top, double width, double height) =>
+      at(size.width - end - width, top, width, height);
+  void label(Rect r, String text, double fontSize, {bool end = false}) =>
+      layers.add(
+        Positioned.fromRect(
+          rect: r,
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: end ? TextAlign.end : TextAlign.start,
+            style: _ui(fontSize, _skySoft).copyWith(shadows: _skyShadow),
+          ),
+        ),
+      );
+
+  // The night's moon: low after maghrib, across the sky before fajr.
+  final night = scene == PrayerKind.fajr ? .75 : .12;
+  final mosqueAt = small ? .22 : .17;
+  layers.add(
+    Positioned.fill(
+      child: AdhanBackdrop(
+        prayer: scene,
+        hijriDay: hijriDay,
+        night: night,
+        mosqueAt: rtl ? mosqueAt : 1 - mosqueAt,
+        compact: true,
+        // The sun or the moon in the open sky: between the words on the
+        // wide one, at the far corner on the small one.
+        lightX: small ? (rtl ? .15 : .85) : .5,
+      ),
+    ),
+  );
+  if (small) {
+    label(at(14, 12, size.width - 28, 15), l.nextPrayerLabel, 11);
+    slots
+      ..add(
+        WidgetSlot(
+          'prayer',
+          at(14, 27, size.width - 28, 38),
+          size: 30,
+          min: 16,
+          weight: 700,
+          color: _skyText,
+          shadow: true,
+        ),
+      )
+      ..add(
+        WidgetSlot(
+          'adhan',
+          at(14, 64, size.width - 28, 18),
+          size: 12,
+          min: 9,
+          color: _skySoft,
+          shadow: true,
+        ),
+      );
+    label(at(14, 88, 34, 22), l.widgetPrayerIn, 14);
+    slots.add(
+      WidgetSlot(
+        'countdown',
+        at(50, 86, size.width - 64, 26),
+        size: 20,
+        min: 12,
+        weight: 700,
+        color: _skyText,
+        shadow: true,
+      ),
+    );
+  } else {
+    label(at(20, 14, 200, 16), l.nextPrayerLabel, 12);
+    slots
+      ..add(
+        WidgetSlot(
+          'prayer',
+          at(20, 30, 196, 42),
+          size: 32,
+          min: 16,
+          weight: 700,
+          color: _skyText,
+          shadow: true,
+        ),
+      )
+      ..add(
+        WidgetSlot(
+          'adhan',
+          at(20, 73, 196, 18),
+          size: 13,
+          min: 9,
+          color: _skySoft,
+          shadow: true,
+        ),
+      )
+      ..add(
+        WidgetSlot(
+          'rest',
+          at(20, 138, 220, 18),
+          size: 12,
+          min: 8,
+          color: _skySoft,
+          shadow: true,
+        ),
+      )
+      ..add(
+        WidgetSlot(
+          'countdown',
+          far(18, 14, 132, 38),
+          size: 30,
+          min: 14,
+          weight: 700,
+          color: _skyText,
+          end: true,
+          shadow: true,
+        ),
+      );
+    label(far(18, 52, 132, 16), l.widgetTimeLeft, 12, end: true);
+  }
+  final art = MediaQuery(
+    // Still: the scene's motion stops where less motion is asked for.
+    data: const MediaQueryData(
+      textScaler: TextScaler.noScaling,
+      disableAnimations: true,
+    ),
+    child: Directionality(
+      textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+      child: SizedBox.fromSize(
+        size: size,
+        child: Stack(children: layers),
+      ),
+    ),
+  );
+  return WidgetArt(
+    size: size,
+    rtl: rtl,
+    art: art,
+    slots: slots,
+    taps: {'button': Offset.zero & size},
+    ground: AdhanScene.of(scene).ground,
+  );
+}
+
+/// The electronic counter's large metal key («عداد إلكتروني»,
+/// counter_styles.dart), at rest: lit from the top left, a dark rim and a
+/// shadow under it.
+class _CounterKey extends StatelessWidget {
+  const _CounterKey();
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final d = c.biggest.shortestSide;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: const RadialGradient(
+            center: Alignment(-.35, -.45),
+            colors: [Color(0xFFF4F6F7), Color(0xFF9AA0A6)],
+          ),
+          border: Border.all(color: const Color(0xFF1B1E21), width: d * .05),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0x66000000),
+              blurRadius: d * .14,
+              offset: Offset(0, d * .08),
             ),
           ],
         ),
       );
-    }
-  }
+    },
+  );
 }

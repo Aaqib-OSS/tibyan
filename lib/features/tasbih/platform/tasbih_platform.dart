@@ -244,6 +244,12 @@ class ChannelTasbihPlatform implements TasbihPlatform {
       !_web &&
       (_platform == TargetPlatform.android || _platform == TargetPlatform.iOS);
 
+  /// The Mac has the widget, through the app's own widget channel
+  /// (macos/Runner/AppDelegate.swift), but no volume keys and no watch.
+  bool get _mac => !_web && _platform == TargetPlatform.macOS;
+
+  static const _macWidget = MethodChannel('app.tibyan/widget');
+
   Future<void> _call(String method, [Object? args]) async {
     if (!_mobile) return;
     try {
@@ -295,6 +301,13 @@ class ChannelTasbihPlatform implements TasbihPlatform {
 
   @override
   Future<int> takePending() async {
+    if (_mac) {
+      try {
+        return await _macWidget.invokeMethod<int>('takeTasbih') ?? 0;
+      } on Object {
+        return 0; // No widget storage (no App Group yet).
+      }
+    }
     if (!_mobile) return 0;
     var n = 0;
     try {
@@ -320,6 +333,20 @@ class ChannelTasbihPlatform implements TasbihPlatform {
     int target = 0,
     List<String> stageTexts = const [],
   }) async {
+    if (_mac) {
+      try {
+        await _macWidget.invokeMethod<void>('save', {
+          'tasbih_dhikr': dhikr,
+          'tasbih_count': count,
+          'tasbih_label': label,
+          'tasbih_stages': stages,
+          'tasbih_round': '$round',
+        });
+      } on Object {
+        // The widget is not set up on this Mac.
+      }
+      return;
+    }
     if (!_mobile) return;
     await WatchBridge.push({
       'tasbih_dhikr': dhikr,

@@ -61,6 +61,9 @@ class AppDelegate: FlutterAppDelegate {
 
   override func application(_ application: NSApplication, open urls: [URL]) {
     guard let url = urls.first(where: { $0.scheme == "tibyan" }) else { return }
+    // A widget tapped while the app waits in the menu bar: its window
+    // comes back with what was tapped.
+    bringBack(application)
     if dartAsked {
       channel?.invokeMethod("link", arguments: url.absoluteString)
     } else {
@@ -112,6 +115,12 @@ class AppDelegate: FlutterAppDelegate {
       let pending = defaults?.string(forKey: "pending_actions")
       defaults?.set("", forKey: "pending_actions")
       result(pending)
+    case "takeTasbih":
+      // The counts made on «المسبحة» widget (CountTasbihIntent), for the
+      // app's log (tasbih_platform.dart, `takePending`).
+      let n = defaults?.integer(forKey: "tasbih_pending") ?? 0
+      if n > 0 { defaults?.set(0, forKey: "tasbih_pending") }
+      result(n)
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -145,23 +154,49 @@ class AppDelegate: FlutterAppDelegate {
   override func applicationShouldHandleReopen(
     _ sender: NSApplication, hasVisibleWindows flag: Bool
   ) -> Bool {
-    if !flag {
-      // Kept running in the menu bar (off the Dock): opened again from
-      // Finder, Launchpad or Spotlight, the Dock icon comes back with the
-      // window.
-      if sender.activationPolicy() != .regular {
-        sender.setActivationPolicy(.regular)
-      }
-      for window in sender.windows where window is MainFlutterWindow {
-        window.makeKeyAndOrderFront(self)
-      }
-      sender.activate(ignoringOtherApps: true)
-    }
+    // Kept running in the menu bar (off the Dock): opened again from
+    // Finder, Launchpad or Spotlight, the Dock icon comes back with the
+    // window.
+    if !flag { bringBack(sender) }
     return true
+  }
+
+  /// The Dock icon and the window back, in front.
+  private func bringBack(_ app: NSApplication) {
+    if app.activationPolicy() != .regular {
+      app.setActivationPolicy(.regular)
+    }
+    for window in app.windows where window is MainFlutterWindow {
+      window.makeKeyAndOrderFront(self)
+    }
+    app.activate(ignoringOtherApps: true)
   }
 
   override func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {
     return true
+  }
+}
+
+/// `app_links` (there for Windows and Linux) takes the system's URL events
+/// on the Mac too as the app finishes launching, and keeps them: the
+/// widgets' `tibyan://` links never reached `application(_:open:)`, so a
+/// widget only brought the app forward. Registered after the plugins
+/// (MainFlutterWindow.awakeFromNib), this takes them back at that same
+/// moment, in time for the link that launched the app.
+final class WidgetLinkTaker: NSObject, FlutterAppLifecycleDelegate {
+  static let shared = WidgetLinkTaker()
+
+  func handleWillFinishLaunching(_ notification: Notification) {
+    NSAppleEventManager.shared().setEventHandler(
+      self, andSelector: #selector(take(_:reply:)),
+      forEventClass: AEEventClass(kInternetEventClass), andEventID: AEEventID(kAEGetURL))
+  }
+
+  @objc private func take(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
+    guard let text = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue,
+      let url = URL(string: text)
+    else { return }
+    (NSApp.delegate as? AppDelegate)?.application(NSApp, open: [url])
   }
 }
 

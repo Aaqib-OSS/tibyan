@@ -233,6 +233,18 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/verse_widget_info"/>
         </receiver>
+        <!-- «الصلاة القادمة»: the next prayer and a countdown to its adhan. -->
+        <receiver
+            android:name=".PrayerWidgetProvider"
+            android:label="@string/prayer_widget_label"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/prayer_widget_info"/>
+        </receiver>
         <!-- Quick Settings tile: listen from where the reader stopped. -->
         <service
             android:name=".ListenTileService"

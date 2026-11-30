@@ -13,6 +13,9 @@ class MainFlutterWindow: NSWindow {
     self.setFrame(windowFrame, display: true)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    // The widgets' links, taken back from app_links (AppDelegate.swift).
+    (NSApp.delegate as? FlutterAppDelegate)?
+      .addApplicationLifecycleDelegate(WidgetLinkTaker.shared)
     // «المزامنة» through the reader's iCloud.
     ICloudSyncChannel.attach(flutterViewController.engine.binaryMessenger)
     VideoEncoderChannel.attach(flutterViewController.engine.binaryMessenger)

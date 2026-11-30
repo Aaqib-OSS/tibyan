@@ -135,16 +135,19 @@ struct ActionsView: View {
   }
 
   private func link(_ action: String) -> LookTap {
-    .link(URL(string: "tibyan://action/\(action)?homeWidget")!)
+    let url = URL(string: "tibyan://action/\(action)?homeWidget")!
+    // A small widget takes no Link: its tiles open through an intent.
+    return family == .systemSmall ? .open(url) : .link(url)
   }
 
   private var lookTaps: [String: LookTap] {
-    var taps: [String: LookTap] = [
+    [
       "t0": link("continue"), "t1": link("listen"), "t2": link("search"),
+      // Nothing to mark when no portion is due today, or it is already
+      // marked: the tile then does nothing, as on Android.
+      "t3": entry.hasPortion && !entry.done
+        ? .intent(MarkPortionDoneIntent()) : .intent(NothingIntent()),
     ]
-    // Nothing to mark when no portion is due today, or it is already marked.
-    if entry.hasPortion && !entry.done { taps["t3"] = .intent(MarkPortionDoneIntent()) }
-    return taps
   }
 
   @ViewBuilder private var homeBody: some View {
@@ -207,11 +210,10 @@ struct TibyanActionsWidget: Widget {
   }
 }
 
-// «المسبحة» (iOS 17+): the dhikr being counted, today's count of it, and a
-// button whose intent counts without opening the app. The count waits in
-// `tasbih_pending` in the App Group until the app adds it to its log
-// (tasbih_platform.dart, `takePending`); the dhikr opens the misbaha.
-#if os(iOS)
+// «المسبحة» (iOS 17+, macOS 14+): the dhikr being counted, today's count of
+// it, and a button whose intent counts without opening the app. The count
+// waits in `tasbih_pending` in the App Group until the app adds it to its
+// log (tasbih_platform.dart, `takePending`); the dhikr opens the misbaha.
 struct CountTasbihIntent: AppIntent {
   static var title: LocalizedStringResource = "Count"
 
@@ -298,6 +300,7 @@ struct TasbihView: View {
   }
 
   var body: some View {
+    #if os(iOS)
     if family == .accessoryCircular {
       // Lock screen: the count only.
       ZStack {
@@ -305,15 +308,25 @@ struct TasbihView: View {
         Text(entry.stage ?? digits(entry.count)).font(.title3.bold()).minimumScaleFactor(0.4)
       }
       .containerBackground(.clear, for: .widget)
-    } else if let spec = LookSpec.load(
+    } else {
+      home
+    }
+    #else
+    home
+    #endif
+  }
+
+  /// The home screen's (or the desktop's) widget.
+  @ViewBuilder private var home: some View {
+    if let spec = LookSpec.load(
       face: "tasbih", shape: family == .systemSmall ? .small : .medium, variant: entry.variant)
     {
+      // The spec's `count` is the whole picture: a touch anywhere counts.
       LookCanvas(
         spec: spec,
         texts: ["dhikr": entry.dhikr, "count": entry.stage ?? digits(entry.count)],
         taps: ["count": .intent(CountTasbihIntent())]
       )
-      .widgetURL(URL(string: "tibyan://action/tasbih?homeWidget"))
       .containerBackground(for: .widget) { LookGround(spec: spec) }
     } else {
       HStack(spacing: 10) {
@@ -347,18 +360,25 @@ struct TibyanTasbihWidget: Widget {
     .contentMarginsDisabled()
     .configurationDisplayName("تبيان: المسبحة")
     .description("الذكر الذي تعدّه، وزر يعدّ دون فتح التطبيق")
-    .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular])
+    .supportedFamilies(tasbihFamilies)
   }
 }
+
+// The lock screen's circular count exists on iOS only.
+#if os(iOS)
+private let tasbihFamilies: [WidgetFamily] = [.systemSmall, .systemMedium, .accessoryCircular]
+#else
+private let tasbihFamilies: [WidgetFamily] = [.systemSmall, .systemMedium]
 #endif
 
-/// The extension's widgets: the actions, and on iOS the misbaha.
+/// The extension's widgets: the actions and the misbaha, and on iOS the
+/// recitation's live activity.
 @main
 struct TibyanActionsBundle: WidgetBundle {
   var body: some Widget {
     TibyanActionsWidget()
-    #if os(iOS)
     TibyanTasbihWidget()
+    #if os(iOS)
     RecitationLiveActivity()
     #endif
   }

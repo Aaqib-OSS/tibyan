@@ -59,6 +59,9 @@ const widgetFonts = {
 /// The preference that says which pictures the widgets hold.
 const widgetLooksDrawnKey = 'widget.looks.drawn';
 
+/// The same for «الصلاة القادمة»'s pictures (one per prayer).
+const widgetPrayersDrawnKey = 'widget.prayers.drawn';
+
 /// What the pictures are drawn for: they are drawn again when it changes.
 String widgetLooksStamp(String lang, List<(InterfaceStyle, ThemeModeId)> v) => [
   widgetArtVersion,
@@ -125,7 +128,9 @@ class WidgetLookSync {
       for (final (s, m) in variants) {
         final look = widgetLook(s, m);
         for (final face in WidgetFace.values) {
-          for (final shape in WidgetShape.values) {
+          // «الصلاة القادمة» is drawn per prayer: drawPrayers.
+          if (face == WidgetFace.prayer) continue;
+          for (final shape in widgetShapesFor(face)) {
             final art = buildWidgetArt(face, shape, look, l);
             // Android: not while the app is in the background, where the
             // engine has no surface to draw the picture with
@@ -146,6 +151,41 @@ class WidgetLookSync {
       await _prefs.setString(widgetLooksDrawnKey, stamp);
     }
     await _widgets.writeLooks(entries);
+  }
+
+  /// Draws «الصلاة القادمة»'s pictures, the scene before each prayer
+  /// (buildPrayerArt), in [l]'s words with the moon of [hijriDay]; again
+  /// only when one of them changed.
+  Future<void> drawPrayers({
+    required AppLocalizations l,
+    required int hijriDay,
+  }) {
+    if (!enabled) return _running;
+    return _running = _running
+        .then((_) => _drawPrayers(l, hijriDay))
+        .catchError((Object _) {});
+  }
+
+  Future<void> _drawPrayers(AppLocalizations l, int hijriDay) async {
+    final stamp = '$widgetArtVersion|${l.localeName}|$hijriDay';
+    if (_prefs.getString(widgetPrayersDrawnKey) == stamp) return;
+    final entries = <String, String>{};
+    for (final scene in prayerWidgetScenes) {
+      for (final shape in widgetShapesFor(WidgetFace.prayer)) {
+        final art = buildPrayerArt(scene, shape, l, hijriDay: hijriDay);
+        while (!canRasterizeNow()) {
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+        }
+        final png = await _paint(art.art, art.size, ratio);
+        if (png == null) return; // No view to draw with: next time.
+        final key = prayerArtKey(shape, scene);
+        await _widgets.saveFile('${key}_png', png, 'png');
+        entries[key] = art.spec('${key}_png.png');
+        await Future<void>.delayed(const Duration(milliseconds: 16));
+      }
+    }
+    await _widgets.writeLooks(entries);
+    await _prefs.setString(widgetPrayersDrawnKey, stamp);
   }
 }
 

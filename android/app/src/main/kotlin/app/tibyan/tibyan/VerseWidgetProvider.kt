@@ -51,11 +51,19 @@ class VerseWidgetProvider : AsyncWidgetProvider() {
                   "surah" to widgetData.getString("vod_surah_$day", null),
                   "num" to widgetData.getString("vod_num_$day", null),
               ),
-          ) { if (it == WidgetLooks.Shape.small) R.layout.wl_foot_full else R.layout.wl_foot_end }
+          ) {
+            // Only the drawn play button (or the large one's pill) plays;
+            // the rest opens the verse.
+            if (it == WidgetLooks.Shape.large) R.layout.wl_foot_center else R.layout.wl_foot_end
+          }
       if (look != null) {
         val open = open(context, uri ?: "tibyan://action/continue?homeWidget")
         look.views.setOnClickPendingIntent(R.id.wl_main, open)
-        if (look.shape == WidgetLooks.Shape.medium) look.views.setOnClickPendingIntent(R.id.wl_main2, open)
+        look.views.setOnClickPendingIntent(R.id.wl_main2, open)
+        if (look.shape == WidgetLooks.Shape.large) {
+          look.views.setOnClickPendingIntent(R.id.wl_main3, open)
+          look.views.setOnClickPendingIntent(R.id.wl_main4, open)
+        }
         look.views.setOnClickPendingIntent(R.id.wl_button, open(context, listen ?: uri ?: "tibyan://action/listen?homeWidget"))
         appWidgetManager.updateAppWidget(id, look.views)
         continue
