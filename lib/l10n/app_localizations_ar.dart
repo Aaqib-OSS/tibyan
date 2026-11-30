@@ -3856,6 +3856,12 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get onbPrayerTitle => 'مواقيت الصلاة والأذان';
+
+  @override
+  String get onbPrayerOn => 'تنبيهات الصلاة مفعّلة';
+
+  @override
   String get onbTasmeeTitle => 'التسميع بصوتك';
 
   @override

@@ -10,6 +10,7 @@ import 'package:tibyan/app.dart';
 import 'package:tibyan/core/db/content_database.dart';
 import 'package:tibyan/core/db/user_database.dart';
 import 'package:tibyan/core/flags/feature_flags.dart';
+import 'package:tibyan/core/router/app_router.dart';
 import 'package:tibyan/core/settings/app_settings.dart';
 import 'package:tibyan/core/settings/settings_controller.dart';
 import 'package:tibyan/core/theme/interface_style.dart';
@@ -17,8 +18,12 @@ import 'package:tibyan/core/theme/theme_registry.dart';
 import 'package:tibyan/features/home/whats_new.dart';
 import 'package:tibyan/features/mushaf/mushaf_providers.dart';
 import 'package:tibyan/features/onboarding/onboarding_frame.dart';
+import 'package:tibyan/features/prayer/domain/prayer_settings.dart';
+import 'package:tibyan/features/prayer/prayer_providers.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
 
 void main() {
+  setUpAll(tzdata.initializeTimeZones);
   // Some steps keep a spinner or a download going: pump a while instead
   // of waiting for stillness.
   Future<void> settle(WidgetTester tester) async {
@@ -82,7 +87,7 @@ void main() {
 
   String location(WidgetTester tester) => GoRouterLocation.of(tester);
 
-  testWidgets('fresh install: seven steps, then the app', (tester) async {
+  testWidgets('fresh install: eight steps, then the app', (tester) async {
     final container = await launch(tester);
 
     // Defaults: the «هندسي» interface, the plain page, light, new edition.
@@ -95,7 +100,7 @@ void main() {
     // Step 1: language, titled in both languages.
     expect(location(tester), OnboardingStep.language.location);
     expect(find.textContaining('Choose your language'), findsOneWidget);
-    expect(find.bySemanticsLabel('الخطوة ١ من ٧'), findsOneWidget);
+    expect(find.bySemanticsLabel('الخطوة ١ من ٨'), findsOneWidget);
     await tester.tap(find.text('English'));
     await settle(tester);
     expect(container.read(settingsProvider).language, LanguageSetting.en);
@@ -148,7 +153,14 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('onboarding-skip-step')));
     await settle(tester);
 
-    // Step 7: the recitation model, skipped: the first run is over.
+    // Step 7: prayer times, skipped: they stay off.
+    expect(location(tester), OnboardingStep.prayer.location);
+    expect(find.text('مواقيت الصلاة والأذان'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('onboarding-skip-step')));
+    await settle(tester);
+    expect(container.read(prayerSettingsProvider).enabled, isFalse);
+
+    // Step 8: the recitation model, skipped: the first run is over.
     expect(location(tester), OnboardingStep.tasmee.location);
     expect(
       find.text('المصدر والرخصة في «عن المصحف» › المصادر'),
@@ -164,6 +176,47 @@ void main() {
       whatsNewId,
     );
     expect(location(tester), isNot(startsWith('/onboarding')));
+  });
+
+  testWidgets('prayer times: the chosen city and its next prayer', (
+    tester,
+  ) async {
+    const cairo = PrayerPlace(
+      name: 'Cairo',
+      arabicName: 'القاهرة',
+      country: 'EG',
+      lat: 30.044,
+      lon: 31.236,
+      timeZone: 'Africa/Cairo',
+    );
+    final container = await launch(tester, {
+      prayerSettingsKey: const PrayerSettings(
+        place: cairo,
+        enabled: true,
+      ).encode(),
+    });
+    container.read(appRouterProvider).go(OnboardingStep.prayer.location);
+    await settle(tester);
+    expect(find.byKey(const ValueKey('onb-prayer-place')), findsOneWidget);
+    expect(find.text('القاهرة'), findsOneWidget);
+    expect(find.textContaining('الصلاة القادمة: '), findsOneWidget);
+    expect(find.byKey(const ValueKey('onb-prayer-change')), findsOneWidget);
+    // Already on: nothing to skip, «متابعة» goes on.
+    expect(find.text('تنبيهات الصلاة مفعّلة'), findsOneWidget);
+    expect(find.byKey(const ValueKey('onboarding-skip-step')), findsNothing);
+    await next(tester);
+    expect(location(tester), OnboardingStep.tasmee.location);
+  });
+
+  testWidgets('prayer times with no city: the main button asks for it', (
+    tester,
+  ) async {
+    final container = await launch(tester);
+    container.read(appRouterProvider).go(OnboardingStep.prayer.location);
+    await settle(tester);
+    expect(find.byKey(const ValueKey('onb-prayer-place')), findsNothing);
+    expect(find.text('اختر المدينة'), findsOneWidget);
+    expect(find.byKey(const ValueKey('onboarding-skip-step')), findsOneWidget);
   });
 
   testWidgets('«skip all» from the first step keeps the defaults', (

@@ -21,6 +21,7 @@ enum OnboardingStep {
   pageTurn,
   edition,
   reciter,
+  prayer,
   tasmee;
 
   String get location => '/onboarding/$name';
@@ -43,8 +44,8 @@ Future<void> finishOnboarding(BuildContext context, WidgetRef ref) async {
   markAppRouterReady(ref.read(appRouterReadyProvider));
 }
 
-/// The frame of a first-run step: where the reader is (a bar of seven
-/// marks), «تخطَّ الكل», the title, the step's body, and the next button
+/// The frame of a first-run step: where the reader is (a bar of marks, one
+/// a step), «تخطَّ الكل», the title, the step's body, and the next button
 /// held at the bottom within the thumb's reach.
 class OnboardingFrame extends ConsumerWidget {
   const OnboardingFrame({
@@ -200,7 +201,7 @@ class OnboardingFrame extends ConsumerWidget {
   }
 }
 
-/// Seven short bars: the steps done in gold, this one in the control colour
+/// Short bars, one a step: the steps done in gold, this one in the control colour
 /// and longer, the rest as hairlines.
 class _StepMarks extends StatelessWidget {
   const _StepMarks({required this.current, required this.total});

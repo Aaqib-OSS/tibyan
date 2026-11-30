@@ -1526,6 +1526,8 @@
   "onbReciterOther": "Choose another reciter",
   "onbReciterOnline": "You can listen to any reciter online without downloading",
   "onbDownloadingBg": "Downloading in the background: {done} of {total}",
+  "onbPrayerTitle": "Prayer times and the adhan",
+  "onbPrayerOn": "Prayer alerts are on",
   "onbTasmeeTitle": "Recite and be checked",
   "onbTasmeeBody": "Tibyan listens as you recite and marks slips, on your device and offline. It needs a speech model, downloaded once.",
   "onbTasmeeDownload": "Download the model",

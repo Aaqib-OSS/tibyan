@@ -6338,6 +6338,18 @@ abstract class AppLocalizations {
   /// **'يُنزَّل في الخلفية: {done} من {total}'**
   String onbDownloadingBg(String done, String total);
 
+  /// No description provided for @onbPrayerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواقيت الصلاة والأذان'**
+  String get onbPrayerTitle;
+
+  /// No description provided for @onbPrayerOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيهات الصلاة مفعّلة'**
+  String get onbPrayerOn;
+
   /// No description provided for @onbTasmeeTitle.
   ///
   /// In ar, this message translates to:

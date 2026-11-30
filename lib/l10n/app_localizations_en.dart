@@ -3782,6 +3782,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get onbPrayerTitle => 'Prayer times and the adhan';
+
+  @override
+  String get onbPrayerOn => 'Prayer alerts are on';
+
+  @override
   String get onbTasmeeTitle => 'Recite and be checked';
 
   @override
