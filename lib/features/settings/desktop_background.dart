@@ -21,6 +21,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../../core/platform/desktop_shortcut.dart';
 import '../../core/platform/in_app_notices.dart';
 import '../../core/router/app_router.dart';
 import '../../core/settings/settings_controller.dart';
@@ -475,6 +476,25 @@ class DesktopBackgroundTiles extends ConsumerWidget {
           value: s.launchAtLogin,
           onChanged: ctrl.setLaunchAtLogin,
         ),
+        if (ref.watch(desktopShortcutSupportedProvider))
+          ListTile(
+            key: const ValueKey('desktop-shortcut-add'),
+            leading: const Icon(Icons.shortcut),
+            title: Text(l.desktopShortcutAdd),
+            onTap: () async {
+              final ok = await ref
+                  .read(desktopShortcutProvider)
+                  .create(l.appTitle);
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    ok ? l.desktopShortcutDone : l.desktopShortcutFailed,
+                  ),
+                ),
+              );
+            },
+          ),
       ],
     );
   }

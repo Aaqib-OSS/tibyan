@@ -4,12 +4,14 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tibyan/app.dart';
 import 'package:tibyan/core/db/content_database.dart';
 import 'package:tibyan/core/db/user_database.dart';
 import 'package:tibyan/core/flags/feature_flags.dart';
+import 'package:tibyan/core/platform/desktop_shortcut.dart';
 import 'package:tibyan/core/router/app_router.dart';
 import 'package:tibyan/core/settings/app_settings.dart';
 import 'package:tibyan/core/settings/settings_controller.dart';
@@ -35,6 +37,7 @@ void main() {
   Future<ProviderContainer> launch(
     WidgetTester tester, [
     Map<String, Object> prefs = const {},
+    List<Override> extra = const [],
   ]) async {
     SharedPreferences.setMockInitialValues(prefs);
     final (registry, flags, sp) = (await tester.runAsync(
@@ -68,6 +71,7 @@ void main() {
         packRootProvider.overrideWithValue(
           Directory.systemTemp.createTempSync('packs'),
         ),
+        ...extra,
       ],
     );
     addTearDown(container.dispose);
@@ -250,6 +254,79 @@ void main() {
     expect(container.read(settingsProvider).onboardingDone, isTrue);
     expect(find.byType(OnboardingFrame), findsNothing);
   });
+
+  group('the desktop shortcut', () {
+    final shortcut = find.byKey(const ValueKey('onboarding-desktop-shortcut'));
+
+    Future<(ProviderContainer, _FakeShortcut)> store(
+      WidgetTester tester,
+    ) async {
+      final fake = _FakeShortcut();
+      final container = await launch(tester, const {}, [
+        desktopShortcutAtFirstRunProvider.overrideWithValue(true),
+        desktopShortcutProvider.overrideWithValue(fake),
+      ]);
+      return (container, fake);
+    }
+
+    Future<void> toLastStep(WidgetTester tester, ProviderContainer c) async {
+      c.read(appRouterProvider).go(OnboardingStep.tasmee.location);
+      await settle(tester);
+    }
+
+    testWidgets('the Store\'s Windows build ticks it on the last step', (
+      tester,
+    ) async {
+      final (container, fake) = await store(tester);
+      expect(shortcut, findsNothing);
+      await toLastStep(tester, container);
+      expect(tester.widget<CheckboxListTile>(shortcut).value, isTrue);
+      await tester.tap(find.byKey(const ValueKey('onboarding-skip-step')));
+      await settle(tester);
+      expect(fake.names, ['تبيان']);
+    });
+
+    testWidgets('untaken, there is none', (tester) async {
+      final (container, fake) = await store(tester);
+      await toLastStep(tester, container);
+      await tester.tap(shortcut);
+      await settle(tester);
+      expect(tester.widget<CheckboxListTile>(shortcut).value, isFalse);
+      await tester.tap(find.byKey(const ValueKey('onboarding-skip-step')));
+      await settle(tester);
+      expect(container.read(settingsProvider).onboardingDone, isTrue);
+      expect(fake.names, isEmpty);
+    });
+
+    testWidgets('«skip all» keeps the tick', (tester) async {
+      final (_, fake) = await store(tester);
+      await tester.tap(find.byKey(const ValueKey('onboarding-skip-all')));
+      await settle(tester);
+      expect(fake.names, ['تبيان']);
+    });
+
+    testWidgets('elsewhere it is not offered', (tester) async {
+      final fake = _FakeShortcut();
+      final container = await launch(tester, const {}, [
+        desktopShortcutProvider.overrideWithValue(fake),
+      ]);
+      await toLastStep(tester, container);
+      expect(shortcut, findsNothing);
+      await tester.tap(find.byKey(const ValueKey('onboarding-skip-step')));
+      await settle(tester);
+      expect(fake.names, isEmpty);
+    });
+  });
+}
+
+class _FakeShortcut extends DesktopShortcut {
+  final names = <String>[];
+
+  @override
+  Future<bool> create(String name) async {
+    names.add(name);
+    return true;
+  }
 }
 
 /// The router's current location, read from the app's [MaterialApp].

@@ -11683,6 +11683,24 @@ abstract class AppLocalizations {
   /// **'تذكّر اختياري'**
   String get desktopRememberChoice;
 
+  /// No description provided for @desktopShortcutAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة اختصار على سطح المكتب'**
+  String get desktopShortcutAdd;
+
+  /// No description provided for @desktopShortcutDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيف اختصار تبيان إلى سطح المكتب'**
+  String get desktopShortcutDone;
+
+  /// No description provided for @desktopShortcutFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت إضافة الاختصار إلى سطح المكتب'**
+  String get desktopShortcutFailed;
+
   /// No description provided for @desktopQuitAskTitle.
   ///
   /// In ar, this message translates to:

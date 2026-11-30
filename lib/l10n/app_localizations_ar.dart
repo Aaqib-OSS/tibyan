@@ -6993,6 +6993,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get desktopRememberChoice => 'تذكّر اختياري';
 
   @override
+  String get desktopShortcutAdd => 'إضافة اختصار على سطح المكتب';
+
+  @override
+  String get desktopShortcutDone => 'أُضيف اختصار تبيان إلى سطح المكتب';
+
+  @override
+  String get desktopShortcutFailed => 'تعذّرت إضافة الاختصار إلى سطح المكتب';
+
+  @override
   String get desktopQuitAskTitle => 'إنهاء تبيان؟';
 
   @override

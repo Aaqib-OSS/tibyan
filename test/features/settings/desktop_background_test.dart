@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tibyan/core/platform/desktop_shortcut.dart';
 import 'package:tibyan/core/platform/in_app_notices.dart';
 import 'package:tibyan/core/settings/settings_controller.dart';
 import 'package:tibyan/features/prayer/domain/prayer_settings.dart';
@@ -21,6 +22,19 @@ class _FakeDesktop extends PrayerDesktop {
   Future<bool> setLaunchAtLogin(bool on) async {
     login.add(on);
     return true;
+  }
+}
+
+class _FakeShortcut extends DesktopShortcut {
+  _FakeShortcut({this.ok = true});
+
+  final bool ok;
+  final names = <String>[];
+
+  @override
+  Future<bool> create(String name) async {
+    names.add(name);
+    return ok;
   }
 }
 
@@ -110,8 +124,9 @@ void main() {
 
   Future<(ProviderContainer, _FakeDesktop)> pump(
     WidgetTester tester,
-    Widget child,
-  ) async {
+    Widget child, {
+    DesktopShortcut shortcut = const DesktopShortcut(),
+  }) async {
     SharedPreferences.setMockInitialValues({});
     final sp = await SharedPreferences.getInstance();
     final fake = _FakeDesktop();
@@ -119,6 +134,7 @@ void main() {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(sp),
         prayerDesktopProvider.overrideWithValue(fake),
+        desktopShortcutProvider.overrideWithValue(shortcut),
       ],
     );
     addTearDown(container.dispose);
@@ -202,6 +218,39 @@ void main() {
     expect(prefs.getBool(desktopMinimizeKey), isTrue);
     expect(desktopTrayWanted(state()), isTrue);
   }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('Windows: «إضافة اختصار على سطح المكتب» says how it went', (
+    tester,
+  ) async {
+    for (final ok in [true, false]) {
+      // A fresh app each time: no message left from the last.
+      await tester.pumpWidget(const SizedBox());
+      final shortcut = _FakeShortcut(ok: ok);
+      await pump(
+        tester,
+        const SingleChildScrollView(child: DesktopBackgroundTiles()),
+        shortcut: shortcut,
+      );
+      final add = find.byKey(const ValueKey('desktop-shortcut-add'));
+      await tester.ensureVisible(add);
+      await tester.tap(add);
+      await tester.pump();
+      expect(shortcut.names, ['تبيان']);
+      expect(
+        find.text(
+          ok
+              ? 'أُضيف اختصار تبيان إلى سطح المكتب'
+              : 'تعذّرت إضافة الاختصار إلى سطح المكتب',
+        ),
+        findsOneWidget,
+      );
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('not on the Mac', (tester) async {
+    await pump(tester, const DesktopBackgroundTiles());
+    expect(find.byKey(const ValueKey('desktop-shortcut-add')), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('no switches on a phone', (tester) async {
     // platform: android

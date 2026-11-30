@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/platform/desktop_shortcut.dart';
 import '../../core/privacy/store_privacy_prompt.dart';
 import '../../core/router/app_router.dart';
 import '../../core/settings/settings_controller.dart';
@@ -34,8 +37,17 @@ enum OnboardingStep {
 
 /// Ends the first run: marks it done (and the «what's new» as seen) and
 /// opens home, or the edition's download when its pages are not on the
-/// device yet. Whatever was not chosen keeps its default.
+/// device yet. Whatever was not chosen keeps its default. On the Store's
+/// Windows build it also puts the desktop shortcut, unless untaken.
 Future<void> finishOnboarding(BuildContext context, WidgetRef ref) async {
+  if (ref.read(desktopShortcutAtFirstRunProvider) &&
+      ref.read(desktopShortcutWantedProvider)) {
+    unawaited(
+      ref
+          .read(desktopShortcutProvider)
+          .create(AppLocalizations.of(context).appTitle),
+    );
+  }
   await ref.read(settingsProvider.notifier).completeOnboarding();
   if (!context.mounted) return;
   final edition = ref.read(settingsProvider).edition;
@@ -174,6 +186,20 @@ class OnboardingFrame extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      // Windows (the Store's build): what an installer's
+                      // wizard would ask, before «ابدأ».
+                      if (step.next == null &&
+                          ref.watch(desktopShortcutAtFirstRunProvider))
+                        CheckboxListTile(
+                          key: const ValueKey('onboarding-desktop-shortcut'),
+                          contentPadding: EdgeInsets.zero,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          value: ref.watch(desktopShortcutWantedProvider),
+                          onChanged: (v) => ref
+                              .read(desktopShortcutWantedProvider.notifier)
+                              .set(v ?? true),
+                          title: Text(l.desktopShortcutAdd),
+                        ),
                       FilledButton(
                         key: const ValueKey('onboarding-next'),
                         style: FilledButton.styleFrom(

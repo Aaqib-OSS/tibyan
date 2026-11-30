@@ -4923,6 +4923,9 @@
   "desktopTaskbar": "شريط المهام",
   "desktopTaskbarMac": "شريط Dock",
   "desktopRememberChoice": "تذكّر اختياري",
+  "desktopShortcutAdd": "إضافة اختصار على سطح المكتب",
+  "desktopShortcutDone": "أُضيف اختصار تبيان إلى سطح المكتب",
+  "desktopShortcutFailed": "تعذّرت إضافة الاختصار إلى سطح المكتب",
   "desktopQuitAskTitle": "إنهاء تبيان؟",
   "desktopQuitAskBody": "لديك تنبيهات مفعّلة، مثل الأذان أو الأذكار. إذا أُنهي التطبيق فلن يُسمع الأذان حتى تفتحه مرة أخرى. يمكن أن يبقى يعمل {place}.",
   "@desktopCloseBackgroundHint": {

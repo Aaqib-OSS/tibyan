@@ -6935,6 +6935,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get desktopRememberChoice => 'Remember my choice';
 
   @override
+  String get desktopShortcutAdd => 'Add a shortcut to the desktop';
+
+  @override
+  String get desktopShortcutDone => 'Added a Tibyan shortcut to the desktop';
+
+  @override
+  String get desktopShortcutFailed =>
+      'Couldn\'t add the shortcut to the desktop';
+
+  @override
   String get desktopQuitAskTitle => 'Quit Tibyan?';
 
   @override
