@@ -5,10 +5,54 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/ornaments.dart' show starPath;
 
+/// The lattice's tile: it repeats every this many units, both ways.
+const zelligeCell = 40.0;
+
+/// The radius of the lattice's stars.
+const zelligeStar = zelligeCell * 13 / 40;
+
+/// One line of a double rule: across at [at] (or down, [vertical]),
+/// [width] thick, in [color].
+typedef ZelligeLine = ({double at, double width, Color color, bool vertical});
+
+/// A box of lattice in a widget's picture, on [ground] in [line], with the
+/// [rules] along it, for Android to carry on past the picture's edges
+/// (WidgetLooks.kt `tiles`).
+class ZelligeTile {
+  const ZelligeTile(this.box, this.ground, this.line, {this.rules = const []});
+
+  final Rect box;
+  final Color ground, line;
+  final List<ZelligeLine> rules;
+
+  Map<String, Object> toJson(Size s) => {
+    'r': [
+      box.left / s.width,
+      box.top / s.height,
+      box.width / s.width,
+      box.height / s.height,
+    ],
+    'bg': _hex(ground),
+    'line': _hex(line),
+    'rules': [
+      for (final l in rules)
+        {
+          'v': l.vertical,
+          'at': l.vertical ? l.at / s.width : l.at / s.height,
+          'w': l.width / s.height,
+          'c': _hex(l.color),
+        },
+    ],
+  };
+}
+
+String _hex(Color c) =>
+    '#${c.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase()}';
+
 /// The lattice: eight-point stars (two squares) at the corners and the
 /// centre of each [cell]-wide tile, their points almost touching.
 class ZelligeLattice extends CustomPainter {
-  const ZelligeLattice(this.color, {this.cell = 40, this.stroke = 1});
+  const ZelligeLattice(this.color, {this.cell = zelligeCell, this.stroke = 1});
 
   final Color color;
   final double cell, stroke;
@@ -21,7 +65,7 @@ class ZelligeLattice extends CustomPainter {
       ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke;
-    final r = cell * 13 / 40;
+    final r = cell * zelligeStar / zelligeCell;
     for (var y = 0.0; y <= size.height + cell; y += cell) {
       for (var x = 0.0; x <= size.width + cell; x += cell) {
         canvas.drawPath(starPath(Offset(x, y), r), p);
@@ -91,6 +135,23 @@ class ZelligeRule extends CustomPainter {
     line(.5, 1, 1);
     line(.5 + gap, .7, .45);
   }
+
+  /// The two lines of a rule painted from [at] (its box's left, or top):
+  /// where they fall in the picture, for [ZelligeTile].
+  static List<ZelligeLine> linesAt(
+    double at,
+    Color color, {
+    bool vertical = false,
+    double gap = 4,
+  }) => [
+    (at: at + .5, width: 1, color: color, vertical: vertical),
+    (
+      at: at + .5 + gap,
+      width: .7,
+      color: color.withValues(alpha: color.a * .45),
+      vertical: vertical,
+    ),
+  ];
 
   @override
   bool shouldRepaint(ZelligeRule o) =>

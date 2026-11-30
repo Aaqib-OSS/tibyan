@@ -297,9 +297,16 @@ TasbihCounter tapTimes(TasbihCounter c, int n) {
 /// when the app starts and whenever it comes back. They land in this
 /// device's own daily row, so «المزامنة» adds them to the other devices'.
 final watchCountsProvider = Provider<void>((ref) {
-  Future<void> absorb() async {
+  Future<void> absorb({bool always = false}) async {
     final c = ref.read(tasbihCounterProvider.notifier);
-    if (await c.absorbPending() > 0 && ref.mounted) await c.syncWidget();
+    final added = await c.absorbPending() > 0;
+    if (!(added || always) || !ref.mounted) return;
+    try {
+      await c.syncWidget();
+    } on Object {
+      // No log to read yet (the database not open): the widget gets the
+      // dhikr with the next count.
+    }
   }
 
   final sub = ref
@@ -307,7 +314,9 @@ final watchCountsProvider = Provider<void>((ref) {
       .pendingAdded
       .listen((_) => unawaited(absorb()));
   final life = AppLifecycleListener(onResume: () => unawaited(absorb()));
-  unawaited(Future<void>(absorb));
+  // At start the widget gets the current dhikr too, before the misbaha
+  // has ever been opened (it showed no dhikr until then).
+  unawaited(Future<void>(() => absorb(always: true)));
   ref.onDispose(() {
     unawaited(sub.cancel());
     life.dispose();

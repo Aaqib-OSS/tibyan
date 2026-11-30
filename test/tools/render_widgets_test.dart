@@ -175,6 +175,54 @@ void main() {
       return d!.buffer.asUint8List();
     });
     File('${out.path}/prayer.png').writeAsBytesSync(bytes!);
+
+    // Android's widget picker shows these (`android:previewImage`): each
+    // widget in its default shape, in «ليل» at night, as approved.
+    final night = widgetLook(InterfaceStyle.layli, ThemeModeId.night);
+    final previews = {
+      'verse': _Filled(
+        art: buildWidgetArt(WidgetFace.verse, WidgetShape.medium, night, l),
+      ),
+      'khatma': _Filled(
+        art: buildWidgetArt(WidgetFace.khatma, WidgetShape.medium, night, l),
+      ),
+      'tasbih': _Filled(
+        art: buildWidgetArt(WidgetFace.tasbih, WidgetShape.medium, night, l),
+      ),
+      'actions': _Filled(
+        art: buildWidgetArt(WidgetFace.actions, WidgetShape.medium, night, l),
+      ),
+      'prayer': _Filled(
+        art: buildPrayerArt(PrayerKind.asr, WidgetShape.small, l, hijriDay: 9),
+        texts: {
+          ..._texts,
+          'prayer': _prayers[PrayerKind.asr]!.$1,
+          'adhan': _prayers[PrayerKind.asr]!.$2,
+        },
+      ),
+    };
+    final res = Directory('android/app/src/main/res/drawable-nodpi')
+      ..createSync(recursive: true);
+    for (final MapEntry(key: name, value: cell) in previews.entries) {
+      final k = GlobalKey();
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: Center(
+            child: RepaintBoundary(key: k, child: cell),
+          ),
+        ),
+      );
+      await tester.pump();
+      final png = await tester.runAsync(() async {
+        final box =
+            k.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final image = await box.toImage(pixelRatio: 2);
+        final d = await image.toByteData(format: ui.ImageByteFormat.png);
+        return d!.buffer.asUint8List();
+      });
+      File('${res.path}/widget_preview_$name.png').writeAsBytesSync(png!);
+    }
   }, skip: !run);
 }
 

@@ -8,6 +8,8 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Build
@@ -91,7 +93,7 @@ object WidgetLooks {
     val wDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0).toFloat()
     val hDp = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0).toFloat()
     val margins = WidgetFit.margins(picture.width.toFloat() / picture.height, wDp, hDp)
-    val bitmap = fit(picture, margins, ground(spec, picture))
+    val bitmap = fit(picture, margins, ground(spec, picture), spec)
     val views = RemoteViews(context.packageName, layout(shape))
     views.setImageViewBitmap(R.id.wl_image, bitmap)
     val density = context.resources.displayMetrics.density
@@ -133,16 +135,128 @@ object WidgetLooks {
       spec.optString("ground").takeIf { it.isNotEmpty() }?.let { color(it) }
           ?: picture.getPixel(1, 1)
 
-  /** [picture] centred on [ground] with [margins] around it. */
-  private fun fit(picture: Bitmap, margins: Pair<Float, Float>, ground: Int): Bitmap {
+  /**
+   * [picture] centred on [ground] with [margins] around it; with [extend],
+   * its edge rows or columns drawn out over the margins instead (a sky goes
+   * on up and its land down).
+   */
+  private fun fit(picture: Bitmap, margins: Pair<Float, Float>, ground: Int, spec: JSONObject): Bitmap {
     if (margins.first <= 0f && margins.second <= 0f) return picture
     val (w, h) = WidgetFit.canvas(picture.width, picture.height, margins)
     val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(out)
     canvas.drawColor(ground)
-    canvas.drawBitmap(picture, (w - picture.width) / 2f, (h - picture.height) / 2f, null)
+    val left = (w - picture.width) / 2f
+    val top = (h - picture.height) / 2f
+    tiles(canvas, picture, spec, left, top, w, h)
+    if (spec.optBoolean("extend", false)) {
+      val pw = picture.width
+      val ph = picture.height
+      val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+      fun edge(src: Rect, dst: RectF) = canvas.drawBitmap(picture, src, dst, paint)
+      if (top > 0f) {
+        edge(Rect(0, 0, pw, 1), RectF(left, 0f, left + pw, top + 1f))
+        edge(Rect(0, ph - 1, pw, ph), RectF(left, top + ph - 1f, left + pw, h.toFloat()))
+      }
+      if (left > 0f) {
+        edge(Rect(0, 0, 1, ph), RectF(0f, top, left + 1f, top + ph))
+        edge(Rect(pw - 1, 0, pw, ph), RectF(left + pw - 1f, top, w.toFloat(), top + ph))
+      }
+    }
+    canvas.drawBitmap(picture, left, top, null)
     picture.recycle()
     return out
+  }
+
+  /**
+   * The Zellige lattice carried on into the margins of a widget of another
+   * shape: each of the spec's `tiles` that meets an edge of the picture
+   * goes on past it on its ground, with the same stars (zellige.dart) in
+   * the same places, and its rules run on through the margins.
+   */
+  private fun tiles(canvas: Canvas, picture: Bitmap, spec: JSONObject, left: Float, top: Float, w: Int, h: Int) {
+    val tiles = spec.optJSONArray("tiles") ?: return
+    val pw = picture.width.toFloat()
+    val ph = picture.height.toFloat()
+    val cell = (spec.optDouble("cell") * ph).toFloat()
+    val star = (spec.optDouble("star") * ph).toFloat()
+    if (cell < 2f) return
+    val fill = Paint()
+    val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      style = Paint.Style.STROKE
+      strokeWidth = cell / 40f
+    }
+    fun starPath(cx: Float, cy: Float, r: Float): Path {
+      val p = Path()
+      for (i in 0 until 16) {
+        val rr = if (i % 2 == 0) r else r * 0.765f
+        val a = -Math.PI / 2 + i * Math.PI / 8
+        val x = cx + (Math.cos(a) * rr).toFloat()
+        val y = cy + (Math.sin(a) * rr).toFloat()
+        if (i == 0) p.moveTo(x, y) else p.lineTo(x, y)
+      }
+      p.close()
+      return p
+    }
+    for (i in 0 until tiles.length()) {
+      val t = tiles.optJSONObject(i) ?: continue
+      val box = t.optJSONArray("r") ?: continue
+      val x0 = (box.optDouble(0) * pw).toFloat()
+      val y0 = (box.optDouble(1) * ph).toFloat()
+      val x1 = x0 + (box.optDouble(2) * pw).toFloat()
+      val y1 = y0 + (box.optDouble(3) * ph).toFloat()
+      val areas = mutableListOf<RectF>()
+      if (top > 0f && y0 <= 1f) areas += RectF(left + x0, 0f, left + x1, top + 0.5f)
+      if (top > 0f && y1 >= ph - 1f) areas += RectF(left + x0, top + ph - 0.5f, left + x1, h.toFloat())
+      if (left > 0f && x0 <= 1f) areas += RectF(0f, top + y0, left + 0.5f, top + y1)
+      if (left > 0f && x1 >= pw - 1f) areas += RectF(left + pw - 0.5f, top + y0, w.toFloat(), top + y1)
+      if (areas.isEmpty()) continue
+      fill.color = color(t.optString("bg"))
+      line.color = color(t.optString("line"))
+      // The lattice's own origin: the box's corner in the picture.
+      val ox = left + x0
+      val oy = top + y0
+      for (a in areas) {
+        canvas.save()
+        canvas.clipRect(a)
+        canvas.drawRect(a, fill)
+        val i0 = Math.floor(((a.left - ox) / cell).toDouble()).toInt() - 1
+        val i1 = Math.ceil(((a.right - ox) / cell).toDouble()).toInt() + 1
+        val j0 = Math.floor(((a.top - oy) / cell).toDouble()).toInt() - 1
+        val j1 = Math.ceil(((a.bottom - oy) / cell).toDouble()).toInt() + 1
+        for (j in j0..j1) {
+          for (k in i0..i1) {
+            val x = ox + k * cell
+            val y = oy + j * cell
+            canvas.drawPath(starPath(x, y, star), line)
+            canvas.drawPath(starPath(x + cell / 2, y + cell / 2, star), line)
+          }
+        }
+        canvas.restore()
+      }
+      // The rules along the box run on through the margins.
+      val rules = t.optJSONArray("rules") ?: continue
+      for (r in 0 until rules.length()) {
+        val rule = rules.optJSONObject(r) ?: continue
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+          color = color(rule.optString("c"))
+          strokeWidth = (rule.optDouble("w") * ph).toFloat()
+        }
+        if (rule.optBoolean("v")) {
+          val x = left + (rule.optDouble("at") * pw).toFloat()
+          if (top > 0f) {
+            canvas.drawLine(x, 0f, x, top + 0.5f, paint)
+            canvas.drawLine(x, top + ph - 0.5f, x, h.toFloat(), paint)
+          }
+        } else {
+          val y = top + (rule.optDouble("at") * ph).toFloat()
+          if (left > 0f) {
+            canvas.drawLine(0f, y, left + 0.5f, y, paint)
+            canvas.drawLine(left + pw - 0.5f, y, w.toFloat(), y, paint)
+          }
+        }
+      }
+    }
   }
 
   /** The spec of the look asked for; else the same style's light or night. */

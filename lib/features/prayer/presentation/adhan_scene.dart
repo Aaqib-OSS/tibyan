@@ -320,9 +320,14 @@ class AdhanBackdrop extends StatefulWidget {
     this.mosqueAt = .5,
     this.compact = false,
     this.lightX,
+    this.clear = const [],
   });
 
   final PrayerKind prayer;
+
+  /// Where no star shines: the home screen widget's words, so a star never
+  /// reads as a dot beside them.
+  final List<Rect> clear;
 
   /// Where the mosque stands across the width ([AdhanSceneGeometry]).
   final double mosqueAt;
@@ -397,6 +402,7 @@ class _AdhanBackdropState extends State<AdhanBackdrop>
           widget.mosqueAt,
           compact: widget.compact,
           lightX: widget.lightX,
+          clear: widget.clear,
         );
         return Stack(
           fit: StackFit.expand,
@@ -439,6 +445,7 @@ class _SceneArt {
     this.night, {
     required this.compact,
     required this.lightX,
+    this.clear = const [],
   }) {
     _build();
   }
@@ -454,9 +461,11 @@ class _SceneArt {
     double at, {
     bool compact = false,
     double? lightX,
+    List<Rect> clear = const [],
   }) {
     final l = _last;
     if (l != null &&
+        listEquals(l.clear, clear) &&
         l.geo.size == size &&
         l.geo.cx == size.width * at &&
         l.compact == compact &&
@@ -475,10 +484,12 @@ class _SceneArt {
       night,
       compact: compact,
       lightX: lightX,
+      clear: clear,
     );
   }
 
   final AdhanSceneGeometry geo;
+  final List<Rect> clear;
   final bool compact;
   final double? lightX;
   final AdhanScene scene;
@@ -566,7 +577,7 @@ class _SceneArt {
           rnd.nextDouble() * math.pi * 2,
           2 * math.pi / (2 + rnd.nextDouble() * 4),
         ),
-    ];
+    ]..removeWhere((s) => clear.any((r) => r.contains(Offset(s.$1, s.$2))));
     // Shooting stars: every ~6 s at isha, now and then on other nights.
     shots = [];
     if (prayer == PrayerKind.isha) {

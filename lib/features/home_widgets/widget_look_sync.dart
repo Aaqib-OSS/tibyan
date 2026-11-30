@@ -143,6 +143,7 @@ class WidgetLookSync {
             final key = widgetArtKey(face, shape, s, m);
             await _widgets.saveFile('${key}_png', png, 'png');
             entries[key] = art.spec('${key}_png.png');
+            await _widgets.saveLook(key, entries[key]!);
             // Let the app's own frames through between pictures.
             await Future<void>.delayed(const Duration(milliseconds: 16));
           }
@@ -181,6 +182,7 @@ class WidgetLookSync {
         final key = prayerArtKey(shape, scene);
         await _widgets.saveFile('${key}_png', png, 'png');
         entries[key] = art.spec('${key}_png.png');
+        await _widgets.saveLook(key, entries[key]!);
         await Future<void>.delayed(const Duration(milliseconds: 16));
       }
     }

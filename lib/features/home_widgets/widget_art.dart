@@ -22,7 +22,7 @@ import '../prayer/presentation/adhan_scene.dart';
 import 'zellige.dart';
 
 /// The pictures' version: a change to the art draws them all again.
-const widgetArtVersion = 5;
+const widgetArtVersion = 7;
 
 /// What a picture is drawn for. [actionsDone]: the shortcuts with today's
 /// portion marked read. [prayer]: «الصلاة القادمة».
@@ -155,9 +155,20 @@ class WidgetArt {
     required this.slots,
     required this.taps,
     required this.ground,
+    this.extend = false,
+    this.tiles = const [],
   });
 
   final Size size;
+
+  /// A widget of another shape shows the picture with its edges drawn out
+  /// to fill it (a sky and its ground), instead of on [ground].
+  final bool extend;
+
+  /// The Zellige lattice's boxes: a widget of another shape (Android's
+  /// cells) carries the lattice and its rules on into its margins, drawn
+  /// the same way (zellige.dart), as the picture would go on.
+  final List<ZelligeTile> tiles;
 
   /// The look's ground: a widget of another shape shows the picture whole
   /// on it rather than stretched.
@@ -174,6 +185,13 @@ class WidgetArt {
     'rtl': rtl,
     'aspect': size.width / size.height,
     'ground': _hex(ground),
+    if (extend) 'extend': true,
+    if (tiles.isNotEmpty) ...{
+      'tiles': [for (final t in tiles) t.toJson(size)],
+      // Units as a share of the height: the lattice's tile and its star.
+      'cell': zelligeCell / size.height,
+      'star': zelligeStar / size.height,
+    },
     'slots': [for (final s in slots) s.toJson(size)],
     'taps': {
       for (final MapEntry(key: k, value: r) in taps.entries)
@@ -222,6 +240,7 @@ class _Builder {
   final bool rtl;
 
   final _layers = <Widget>[];
+  final _tiles = <ZelligeTile>[];
   final _slots = <WidgetSlot>[];
   final _taps = <String, Rect>{};
 
@@ -319,6 +338,7 @@ class _Builder {
       slots: _slots,
       taps: _taps,
       ground: face0,
+      tiles: _tiles,
     );
   }
 
@@ -327,6 +347,14 @@ class _Builder {
     final r = Rect.fromLTWH(0, 0, size.width, height);
     _put(r, ColoredBox(color: panel));
     _paint(r, ZelligeLattice(gold.withValues(alpha: .38)));
+    _tiles.add(
+      ZelligeTile(
+        r,
+        panel,
+        gold.withValues(alpha: .38),
+        rules: ZelligeRule.linesAt(height - .5, gold),
+      ),
+    );
     _paint(Rect.fromLTWH(0, height - .5, size.width, 6), ZelligeRule(gold));
   }
 
@@ -336,9 +364,20 @@ class _Builder {
     final r = _side(Rect.fromLTWH(size.width - width, 0, width, size.height));
     _put(r, ColoredBox(color: panel));
     _paint(r, ZelligeLattice(gold.withValues(alpha: .38)));
-    _paint(
-      Rect.fromLTWH(rtl ? r.right - .5 : r.left - 5.5, 0, 6, size.height),
-      ZelligeRule(gold, vertical: true),
+    final rule = Rect.fromLTWH(
+      rtl ? r.right - .5 : r.left - 5.5,
+      0,
+      6,
+      size.height,
+    );
+    _paint(rule, ZelligeRule(gold, vertical: true));
+    _tiles.add(
+      ZelligeTile(
+        r,
+        panel,
+        gold.withValues(alpha: .38),
+        rules: ZelligeRule.linesAt(rule.left, gold, vertical: true),
+      ),
     );
     return r;
   }
@@ -694,6 +733,9 @@ class _Builder {
   void _actions() {
     final done = face == WidgetFace.actionsDone;
     _paint(Offset.zero & size, ZelligeLattice(gold.withValues(alpha: .14)));
+    _tiles.add(
+      ZelligeTile(Offset.zero & size, face0, gold.withValues(alpha: .14)),
+    );
     // The home screen's own icons for these sections.
     final tiles = [
       (Icons.menu_book_outlined, l.widgetTileContinue),
@@ -776,6 +818,7 @@ WidgetArt buildPrayerArt(
       );
   Rect far(double end, double top, double width, double height) =>
       at(size.width - end - width, top, width, height);
+  final words = <Rect>[];
   void label(Rect r, String text, double fontSize, {bool end = false}) =>
       layers.add(
         Positioned.fromRect(
@@ -793,18 +836,18 @@ WidgetArt buildPrayerArt(
   // The night's moon: low after maghrib, across the sky before fajr.
   final night = scene == PrayerKind.fajr ? .75 : .12;
   final mosqueAt = small ? .22 : .17;
-  layers.add(
-    Positioned.fill(
-      child: AdhanBackdrop(
-        prayer: scene,
-        hijriDay: hijriDay,
-        night: night,
-        mosqueAt: rtl ? mosqueAt : 1 - mosqueAt,
-        compact: true,
-        // The sun or the moon in the open sky: between the words on the
-        // wide one, at the far corner on the small one.
-        lightX: small ? (rtl ? .15 : .85) : .5,
-      ),
+  Widget backdrop() => Positioned.fill(
+    child: AdhanBackdrop(
+      prayer: scene,
+      hijriDay: hijriDay,
+      night: night,
+      mosqueAt: rtl ? mosqueAt : 1 - mosqueAt,
+      compact: true,
+      // The sun or the moon in the open sky: between the words on the
+      // wide one, at the far corner on the small one.
+      lightX: small ? (rtl ? .15 : .85) : .5,
+      // No star by the words.
+      clear: [for (final r in words) r.inflate(6)],
     ),
   );
   if (small) {
@@ -891,6 +934,13 @@ WidgetArt buildPrayerArt(
       );
     label(far(18, 52, 132, 16), l.widgetTimeLeft, 12, end: true);
   }
+  // The words' boxes: the labels drawn so far and every slot.
+  words.addAll([
+    for (final l in layers.whereType<Positioned>())
+      Rect.fromLTWH(l.left ?? 0, l.top ?? 0, l.width ?? 0, l.height ?? 0),
+    for (final s in slots) s.rect,
+  ]);
+  layers.insert(0, backdrop());
   final art = MediaQuery(
     // Still: the scene's motion stops where less motion is asked for.
     data: const MediaQueryData(
@@ -912,6 +962,8 @@ WidgetArt buildPrayerArt(
     slots: slots,
     taps: {'button': Offset.zero & size},
     ground: AdhanScene.of(scene).ground,
+    // On a taller or wider widget the sky goes on up and the land on down.
+    extend: true,
   );
 }
 

@@ -127,6 +127,12 @@ abstract interface class HomeWidgetSync {
   /// redraws every widget.
   Future<void> writeLooks(Map<String, String> entries);
 
+  /// Writes one picture's [spec] right after its picture, without
+  /// redrawing: a widget drawn meanwhile never pairs the new picture with
+  /// the old spec (the app may go to the background mid-way, where Android
+  /// cannot draw and iOS suspends it).
+  Future<void> saveLook(String key, String spec);
+
   /// «الصلاة القادمة»'s prayer times (prayer_widget_feed.dart), then that
   /// widget redrawn.
   Future<void> writePrayers(Map<String, String> entries);
@@ -168,6 +174,9 @@ class NoHomeWidget implements HomeWidgetSync {
   @override
   Future<void> writeLooks(Map<String, String> entries) async =>
       looks.addAll(entries);
+
+  @override
+  Future<void> saveLook(String key, String spec) async => looks[key] = spec;
 
   @override
   Future<List<WidgetAction>> takePending() async {
@@ -265,6 +274,19 @@ class PluginHomeWidgetSync implements HomeWidgetSync {
       await HomeWidget.setAppGroupId(appGroup);
     }
     await HomeWidget.saveFile(key, bytes, extension: ext);
+  }
+
+  @override
+  Future<void> saveLook(String key, String spec) async {
+    if (!_supported) return;
+    try {
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        await HomeWidget.setAppGroupId(appGroup);
+      }
+      await HomeWidget.saveWidgetData<String>(key, spec);
+    } on Object {
+      // Written again with the rest at the end.
+    }
   }
 
   @override
@@ -427,6 +449,11 @@ class MacHomeWidgetSync implements HomeWidgetSync {
 
   @override
   Stream<Uri?> get taps => _links.stream;
+
+  // The Mac app is not suspended mid-way, and each `save` here reloads
+  // every widget: the specs go together at the end (writeLooks).
+  @override
+  Future<void> saveLook(String key, String spec) async {}
 
   @override
   Future<void> saveFile(String key, Uint8List bytes, String ext) => _channel
