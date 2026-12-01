@@ -116,7 +116,11 @@ msix_config:
   publisher_display_name: Ahmed Helal
   identity_name: AhmedHelal.-
   publisher: CN=A0A1785C-6EC9-4810-979B-4C815FFAF80A
-  logo_path: windows/runner/resources/app_icon_square_1024.png
+  # The paper as a Windows 11 tile (tools/build_windows_icon.py); without
+  # trim_logo: false the msix tool crops the margin and the paper fills the
+  # whole square.
+  logo_path: windows/runner/resources/app_icon_windows_1024.png
+  trim_logo: false
   languages: ar, en
   # microphone: tasmee and hifz voice recording work on Windows.
   capabilities: internetClient, microphone
