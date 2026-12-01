@@ -43,6 +43,7 @@
           <li>كل ما تصنعه في التطبيق (الإعدادات، والفواصل، والتدبّرات، والختمات، والحفظ، والتسبيح) يُحفظ على جهازك فقط.</li>
           <li>الاستثناء الوحيد «الختمة الجماعية» إن أنشأتها أو شاركت فيها: يُحفظ على خادمنا اسمها والأسماء التي تكتبونها وحالة الأجزاء فقط، وتُحذف تلقائيًا (التفاصيل في البند ٩).</li>
           <li>التسميع يعمل على جهازك: صوتك لا يُسجَّل ولا يُرسَل إلى أي خادم.</li>
+          <li>الموقع والكاميرا يعملان على جهازك: يُستخدم موقعك لحساب مواقيت الصلاة واتجاه القبلة، والكاميرا لعرض اتجاه القبلة وتصوير أماكنك، ولا يُرسَل شيء من ذلك إلينا.</li>
           <li>لا يصلنا منك إلا ما ترسله بنفسك: بلاغ «الإبلاغ عن مشكلة»، أو تقارير الأعطال إن وافقت عليها، أو بريدك في نماذج الموقع، أو تسجيلاتك في منصة التدريب.</li>
           <li>لا نبيع بياناتك ولا نشاركها لأغراض تسويقية. للتواصل: <a href="mailto:info@altibyan.app">info@altibyan.app</a>.</li>
         </ul>
@@ -84,6 +85,8 @@
           <li>تقدّم الحفظ والمراجعة، ونتائج التسميع نصًّا فقط (الآيات والكلمات والأخطاء)، دون أي صوت.</li>
           <li>عدّادات المسبحة والأذكار التي تضيفها.</li>
           <li>سجلّ البحث.</li>
+          <li>إعدادات مواقيت الصلاة: المدينة أو الإحداثيات، وطريقة الحساب، والتنبيهات، وسجلّ الصلوات إن استخدمته.</li>
+          <li>«أماكني»: أسماء الأماكن التي تحفظها وإحداثياتها واتجاه القبلة فيها، وصور الغرف التي تلتقطها.</li>
           <li>ما تحمّله من صفحات المصاحف والتلاوات والتفاسير ونماذج التسميع.</li>
         </ul>
         <p>تُحذف هذه البيانات بحذف التطبيق أو بمسح بياناته من إعدادات الجهاز.</p>
@@ -95,7 +98,7 @@
           <li><strong>النسخة اليدوية:</strong> من الإعدادات يمكنك تصدير ملف واحد فيه بياناتك وإعداداتك، تحفظه أو تشاركه بنفسك عبر قائمة المشاركة في جهازك. لا يمرّ الملف بخوادمنا.</li>
           <li><strong>أندرويد:</strong> إن كان النسخ الاحتياطي التلقائي من Google مفعّلًا في جهازك، فإنه يشمل قاعدة بياناتك وإعداداتك فقط، ولا يشمل المحتوى الذي يمكن تحميله من جديد. هذا النسخ تديره Google وفق إعدادات حسابك.</li>
           <li><strong>آيفون وآيباد وماك:</strong> يدخل في نسخة iCloud أو نسخة الجهاز قاعدةُ بياناتك وإعداداتك، أما المصاحف والتلاوات ونماذج التسميع فمستثناة لأنها تُحمَّل من جديد.</li>
-          <li><strong>المزامنة (اختيارية، مطفأة افتراضيًا):</strong> إن فعّلتها، تُحفظ نسخة من فواصلك وختماتك وتقدمها والمسبحة وسجل الحفظ وبعض إعدادات المظهر والقارئ في حسابك أنت: iCloud على أجهزة Apple، أو مجلد التطبيق الخاص في Google Drive على أندرويد. لا تمرّ بخوادمنا، ولا حساب لك عندنا، ولا يستطيع تبيان الوصول إليها. ويمكنك من الإعدادات إيقافها وحذف بياناتها من السحابة.</li>
+          <li><strong>المزامنة (اختيارية، مطفأة افتراضيًا):</strong> إن فعّلتها، تُحفظ نسخة من فواصلك وختماتك وتقدمها والمسبحة وسجل الحفظ و«أماكني» وصور غرفها وبعض إعدادات المظهر والقارئ في حسابك أنت: iCloud على أجهزة Apple، أو مجلد التطبيق الخاص في Google Drive على أندرويد. لا تمرّ بخوادمنا، ولا حساب لك عندنا، ولا يستطيع تبيان الوصول إليها. ويمكنك من الإعدادات إيقافها وحذف بياناتها من السحابة. ولا تتوفر المزامنة في نسخة AppGallery.</li>
         </ul>
       </section>
 
@@ -106,8 +109,9 @@
 
       <section id="net">
         <h2>٥. الاتصال بالإنترنت والتحميلات</h2>
-        <p>يتصل التطبيق بالإنترنت لتحميل المحتوى عند طلبك أو عند تفعيلك التحديث التلقائي: صفحات المصاحف، والتلاوات، وملفات التوقيت، ونماذج التسميع، وحِزم المحتوى. تأتي هذه الملفات من خادم المشروع (<span dir="ltr">tibyan.ahmedhelal.dev</span>) ومن مصادرها الأصلية، مثل <span dir="ltr">mp3quran.net</span> وGitHub وملفات Quran.com.</p>
+        <p>يتصل التطبيق بالإنترنت لتحميل المحتوى عند طلبك أو عند تفعيلك التحديث التلقائي: صفحات المصاحف، والتلاوات، وملفات التوقيت، ونماذج التسميع، وأصوات الأذان، وحِزم المحتوى. تأتي هذه الملفات من خادم المشروع (<span dir="ltr">tibyan.ahmedhelal.dev</span>) ومن مصادرها الأصلية، مثل <span dir="ltr">mp3quran.net</span> وGitHub وملفات Quran.com.</p>
         <p>كأي اتصال بالإنترنت، يرى الخادم الذي يرسل الملف عنوان IP الخاص بجهازك. لا نستخدمه لتتبّعك، ولا نربطه بأي هوية، ولا يرسل التطبيق معرّفًا للجهاز أو الحساب مع هذه الطلبات.</p>
+        <p>على الكمبيوتر، تعرض شاشة القبلة خريطة من <span dir="ltr">OpenStreetMap</span> حول المكان المحفوظ، فتُحمَّل صورها من خوادم <span dir="ltr">OpenStreetMap</span>، ويرى خادمها المنطقة المعروضة وعنوان IP الخاص بجهازك كأي تحميل. ولا تُعرض هذه الخريطة على الهاتف.</p>
       </section>
 
       <section id="crash">
@@ -134,8 +138,11 @@
       <section id="perms">
         <h2>٨. الإشعارات والأذونات الأخرى</h2>
         <ul>
+          <li><strong>الموقع:</strong> يُطلب عند ضبط مواقيت الصلاة أو فتح القبلة، لحسابهما على جهازك، ويمكنك بدلًا منه اختيار مدينتك من قائمة داخل التطبيق. يأخذ التطبيق موضعًا واحدًا عند الحاجة، ولا يتتبّعك في الخلفية. وفي «أماكني» يُطلب الموقع الدقيق عند حفظ مكان، ثم يُستخدم عند فتح القبلة ليتعرّف التطبيق على المكان الذي أنت فيه (البيت أو العمل مثلًا). لا تُرسَل إحداثياتك إلى أي خادم، إلا ما تطلبه خريطة القبلة على الكمبيوتر (البند ٥).</li>
+          <li><strong>الكاميرا:</strong> تُستخدم في شاشة القبلة لعرض اتجاهها فوق صورة الكاميرا، وفي «أماكني» لتصوير الغرفة مع سهم القبلة إن طلبت ذلك. تُعالَج الصورة على جهازك، ولا يُحفظ منها إلا الصورة التي تلتقطها بنفسك، ولا تُرسَل إلينا.</li>
+          <li><strong>منبّه الأذان (أندرويد):</strong> لتشغيل الأذان في وقته بالضبط يستخدم التطبيق المنبّهات الدقيقة، وإذن العرض فوق شاشة القفل لشاشة الأذان، ويعيد ضبط التنبيهات بعد إعادة تشغيل الجهاز. كلها تُضبط على جهازك ولا تعتمد على خوادمنا.</li>
           <li><strong>الإشعارات:</strong> لإظهار تقدّم التحميل، والتحكم في التلاوة أثناء التشغيل، وتذكيرات الختمة التي تضبطها. كلها تُنشأ على جهازك، ولا نرسل إشعارات من خوادمنا إلى التطبيق.</li>
-          <li><strong>ودجات الشاشة الرئيسية:</strong> تعرض آية اليوم والختمة والمسبحة من البيانات المحفوظة على جهازك.</li>
+          <li><strong>ودجات الشاشة الرئيسية:</strong> تعرض آية اليوم والختمة والمسبحة والصلاة القادمة من البيانات المحفوظة على جهازك.</li>
           <li><strong>أزرار الصوت:</strong> إن فعّلت العدّ بها، تُستخدم للعدّ في المسبحة وهي مفتوحة فقط.</li>
           <li><strong>الصور:</strong> عند حفظ صورة آية، يطلب التطبيق إذن الإضافة إلى معرض الصور لحفظها فقط.</li>
         </ul>
@@ -206,6 +213,7 @@
           <li>Everything you make in the app (settings, bookmarks, reflections, khatmas, memorisation, tasbih) is stored on your device only.</li>
           <li>The one exception is «Group khatma», if you create or join one: our server keeps only its title, the names you type and the state of the parts, and deletes it automatically (details in section 9).</li>
           <li>Recitation checking runs on your device: your voice is never recorded or sent to any server.</li>
+          <li>Location and camera work on your device: your location is used to work out prayer times and the qibla, and the camera to show the qibla and photograph your places. None of it is sent to us.</li>
           <li>We only receive what you send yourself: a «Report a problem» message, crash reports if you agree to them, your email in the site's forms, or your recordings on the training platform.</li>
           <li>We never sell your data or share it for marketing. Contact: <a href="mailto:info@altibyan.app">info@altibyan.app</a>.</li>
         </ul>
@@ -247,6 +255,8 @@
           <li>Memorisation and review progress, and recitation checking results as text only (verses, words, mistakes), never audio.</li>
           <li>Tasbih counts and the adhkar you add.</li>
           <li>Your search history.</li>
+          <li>Prayer times settings: your city or coordinates, the calculation method, the alerts, and your prayer log if you use it.</li>
+          <li>«My places»: the names of the places you save, their coordinates and qibla, and the room photos you take.</li>
           <li>The mushaf pages, recitations, tafsir and recitation models you download.</li>
         </ul>
         <p>This data is removed when you delete the app or clear its data in your device settings.</p>
@@ -258,7 +268,7 @@
           <li><strong>Manual backup:</strong> from the settings you can export one file with your data and settings, which you save or share yourself through your device's share sheet. The file never passes through our servers.</li>
           <li><strong>Android:</strong> if Google's automatic backup is on for your device, it covers your database and settings only, not content that can be downloaded again. That backup is run by Google under your account settings.</li>
           <li><strong>iPhone, iPad and Mac:</strong> your database and settings are part of your iCloud or device backup; mushaf pages, recitations and recitation models are excluded because they can be downloaded again.</li>
-          <li><strong>Sync (optional, off by default):</strong> if you turn it on, a copy of your bookmarks, khatmas and their progress, misbaha, hifz record and some look and reciter settings is kept in your own account: iCloud on Apple devices, or the app's private folder in Google Drive on Android. It never passes through our servers, you have no account with us, and Tibyan cannot access it. You can stop it and delete its cloud data from the settings.</li>
+          <li><strong>Sync (optional, off by default):</strong> if you turn it on, a copy of your bookmarks, khatmas and their progress, misbaha, hifz record, «My places» with their room photos, and some look and reciter settings is kept in your own account: iCloud on Apple devices, or the app's private folder in Google Drive on Android. It never passes through our servers, you have no account with us, and Tibyan cannot access it. You can stop it and delete its cloud data from the settings. Sync is not available in the AppGallery version.</li>
         </ul>
       </section>
 
@@ -269,8 +279,9 @@
 
       <section id="net">
         <h2>5. Internet use and downloads</h2>
-        <p>The app goes online to download content when you ask for it or when you turn on automatic updates: mushaf pages, recitations, timing files, recitation models and content packs. These files come from the project's server (tibyan.ahmedhelal.dev) and from their original sources, such as mp3quran.net, GitHub and Quran.com's files.</p>
+        <p>The app goes online to download content when you ask for it or when you turn on automatic updates: mushaf pages, recitations, timing files, recitation models, adhan recordings and content packs. These files come from the project's server (tibyan.ahmedhelal.dev) and from their original sources, such as mp3quran.net, GitHub and Quran.com's files.</p>
         <p>As with any internet connection, the server sending a file sees your device's IP address. We do not use it to track you or tie it to any identity, and the app sends no device or account identifier with these requests.</p>
+        <p>On computers, the qibla screen shows an OpenStreetMap map around the saved place, so its images are loaded from OpenStreetMap's servers, which see the area shown and your device's IP address, as with any download. Phones do not show this map.</p>
       </section>
 
       <section id="crash">
@@ -297,8 +308,11 @@
       <section id="perms">
         <h2>8. Notifications and other permissions</h2>
         <ul>
+          <li><strong>Location:</strong> asked for when you set up prayer times or open the qibla, to work them out on your device; instead, you can pick your city from a list inside the app. The app takes a single position when needed and never tracks you in the background. In «My places», precise location is asked for when you save a place, then used when you open the qibla so the app can recognise the place you are in (home or work, for example). Your coordinates are not sent to any server, except what the qibla map on computers loads (section 5).</li>
+          <li><strong>Camera:</strong> used on the qibla screen to show its direction over the camera view, and in «My places» to photograph a room with the qibla arrow when you ask. The picture is processed on your device; only the photo you take yourself is kept, and it is never sent to us.</li>
+          <li><strong>Adhan alarms (Android):</strong> to play the adhan exactly on time, the app uses exact alarms, permission to show the adhan screen over the lock screen, and re-sets the alerts after the device restarts. All of it is set up on your device and does not rely on our servers.</li>
           <li><strong>Notifications:</strong> to show download progress, control playback and deliver the khatma reminders you set. All are created on your device; we send no notifications from our servers to the app.</li>
-          <li><strong>Home-screen widgets:</strong> show the verse of the day, your khatma and the tasbih counter from data stored on your device.</li>
+          <li><strong>Home-screen widgets:</strong> show the verse of the day, your khatma, the tasbih counter and the next prayer from data stored on your device.</li>
           <li><strong>Volume buttons:</strong> if you turn on counting with them, they count tasbih only while the counter is open.</li>
           <li><strong>Photos:</strong> when you save a verse image, the app asks to add it to your photo library, for that purpose only.</li>
         </ul>

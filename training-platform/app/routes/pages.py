@@ -181,7 +181,7 @@ def voice(request: Request, db: Session = Depends(get_db)):
     )
 
 
-PRIVACY_UPDATED = ("2026-11-09", "٩ نوفمبر ٢٠٢٦", "9 November 2026")
+PRIVACY_UPDATED = ("2026-12-01", "١ ديسمبر ٢٠٢٦", "1 December 2026")
 
 
 def _privacy(request: Request, lang: str):
