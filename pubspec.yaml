@@ -241,3 +241,14 @@ flutter:
 dependency_overrides:
   just_audio_background:
     path: packages/just_audio_background
+
+# Build hooks. sqlite3 downloads its prebuilt library on every build. On
+# 1 Dec 2026 GitHub's release downloads kept arriving truncated on the CI
+# runners, so the same files come from our mirror. The hook still checks
+# each file against the SHA-256 pinned in the package, so the mirror can't
+# change what goes into the app. Before upgrading sqlite3, mirror the new
+# release: tools/mirror_sqlite3.sh <version>.
+hooks:
+  user_defines:
+    sqlite3:
+      url_pattern: https://tibyan.ahmedhelal.dev/mirror/sqlite3/$RELEASE_TAG/$FILENAME
