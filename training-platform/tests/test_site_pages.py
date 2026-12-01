@@ -86,10 +86,10 @@ class SitePagesTests(unittest.TestCase):
 
     def test_changelog_newest_first(self):
         versions = [r["version"] for r in changelog.releases()]
-        self.assertEqual(versions[0], "1.0.1")
+        self.assertEqual(versions[0], "1.0.3")
         self.assertEqual(versions[-1], "0.5.0")
         html = self.get("/changelog")
-        self.assertLess(html.index('id="v1.0.1"'), html.index('id="v0.5.0"'))
+        self.assertLess(html.index('id="v1.0.3"'), html.index('id="v0.5.0"'))
         self.assertNotIn("testflight", html.lower())
         self.assertNotIn("Android Auto", html)
 
