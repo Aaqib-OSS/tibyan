@@ -9818,6 +9818,30 @@ abstract class AppLocalizations {
   /// **'فتح الإعدادات'**
   String get prayerExactOpen;
 
+  /// No description provided for @prayerFullScreenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاشة الأذان الكاملة'**
+  String get prayerFullScreenTitle;
+
+  /// No description provided for @prayerFullScreenBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليظهر الأذان بملء الشاشة فوق شاشة القفل عند دخول الوقت، اسمح لتبيان بعرض الإشعارات بملء الشاشة من إعدادات النظام. بدونه يصلك إشعار الأذان المعتاد.'**
+  String get prayerFullScreenBody;
+
+  /// No description provided for @prayerFullScreenTile.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح بعرض شاشة الأذان فوق شاشة القفل عند دخول الوقت.'**
+  String get prayerFullScreenTile;
+
+  /// No description provided for @prayerFullScreenOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل'**
+  String get prayerFullScreenOn;
+
   /// No description provided for @prayerNotifDenied.
   ///
   /// In ar, this message translates to:

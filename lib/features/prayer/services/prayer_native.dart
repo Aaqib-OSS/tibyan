@@ -244,6 +244,20 @@ class PrayerNative {
     if (Platform.isAndroid) await _call<void>('requestExact');
   }
 
+  /// Android: whether the adhan may show full screen over the lock screen
+  /// (always below Android 14; there the reader allows it). True elsewhere,
+  /// where there is nothing to ask.
+  Future<bool> canFullScreen() async {
+    if (!Platform.isAndroid) return true;
+    return await _call<bool>('canFullScreen') ?? true;
+  }
+
+  /// Android 14+: opens the system page that allows full-screen
+  /// notifications for Tibyan.
+  Future<void> requestFullScreen() async {
+    if (Platform.isAndroid) await _call<void>('requestFullScreen');
+  }
+
   /// macOS 13+: the login item (SMAppService).
   Future<bool> setMacLoginItem(bool on) async {
     if (!Platform.isMacOS) return false;

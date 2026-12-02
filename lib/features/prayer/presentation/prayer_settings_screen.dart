@@ -139,6 +139,7 @@ class PrayerSettingsScreen extends ConsumerWidget {
                           ? enablePrayerTimes(context, ref)
                           : ctrl.update((x) => x.copyWith(enabled: false)),
                     ),
+                    if (s.enabled) const FullScreenAdhanTile(),
                     header(l.prayerSectionPlace),
                     ListTile(
                       key: const ValueKey('prayer-settings-place'),
@@ -486,6 +487,84 @@ class PrayerSettingsScreen extends ConsumerWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Android 14+: «شاشة الأذان الكاملة» while the system keeps full-screen
+/// notifications off for Tibyan, with a button to the page that allows
+/// them. Checked again whenever the reader comes back to the app, so it
+/// goes away once allowed. Nothing elsewhere (always allowed there).
+class FullScreenAdhanTile extends ConsumerStatefulWidget {
+  const FullScreenAdhanTile({super.key});
+
+  @override
+  ConsumerState<FullScreenAdhanTile> createState() =>
+      _FullScreenAdhanTileState();
+}
+
+class _FullScreenAdhanTileState extends ConsumerState<FullScreenAdhanTile> {
+  bool _allowed = true;
+  late final AppLifecycleListener _life;
+
+  @override
+  void initState() {
+    super.initState();
+    _life = AppLifecycleListener(onResume: _check);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    _life.dispose();
+    super.dispose();
+  }
+
+  Future<void> _check() async {
+    final allowed = await ref.read(prayerNativeProvider).canFullScreen();
+    if (mounted && allowed != _allowed) setState(() => _allowed = allowed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_allowed) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    final t = context.tokens.colors;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Material(
+        color: t.goldText.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
+          child: Row(
+            children: [
+              Icon(Icons.fullscreen, color: t.goldText),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.prayerFullScreenTitle,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(l.prayerFullScreenTile),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton(
+                key: const ValueKey('prayer-fullscreen-on'),
+                onPressed: () =>
+                    ref.read(prayerNativeProvider).requestFullScreen(),
+                child: Text(l.prayerFullScreenOn),
+              ),
+            ],
+          ),
         ),
       ),
     );

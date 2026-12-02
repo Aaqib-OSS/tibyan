@@ -476,6 +476,47 @@ void main() {
     );
   });
 
+  testWidgets('Android 14+: the full-screen adhan tile shows until allowed', (
+    tester,
+  ) async {
+    final native = _FullScreenNative(allowed: false);
+    await setUpScreen(
+      tester,
+      const PrayerSettingsScreen(),
+      overrides: [prayerNativeProvider.overrideWithValue(native)],
+    );
+    await settle(tester);
+    final on = find.byKey(const ValueKey('prayer-fullscreen-on'));
+    expect(on, findsOneWidget);
+    expect(find.text('شاشة الأذان الكاملة'), findsOneWidget);
+    expect(tester.getSize(on).height, greaterThanOrEqualTo(40));
+    await tester.tap(on);
+    await tester.pump();
+    expect(native.requested, 1);
+    // The reader allows it in the system settings and comes back.
+    native.allowed = true;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await settle(tester);
+    expect(on, findsNothing);
+  });
+
+  testWidgets('the full-screen tile stays away where it is allowed', (
+    tester,
+  ) async {
+    await setUpScreen(
+      tester,
+      const PrayerSettingsScreen(),
+      overrides: [
+        prayerNativeProvider.overrideWithValue(
+          _FullScreenNative(allowed: true),
+        ),
+      ],
+    );
+    await settle(tester);
+    expect(find.byKey(const ValueKey('prayer-fullscreen-on')), findsNothing);
+  });
+
   testWidgets('the times rows show each prayer\'s adhan summary', (
     tester,
   ) async {
@@ -540,6 +581,20 @@ class _FakeAlarms implements PrayerAlarms {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The Android 14+ full-screen permission, off or on.
+class _FullScreenNative extends PrayerNative {
+  _FullScreenNative({required this.allowed});
+
+  bool allowed;
+  int requested = 0;
+
+  @override
+  Future<bool> canFullScreen() async => allowed;
+
+  @override
+  Future<void> requestFullScreen() async => requested++;
 }
 
 class _FakeNative extends PrayerNative {

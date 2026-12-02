@@ -94,6 +94,29 @@ Future<void> enablePrayerTimes(BuildContext context, WidgetRef ref) async {
       );
       if (open == true) await native.requestExact();
     }
+    // Android 14+: the full-screen adhan over the lock screen needs the
+    // reader's leave too (Settings › full-screen notifications).
+    if (!await native.canFullScreen() && context.mounted) {
+      final open = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l.prayerFullScreenTitle),
+          content: Text(l.prayerFullScreenBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l.prayerDesktopNo),
+            ),
+            FilledButton(
+              autofocus: true,
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l.prayerExactOpen),
+            ),
+          ],
+        ),
+      );
+      if (open == true) await native.requestFullScreen();
+    }
   }
   // The desktop: keep the app in the tray so the full adhan plays (the
   // general «البقاء في الخلفية»; asked here once, unless already chosen).

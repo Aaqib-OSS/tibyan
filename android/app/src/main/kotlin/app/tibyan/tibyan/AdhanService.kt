@@ -259,17 +259,7 @@ class AdhanService : Service() {
             .build()
     }
 
-    /** Declared (FULLSCREEN_ADHAN build) and, on Android 14+, allowed. */
-    private fun fullScreenAllowed(nm: NotificationManager): Boolean {
-        val declared = try {
-            packageManager.getPackageInfo(packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
-                .requestedPermissions?.contains("android.permission.USE_FULL_SCREEN_INTENT") == true
-        } catch (_: Exception) {
-            false
-        }
-        if (!declared) return false
-        return Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent()
-    }
+    private fun fullScreenAllowed(nm: NotificationManager): Boolean = fullScreenAllowed(this, nm)
 
     private fun startSession(title: String) {
         session?.release()
@@ -442,6 +432,26 @@ class AdhanService : Service() {
         const val ACTION_PLAY = "app.tibyan.ADHAN_PLAY"
         private const val TAG = "TibyanAdhan"
         private const val TONE = "tone:"
+
+        /**
+         * The full-screen adhan over the lock screen: the permission is
+         * declared (every Android build) and, on Android 14+, the reader
+         * allowed it (Settings › full-screen notifications).
+         */
+        fun fullScreenAllowed(
+            ctx: Context,
+            nm: NotificationManager = ctx.getSystemService(NotificationManager::class.java),
+        ): Boolean {
+            val declared = try {
+                ctx.packageManager
+                    .getPackageInfo(ctx.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
+                    .requestedPermissions?.contains("android.permission.USE_FULL_SCREEN_INTENT") == true
+            } catch (_: Exception) {
+                false
+            }
+            if (!declared) return false
+            return Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent()
+        }
 
         /** Whether the adhan sounds now (the activity's volume keys). */
         @Volatile

@@ -6,6 +6,11 @@ All notable changes to Tibyan are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.0.4] (build 68) - 2026-12-02
+
+### Added
+- Android 14 and later: «شاشة الأذان الكاملة» — while the system keeps full-screen notifications off for Tibyan, the prayer settings show a card whose button opens the page that allows them, and turning prayer times on asks once. The card goes away once allowed, and the adhan then shows full screen over the lock screen.
+
 ## [1.0.3] (build 67) - 2026-11-30
 
 ### Added
@@ -599,7 +604,8 @@ Phase 0: foundation. No Quran or religious text appears in this release.
 4. Switch the language to English and back to Arabic; the layout should flip direction.
 5. Close and reopen the app: every choice should be kept.
 
-[Unreleased]: https://github.com/helalrules7/tibyan/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/helalrules7/tibyan/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/helalrules7/tibyan/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/helalrules7/tibyan/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/helalrules7/tibyan/compare/v0.9.0...v1.0.2
 [0.9.0]: https://github.com/helalrules7/tibyan/compare/v0.8.7...v0.9.0

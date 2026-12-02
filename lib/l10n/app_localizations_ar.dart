@@ -5852,6 +5852,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prayerExactOpen => 'فتح الإعدادات';
 
   @override
+  String get prayerFullScreenTitle => 'شاشة الأذان الكاملة';
+
+  @override
+  String get prayerFullScreenBody =>
+      'ليظهر الأذان بملء الشاشة فوق شاشة القفل عند دخول الوقت، اسمح لتبيان بعرض الإشعارات بملء الشاشة من إعدادات النظام. بدونه يصلك إشعار الأذان المعتاد.';
+
+  @override
+  String get prayerFullScreenTile =>
+      'اسمح بعرض شاشة الأذان فوق شاشة القفل عند دخول الوقت.';
+
+  @override
+  String get prayerFullScreenOn => 'تفعيل';
+
+  @override
   String get prayerNotifDenied => 'التنبيهات متوقفة لتبيان من إعدادات النظام.';
 
   @override

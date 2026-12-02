@@ -5789,6 +5789,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prayerExactOpen => 'Open settings';
 
   @override
+  String get prayerFullScreenTitle => 'Full-screen adhan';
+
+  @override
+  String get prayerFullScreenBody =>
+      'For the adhan to show full screen over the lock screen when the time comes, allow Tibyan to show full-screen notifications in the system settings. Without it you get the usual adhan notification.';
+
+  @override
+  String get prayerFullScreenTile =>
+      'Allow the adhan screen over the lock screen when the time comes.';
+
+  @override
+  String get prayerFullScreenOn => 'Turn on';
+
+  @override
   String get prayerNotifDenied =>
       'Notifications are off for Tibyan in the system settings.';
 
