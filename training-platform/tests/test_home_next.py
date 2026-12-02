@@ -50,7 +50,8 @@ class ReaderTests(unittest.TestCase):
             self.assertEqual(html.count('class="x-ayah"'), 7, path)  # Al-Fatiha, rendered on the server
             self.assertIn('data-reciter="1"', html, path)
             self.assertIn("play.google.com/store/apps/details?id=app.tibyan.tibyan", html, path)
-            self.assertNotIn("apps.apple.com", html, path)  # «قريبًا» until Apple releases
+            self.assertIn("apps.apple.com/app/id6818990351?platform=mac", html, path)  # the Mac App Store is live (2 Dec 2026)
+            self.assertNotIn('href="https://apps.apple.com/app/id6818990351"', html, path)  # iPhone: «قريبًا» until Apple releases
 
     def test_preview_address_redirects_home(self):
         r = TestClient(app, base_url=ROOT).get("/next", follow_redirects=False)

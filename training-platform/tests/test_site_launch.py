@@ -31,7 +31,7 @@ class StoresTests(unittest.TestCase):
         self.assertIn("6818990351", stores.get("app-store").url)
         self.assertEqual(stores.get("microsoft-store").url, "https://apps.microsoft.com/detail/9N944SZ21PTS")
         # Apple stores show «قريبًا» until the iOS/Mac release; the rest are live.
-        self.assertEqual([s.key for s in stores.STORES if not s.live], ["app-store", "mac-app-store"])
+        self.assertEqual([s.key for s in stores.STORES if not s.live], ["app-store"])
 
     def test_direct_downloads_use_counted_redirect(self):
         for key in ("apk", "windows-setup", "linux-appimage"):

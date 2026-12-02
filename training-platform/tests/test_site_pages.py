@@ -97,7 +97,8 @@ class SitePagesTests(unittest.TestCase):
         html = self.get("/help")
         self.assertIn("train.altibyan.app", html)
         self.assertIn("play.google.com", html)
-        self.assertNotIn("apps.apple.com", html)
+        self.assertIn("apps.apple.com/app/id6818990351?platform=mac", html)
+        self.assertNotIn('href="https://apps.apple.com/app/id6818990351"', html)
 
     def test_home_and_footer_link_the_pages(self):
         home = self.get("/")

@@ -44,7 +44,7 @@ STORES: tuple[Store, ...] = (
     Store("app-store", "ios", "App Store", "App Store", "آيفون وآيباد", "iPhone and iPad",
           "https://apps.apple.com/app/id6818990351", SOON),
     Store("mac-app-store", "macos", "Mac App Store", "Mac App Store", "ماك", "Mac",
-          "https://apps.apple.com/app/id6818990351?platform=mac", SOON),
+          "https://apps.apple.com/app/id6818990351?platform=mac"),
     Store("microsoft-store", "windows", "Microsoft Store", "Microsoft Store", "ويندوز", "Windows",
           "https://apps.microsoft.com/detail/9N944SZ21PTS"),
     Store("appgallery", "android", "AppGallery", "AppGallery", "هواوي", "Huawei",
