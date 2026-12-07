@@ -455,3 +455,29 @@ class VisitSalt(Base):
 
     day: Mapped[date] = mapped_column(Date, primary_key=True)
     salt: Mapped[str] = mapped_column(String(64))
+
+
+class CreditSource(Base):
+    """One source credit served to the app by /api/credits (the
+    assets/config/credits.json schema). The global file version lives in
+    platform_settings["credits_version"] and goes up on every save."""
+
+    __tablename__ = "credit_sources"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    key: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    ar_title: Mapped[str] = mapped_column(Text)
+    ar_publisher: Mapped[str] = mapped_column(Text)
+    ar_license: Mapped[str] = mapped_column(Text)
+    ar_credit: Mapped[str] = mapped_column(Text)
+    en_title: Mapped[str] = mapped_column(Text)
+    en_publisher: Mapped[str] = mapped_column(Text)
+    en_license: Mapped[str] = mapped_column(Text)
+    en_credit: Mapped[str] = mapped_column(Text)
+    url: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    edition_version: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    # A generated file name under <media_dir>/credits/logos, never the upload's.
+    logo: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), onupdate=func.now()
+    )

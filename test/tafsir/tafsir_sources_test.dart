@@ -139,7 +139,9 @@ void main() {
     expect(find.text('تفسير الجلالين'), findsOneWidget);
     expect(
       find.textContaining(
-        'مركز تفسير للدراسات القرآنية، عبر موقع QuranEnc.com',
+        // QuranEnc's format: source, name, publishing body (the · become
+        // separator widgets).
+        'المختصر في تفسير القرآن الكريم (مركز تفسير للدراسات القرآنية)',
         findRichText: true,
       ),
       findsOneWidget,

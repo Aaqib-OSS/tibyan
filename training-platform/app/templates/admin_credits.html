@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ t('credits_title') }} · {{ t('app_name') }}{% endblock %}
+{% block page_class %} page-admin{% endblock %}
+{% block content %}
+<section class="panel admin">
+  <h1>{{ t('credits_title') }}</h1>
+  {% include "_admin_nav.html" %}
+  {% if flash %}<div class="success" role="status">{{ flash }}</div>{% endif %}
+  <p class="muted">{{ t('credits_intro') }}</p>
+  <p>{{ t('credits_version')|replace('{v}', version) }} · {{ t('credits_api') }}: <a class="ltr" href="{{ api_url }}">{{ api_url }}</a></p>
+  <div class="admin-actions wrap"><a class="btn primary" href="/admin/credits/new">{{ t('credits_add') }}</a></div>
+  <div class="table-scroll">
+  <table class="stats-table credits-table">
+    <thead><tr>
+      <th>{{ t('credits_key') }}</th><th>{{ t('credits_f_title') }}</th><th>{{ t('credits_logo') }}</th><th>{{ t('credits_updated') }}</th><th></th>
+    </tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td class="ltr">{{ r.key }}</td>
+        <td>{{ r.ar_title if lang == 'ar' else r.en_title }}</td>
+        <td>{% if r.logo %}✓{% endif %}</td>
+        <td class="ltr">{{ r.updated_at.strftime('%Y-%m-%d') if r.updated_at else '' }}</td>
+        <td><a class="btn small" href="/admin/credits/{{ r.key }}">{{ t('credits_edit') }}</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

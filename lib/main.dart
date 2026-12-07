@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:app_links/app_links.dart';
 
+import 'features/mushaf/data/credits_service.dart';
 import 'features/content_extras/tafsir_library.dart'
     show removeStaleTafsirPacks, tafsirLibrarySpecsProvider;
 
@@ -191,6 +192,8 @@ Future<void> main([List<String> args = const []]) async {
     ).catchError((_) {}),
   );
 
+  // Credit lines updated on our server since this release (at most daily).
+  unawaited(container.read(creditsServiceProvider).start());
   // Reports queued while offline go out on the next start.
   unawaited(container.read(reportServiceProvider).flush());
   startupMark('pre-runApp');

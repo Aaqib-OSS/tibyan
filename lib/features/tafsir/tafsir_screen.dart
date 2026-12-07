@@ -32,6 +32,7 @@ import '../mushaf/data/mushaf_repository.dart';
 import '../mushaf/mushaf_providers.dart';
 import '../mushaf/presentation/index_screen.dart';
 import '../mushaf/presentation/mushaf_screen.dart';
+import '../mushaf/presentation/source_names.dart';
 import '../mushaf/presentation/navigation.dart';
 import '../mushaf/presentation/widgets/illuminated_frame.dart';
 import '../mushaf/presentation/widgets/mushaf_page.dart';
@@ -916,14 +917,20 @@ class _CommentaryCardState extends ConsumerState<_CommentaryCard> {
       color: t.ink,
     );
     final s = widget.source;
+    // The source's line from the credits (updatable from our server), or
+    // the database's own when the source is not listed there.
+    final line = s == null
+        ? null
+        : creditLine(s.key, arabicUi ? 'ar' : 'en', version: s.version) ??
+              s.attribution;
     final credit = s == null
         ? null
         : [
-            s.attribution,
+            line!,
             // The version is shown once, even when the credit names it.
             if (s.version == null)
               l.sourceRetrieved(s.retrievedAt)
-            else if (!s.attribution.contains(s.version!))
+            else if (!line.contains(s.version!))
               l.sourceVersion(s.version!),
           ].join(' · ');
 

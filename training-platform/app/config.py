@@ -17,6 +17,8 @@ class Settings(BaseSettings):
 
     # Public origin used for meta/share tags.
     site_url: str = "https://train.altibyan.app"
+    # Origin of the public credits API and its logo URLs (/api/credits).
+    credits_public_url: str = "https://altibyan.app"
 
     # Verse prompts, exported verbatim from content.db by
     # tools/export_verse_prompts.py.

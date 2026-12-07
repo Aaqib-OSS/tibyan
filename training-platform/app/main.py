@@ -19,6 +19,7 @@ from .routes import (
     beta,
     quran,
     contact,
+    credits as credits_routes,
     khatma,
     notifications,
     notify,
@@ -32,6 +33,11 @@ from .i18n import get_lang, t as translate
 from .templating import STATIC_DIR, templates
 
 run_migrations(engine)
+
+from . import credits as _credits  # noqa: E402
+from .db import SessionLocal  # noqa: E402
+
+_credits.seed_safely(SessionLocal)  # first start: load the bundled credits
 
 app = FastAPI(title="Tibyan Recitation Training")
 
@@ -97,6 +103,7 @@ app.include_router(runner.router)
 app.include_router(reports.router)
 app.include_router(annotations.router)
 app.include_router(khatma.router)
+app.include_router(credits_routes.router)
 app.include_router(quran.router)
 
 
