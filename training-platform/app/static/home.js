@@ -339,10 +339,21 @@
       var hit = wordAt(audio.currentTime), a = hit && ayahEl(hit[0]);
       el = a ? $('.x-w[data-w="' + hit[1] + '"]', a) : null;
     }
-    if (el === state.playingWord) return;
-    if (state.playingWord) state.playingWord.classList.remove('is-word');
-    if (el) el.classList.add('is-word');
-    state.playingWord = el;
+    if (el !== state.playingWord) {
+      if (state.playingWord) state.playingWord.classList.remove('is-word');
+      if (el) el.classList.add('is-word');
+      state.playingWord = el;
+    }
+    // the listen stage shows the playing verse of whatever surah is loaded
+    var st = null;
+    if (isLoaded() && state.timing.words.length && state.playingAyah != null) {
+      var h = wordAt(audio.currentTime);
+      st = h ? $('.x-w[data-w="' + h[1] + '"]', $('[data-stage-text]')) : null;
+    }
+    if (st === state.stageWord) return;
+    if (state.stageWord) state.stageWord.classList.remove('is-word');
+    if (st) st.classList.add('is-word');
+    state.stageWord = st;
   }
   var wordRaf = 0;
   function wordLoop() {
@@ -409,6 +420,8 @@
     $('[data-surah-select]').value = String(state.timing.surah);
     ref.textContent = name + ' · ' + where;
     text.textContent = n ? ((texts[state.timing.surah] || {})[n] || '') : '';
+    state.stageWord = null;
+    if (n && state.timing.words.length) wordify(text);
     hint.hidden = true;
   }
   $('[data-stage-ref]').dataset.idle = $('[data-stage-ref]').textContent;
