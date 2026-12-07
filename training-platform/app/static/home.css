@@ -62,6 +62,10 @@
 .x-ayah:hover { background: rgb(234 225 207 / 75%); }
 .x-ayah.is-picked { background: rgb(15 102 96 / 13%); }
 .x-ayah.is-playing { background: rgb(217 178 102 / 36%); }
+/* the word being recited, in the same gold as its verse (only when word timings exist) */
+.x-w { border-radius: 6px; transition: background-color 120ms; }
+.x-ayah.is-playing .x-w.is-word { background: rgb(217 178 102 / 62%); box-shadow: 0 0 0 2px rgb(217 178 102 / 62%); }
+@media (prefers-reduced-motion: reduce) { .x-w { transition: none; } }
 /* memorize: the verse is covered, never distorted; a tap uncovers it */
 .x-reader[data-mode="memorize"] .x-ayah:not(.is-shown) { color: transparent; background: var(--sand); user-select: none; }
 .x-reader[data-mode="memorize"] .x-ayah:not(.is-shown):hover { background: var(--sand-deep); }

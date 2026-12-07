@@ -19,7 +19,7 @@ ROOT = "https://altibyan.app"
 
 def _clear():
     for f in (quran_site.surahs, quran_site.reciters, quran_site.credits, quran_site.surah,
-              quran_site.tafsir, quran_site.timing, quran_site.basmala):
+              quran_site.tafsir, quran_site.timing, quran_site.words, quran_site.basmala):
         f.cache_clear()
 
 
@@ -71,6 +71,23 @@ class ReaderTests(unittest.TestCase):
         self.assertIsNone(self.c.get("/api/quran/surah/9").json()["basmala"])
         self.assertEqual(self.c.get("/api/quran/surah/115").status_code, 404)
 
+    def test_word_timings_are_copied_verbatim(self):
+        import sqlite3
+
+        src = sqlite3.connect(CONTENT)
+        want = [list(r) for r in src.execute(
+            "SELECT ayah, word, start_ms, end_ms FROM word_timing WHERE reciter = 15 AND surah = 1 "
+            "ORDER BY ayah, word")]
+        self.assertTrue(want)
+        r = self.c.get("/api/quran/timing/15/1")
+        self.assertEqual(r.json()["words"], want)
+        self.assertIn("max-age", r.headers["cache-control"])
+        # words never run backwards and sit inside their verse
+        verses = {a[0]: a for a in r.json()["ayahs"]}
+        for a, _, t0, t1 in want:
+            self.assertLess(t0, t1)
+            self.assertTrue(verses[a][1] <= t0 and t1 <= verses[a][2] + 1, (a, t0, t1))
+
     def test_tafsir_timing_and_search(self):
         import sqlite3
 
@@ -82,6 +99,7 @@ class ReaderTests(unittest.TestCase):
         self.assertTrue(t["url"].endswith("/112.mp3"))
         self.assertEqual([a[0] for a in t["ayahs"]][-4:], [1, 2, 3, 4])
         self.assertEqual(self.c.get("/api/quran/timing/999/1").status_code, 404)
+        self.assertIn("words", t)
         hits = self.c.get("/api/quran/search", params={"q": "الصَّابِرِينَ"}).json()
         self.assertEqual(hits["q"], "الصابرين")
         self.assertTrue(hits["results"] and all("name_ar" in r for r in hits["results"]))
@@ -98,3 +116,38 @@ class ReaderTests(unittest.TestCase):
         finally:
             settings.quran_db_path = keep
             _clear()
+
+
+@unittest.skipUnless(CONTENT.is_file(), "the app content database is not in this checkout")
+class WordPackTests(unittest.TestCase):
+    """Reciters whose word timings live in the app's packs, not content.db."""
+
+    def test_packs_used_only_for_the_same_audio(self):
+        import gzip
+        import json
+        import sqlite3
+
+        sys.path.insert(0, str(REPO / "training-platform" / "tools"))
+        import build_site_quran
+
+        folder = sqlite3.connect(CONTENT).execute("SELECT folder_url FROM reciter WHERE id = 1").fetchone()[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            packs = Path(tmp) / "packs"
+            packs.mkdir()
+            good = {"reciter_id": 1, "folder_url": folder,
+                    "surahs": {"1": [[0, 0, 900, []], [1, 900, 5000, [[1, 1000, 1500], [2, 1600, 2400]]]]}}
+            other = {"reciter_id": 2, "folder_url": "https://elsewhere.example/",
+                     "surahs": {"1": [[1, 0, 4000, [[1, 0, 500]]]]}}
+            for name, doc in (("words-1-a.json.gz", good), ("words-2-b.json.gz", other)):
+                (packs / name).write_bytes(gzip.compress(json.dumps(doc).encode()))
+            old = settings.quran_db_path
+            settings.quran_db_path = str(build_site_quran.build(CONTENT, Path(tmp) / "q.db", packs))
+            _clear()
+            try:
+                c = TestClient(app, base_url=ROOT)
+                self.assertEqual(c.get("/api/quran/timing/1/1").json()["words"], [[1, 1, 1000, 1500], [1, 2, 1600, 2400]])
+                self.assertEqual(c.get("/api/quran/timing/2/1").json()["words"], [])  # other audio: verses only
+                self.assertEqual(c.get("/api/quran/timing/1/2").json()["words"], [])
+            finally:
+                settings.quran_db_path = old
+                _clear()

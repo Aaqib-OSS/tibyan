@@ -40,7 +40,8 @@ def timing(reciter: int, surah_no: int):
     if who is None or not 1 <= surah_no <= 114:
         raise HTTPException(status_code=404, detail="no such recitation")
     return JSONResponse(
-        {"url": quran_site.audio_url(who, surah_no), "ayahs": quran_site.timing(reciter, surah_no)}, headers=CACHE)
+        {"url": quran_site.audio_url(who, surah_no), "ayahs": quran_site.timing(reciter, surah_no),
+         "words": quran_site.words(reciter, surah_no)}, headers=CACHE)
 
 
 @router.get("/search")

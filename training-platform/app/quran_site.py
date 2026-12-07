@@ -5,6 +5,7 @@ writes, edits or generates Quran or tafsir text.
 """
 from __future__ import annotations
 
+import json
 import re
 import sqlite3
 from functools import lru_cache
@@ -95,6 +96,21 @@ def timing(reciter: int, surah_no: int) -> list[list[int]]:
         return [[r["ayah"], r["start_ms"], r["end_ms"]] for r in con.execute(
             "SELECT ayah, start_ms, end_ms FROM timing WHERE reciter = ? AND surah = ? ORDER BY ayah",
             (reciter, surah_no))]
+
+
+@lru_cache(maxsize=256)
+def words(reciter: int, surah_no: int) -> list[list[int]]:
+    """[[ayah, word, start_ms, end_ms], ...] in playing order, or [] when this
+    recitation has no word timings (the reader then marks verses only)."""
+    if not available():
+        return []
+    with _db() as con:
+        try:
+            row = con.execute("SELECT data FROM words WHERE reciter = ? AND surah = ?",
+                              (reciter, surah_no)).fetchone()
+        except sqlite3.OperationalError:  # a database built before word timings
+            return []
+    return json.loads(row["data"]) if row else []
 
 
 def audio_url(reciter: dict, surah_no: int) -> str:

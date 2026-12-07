@@ -1,6 +1,8 @@
 /* altibyan.app home: the working reader and its player.
    Texts come verbatim from /api/quran/* (the app's own database); this file
-   only shows them. Verse text is never animated, split or altered. */
+   only shows them. Verse text is never animated or altered: each word is
+   wrapped in its own span (the characters and spaces stay exactly as sent)
+   so the word being recited can be marked. */
 (function () {
   'use strict';
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -65,11 +67,29 @@
     surah: Number(reader.dataset.surah), mode: 'read', picked: null,
     reciter: Number($('[data-reciter-select]').value),
     timing: null,          // {surah, reciter, url, ayahs:[[n,start,end]]} of what is loaded in <audio>
-    playingAyah: null
+    playingAyah: null,
+    playingWord: null      // the marked .x-w element
   };
   var texts = {};          // surah id -> {n: verse text}, as received
   texts[state.surah] = {};
-  $$('.x-ayah', flow).forEach(function (e) { texts[state.surah][e.dataset.n] = e.textContent; });
+  $$('.x-ayah', flow).forEach(function (e) { texts[state.surah][e.dataset.n] = e.textContent; wordify(e); });
+
+  /* Words as in the app's word timings: the verse's whitespace-separated
+     words, without the closing verse-number mark and without ۞. */
+  function wordify(el) {
+    var parts = el.textContent.split(/(\s+)/), last = parts.length - 1, k = 0;
+    while (last >= 0 && !parts[last].trim()) last--;
+    el.textContent = '';
+    parts.forEach(function (p, i) {
+      if (!p) return;
+      if (!p.trim() || i === last || p === '\u06DE') { el.appendChild(document.createTextNode(p)); return; }
+      var w = document.createElement('span');
+      w.className = 'x-w';
+      w.dataset.w = ++k;
+      w.textContent = p;
+      el.appendChild(w);
+    });
+  }
 
   function surahButton(id) { return $('[data-pick="' + id + '"]', index); }
   function surahName(id) {
@@ -132,15 +152,18 @@
     el.classList.add('is-picked');
     if (state.mode === 'reflect') showTafsir(n);
   }
-  function onAyah(el) {
+  function onAyah(el, word) {
     var n = Number(el.dataset.n);
     if (state.mode === 'memorize') { el.classList.toggle('is-shown'); countShown(); return; }
     pick(n);
-    if (isLoaded() && !audio.paused && state.timing.surah === state.surah) seekToAyah(n);
+    if (isLoaded() && !audio.paused && state.timing.surah === state.surah) {
+      var t = word && wordStart(n, Number(word.dataset.w));
+      if (t != null) audio.currentTime = t; else seekToAyah(n);
+    }
   }
   flow.addEventListener('click', function (e) {
     var el = e.target.closest('.x-ayah');
-    if (el) onAyah(el);
+    if (el) onAyah(el, e.target.closest('.x-w'));
   });
   flow.addEventListener('keydown', function (e) {
     var el = e.target.closest('.x-ayah');
@@ -195,6 +218,7 @@
       s.tabIndex = 0;
       s.dataset.n = a.n;
       s.textContent = a.t;
+      wordify(s);
       flow.appendChild(s);
       flow.appendChild(document.createTextNode(' '));
     });
@@ -295,6 +319,39 @@
     }
     return hit ? hit[0] : null;
   }
+  // the word playing at sec: the last one started, while its verse plays
+  function wordAt(sec) {
+    var w = state.timing.words, ms = sec * 1000, lo = 0, hi = w.length - 1, hit = null;
+    while (lo <= hi) {
+      var mid = (lo + hi) >> 1;
+      if (ms < w[mid][2]) hi = mid - 1; else { hit = w[mid]; lo = mid + 1; }
+    }
+    return hit && hit[0] === state.playingAyah ? hit : null;
+  }
+  function wordStart(n, k) {
+    var w = state.timing.words;
+    for (var i = 0; i < w.length; i++) if (w[i][0] === n && w[i][1] === k) return w[i][2] / 1000;
+    return null;
+  }
+  function markWord() {
+    var el = null;
+    if (isLoaded() && state.timing.words.length && state.timing.surah === state.surah && state.playingAyah != null) {
+      var hit = wordAt(audio.currentTime), a = hit && ayahEl(hit[0]);
+      el = a ? $('.x-w[data-w="' + hit[1] + '"]', a) : null;
+    }
+    if (el === state.playingWord) return;
+    if (state.playingWord) state.playingWord.classList.remove('is-word');
+    if (el) el.classList.add('is-word');
+    state.playingWord = el;
+  }
+  var wordRaf = 0;
+  function wordLoop() {
+    wordRaf = 0;
+    if (!isLoaded() || audio.paused || !state.timing.words.length) return;
+    markWord();
+    wordRaf = requestAnimationFrame(wordLoop);
+  }
+  function startWords() { if (!wordRaf) wordRaf = requestAnimationFrame(wordLoop); }
   function startOf(n) {
     var a = state.timing.ayahs;
     for (var i = 0; i < a.length; i++) if (a[i][0] === n) return a[i][1] / 1000;
@@ -330,6 +387,8 @@
   }
   function markPlaying() {
     $$('.x-ayah.is-playing', flow).forEach(function (e) { e.classList.remove('is-playing'); });
+    if (state.playingWord && !flow.contains(state.playingWord)) state.playingWord = null;
+    markWord();
     if (!isLoaded() || state.timing.surah !== state.surah || state.playingAyah == null) return;
     var el = ayahEl(state.playingAyah);
     if (!el) return;
@@ -357,7 +416,8 @@
   function load(surah, reciter) {
     msg.textContent = '';
     return getJSON('/api/quran/timing/' + reciter + '/' + surah).then(function (d) {
-      state.timing = { surah: surah, reciter: reciter, url: d.url, ayahs: d.ayahs };
+      // words: [[ayah, word, start, end]] when this recitation has word timings, else verses only
+      state.timing = { surah: surah, reciter: reciter, url: d.url, ayahs: d.ayahs, words: d.words || [] };
       state.reciter = reciter;
       state.playingAyah = null;
       audio.src = d.url;
@@ -444,7 +504,7 @@
   audio.addEventListener('loadstart', function () { if (audio.getAttribute('src')) buffering(true); });
   audio.addEventListener('playing', function () { buffering(false); });
   audio.addEventListener('canplay', function () { buffering(false); });
-  audio.addEventListener('play', function () { setIcons(true); });
+  audio.addEventListener('play', function () { setIcons(true); startWords(); });
   audio.addEventListener('pause', function () { setIcons(false); });
   audio.addEventListener('ended', function () { setIcons(false); });
   audio.addEventListener('error', function () {
@@ -460,6 +520,7 @@
     var n = ayahAt(now);
     if (n === 0) n = null;
     if (n !== state.playingAyah) { state.playingAyah = n; showNow(); markPlaying(); }
+    else markWord();   // seeks while paused; the frame loop does the rest
   });
 
   phone.addEventListener('change', restPane);
