@@ -73,6 +73,7 @@ import '../../features/sync/sync_screen.dart';
 import '../settings/app_settings.dart';
 import '../ui/look_kit.dart';
 import '../settings/settings_controller.dart';
+import 'app_back_scope.dart';
 import 'cover_observer.dart';
 import 'keyboard_dismiss.dart';
 
@@ -166,10 +167,12 @@ final appRouterProvider = Provider<GoRouter>(
       GoRoute(
         path: '/downloads',
         // `?section=adhan` opens that section directly.
-        builder: (context, state) => LookTheme(
-          child: DownloadsCenterScreen(
-            section: DownloadsCenterScreen.sectionNamed(
-              state.uri.queryParameters['section'],
+        builder: (context, state) => AppBackScope(
+          child: LookTheme(
+            child: DownloadsCenterScreen(
+              section: DownloadsCenterScreen.sectionNamed(
+                state.uri.queryParameters['section'],
+              ),
             ),
           ),
         ),
@@ -181,7 +184,7 @@ final appRouterProvider = Provider<GoRouter>(
       GoRoute(
         path: '/tasmee',
         builder: (context, state) =>
-            const LookTheme(child: TasmeeSetupScreen()),
+            AppBackScope(child: LookTheme(child: TasmeeSetupScreen())),
         routes: [
           GoRoute(
             path: 'session',
@@ -271,11 +274,14 @@ final appRouterProvider = Provider<GoRouter>(
       ),
       GoRoute(
         path: '/hifz',
-        builder: (context, state) => LookTheme(
-          child: HifzScreen(
-            tab:
-                HifzTab.values.asNameMap()[state.uri.queryParameters['tab']] ??
-                HifzTab.today,
+        builder: (context, state) => AppBackScope(
+          child: LookTheme(
+            child: HifzScreen(
+              tab:
+                  HifzTab.values
+                      .asNameMap()[state.uri.queryParameters['tab']] ??
+                  HifzTab.today,
+            ),
           ),
         ),
         routes: [
@@ -296,9 +302,11 @@ final appRouterProvider = Provider<GoRouter>(
       ),
       GoRoute(
         path: '/khatma',
-        builder: (context, state) => LookTheme(
-          child: KhatmaScreen(
-            selectedPlanId: state.uri.queryParameters['plan'],
+        builder: (context, state) => AppBackScope(
+          child: LookTheme(
+            child: KhatmaScreen(
+              selectedPlanId: state.uri.queryParameters['plan'],
+            ),
           ),
         ),
         routes: [
@@ -344,11 +352,13 @@ final appRouterProvider = Provider<GoRouter>(
       // «الأذكار»: the morning and evening adhkar and their settings.
       GoRoute(
         path: adhkarLocation,
-        builder: (context, state) => LookTheme(
-          child: AdhkarScreen(
-            initial: state.uri.queryParameters['tab'] == 'evening'
-                ? AdhkarTime.evening
-                : AdhkarTime.morning,
+        builder: (context, state) => AppBackScope(
+          child: LookTheme(
+            child: AdhkarScreen(
+              initial: state.uri.queryParameters['tab'] == 'evening'
+                  ? AdhkarTime.evening
+                  : AdhkarTime.morning,
+            ),
           ),
         ),
         routes: [
@@ -362,7 +372,7 @@ final appRouterProvider = Provider<GoRouter>(
       GoRoute(
         path: prayerTimesLocation,
         builder: (context, state) =>
-            const LookTheme(child: PrayerTimesScreen()),
+            AppBackScope(child: LookTheme(child: PrayerTimesScreen())),
         routes: [
           GoRoute(
             path: 'settings',
@@ -429,7 +439,8 @@ final appRouterProvider = Provider<GoRouter>(
       ),
       GoRoute(
         path: tasbihLocation,
-        builder: (context, state) => const LookTheme(child: TasbihScreen()),
+        builder: (context, state) =>
+            AppBackScope(child: LookTheme(child: TasbihScreen())),
         routes: [
           GoRoute(
             path: 'log',
@@ -442,7 +453,8 @@ final appRouterProvider = Provider<GoRouter>(
       // marks (the rules, their colours and places).
       GoRoute(
         path: assistantLocation,
-        builder: (context, state) => const LookTheme(child: AssistantScreen()),
+        builder: (context, state) =>
+            AppBackScope(child: LookTheme(child: AssistantScreen())),
         routes: [
           GoRoute(
             path: 'topic',
@@ -492,17 +504,19 @@ final appRouterProvider = Provider<GoRouter>(
       ),
       GoRoute(
         path: '/read',
-        builder: (context, state) => LookTheme(
-          child: ContinuousScreen(
-            key: ValueKey(state.uri.toString()),
-            surah: _int(state, 's') ?? 1,
-            ayah: _int(state, 'a') ?? 1,
-            entry:
-                enumNamed(
-                  EntryPoint.values,
-                  state.uri.queryParameters['entry'],
-                ) ??
-                EntryPoint.other,
+        builder: (context, state) => AppBackScope(
+          child: LookTheme(
+            child: ContinuousScreen(
+              key: ValueKey(state.uri.toString()),
+              surah: _int(state, 's') ?? 1,
+              ayah: _int(state, 'a') ?? 1,
+              entry:
+                  enumNamed(
+                    EntryPoint.values,
+                    state.uri.queryParameters['entry'],
+                  ) ??
+                  EntryPoint.other,
+            ),
           ),
         ),
       ),

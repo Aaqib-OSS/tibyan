@@ -6925,7 +6925,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get backAgainToExit => 'اضغط رجوع مرة أخرى للخروج';
+  String get backAgainToExit => 'اضغط مرة أخرى للخروج';
 
   @override
   String get homeStartButton => 'ابدأ القراءة';

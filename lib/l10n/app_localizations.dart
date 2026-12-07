@@ -11566,7 +11566,7 @@ abstract class AppLocalizations {
   /// No description provided for @backAgainToExit.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط رجوع مرة أخرى للخروج'**
+  /// **'اضغط مرة أخرى للخروج'**
   String get backAgainToExit;
 
   /// Home arch before any reading: the capsule button's label; opens the mushaf at Al-Fatiha

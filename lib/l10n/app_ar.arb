@@ -4886,7 +4886,7 @@
   "downloadsFilterOnDevice": "على جهازي",
   "adhanSettingsCard": "إعدادات الأذان",
   "searchScopeTooltip": "النطاق: {scope}",
-  "backAgainToExit": "اضغط رجوع مرة أخرى للخروج",
+  "backAgainToExit": "اضغط مرة أخرى للخروج",
   "@searchScopeTooltip": {
     "placeholders": {
       "scope": {

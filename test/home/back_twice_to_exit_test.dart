@@ -24,6 +24,7 @@ void main() {
   });
 
   final navKey = GlobalKey<NavigatorState>();
+  VoidCallback? rebuild;
   Future<void> pump(WidgetTester tester) => tester.pumpWidget(
     MaterialApp(
       navigatorKey: navKey,
@@ -35,12 +36,17 @@ void main() {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const BackTwiceToExit(child: Scaffold(body: Text('home'))),
+      home: StatefulBuilder(
+        builder: (context, setState) {
+          rebuild = () => setState(() {});
+          return BackTwiceToExit(child: Scaffold(body: Text('home')));
+        },
+      ),
     ),
   );
 
   int pops() => calls.where((m) => m == 'SystemNavigator.pop').length;
-  const toast = 'اضغط رجوع مرة أخرى للخروج';
+  const toast = 'اضغط مرة أخرى للخروج';
 
   testWidgets('android: back, toast; back again within 2 s exits; resets '
       'after 2 s', (tester) async {
@@ -90,7 +96,36 @@ void main() {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     await pump(tester);
-    expect(find.byType(PopScope), findsNothing);
+    expect(
+      tester
+          .widget<PopScope>(find.byWidgetPredicate((w) => w is PopScope))
+          .canPop,
+      isTrue,
+    );
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('android: home rebuilt while covered still asks before exit', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await pump(tester);
+    navKey.currentState!.push(
+      MaterialPageRoute<void>(builder: (_) => const Text('over')),
+    );
+    await tester.pumpAndSettle();
+    // Home builds again under the screen (a provider changed), then the
+    // screen is popped.
+    rebuild!();
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(find.text(toast), findsOneWidget);
+    expect(pops(), 0);
     debugDefaultTargetPlatformOverride = null;
   });
 }

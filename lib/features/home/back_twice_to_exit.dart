@@ -12,7 +12,7 @@ const kBackToExitWindow = Duration(seconds: 2);
 
 /// On Android, when home is the root with nothing under it, the first Back
 /// shows a toast and only a second one within [kBackToExitWindow] exits.
-/// Other platforms, and home with something to pop, are unchanged.
+/// Other platforms are unchanged.
 class BackTwiceToExit extends StatefulWidget {
   const BackTwiceToExit({super.key, required this.child});
 
@@ -34,14 +34,15 @@ class _BackTwiceToExitState extends State<BackTwiceToExit> {
 
   @override
   Widget build(BuildContext context) {
-    final guard =
-        defaultTargetPlatform == TargetPlatform.android &&
-        !(Navigator.maybeOf(context)?.canPop() ?? false);
-    if (!guard) return widget.child;
+    // Home is always at the bottom of the stack, so its own Back only
+    // comes when nothing is above it. The scope is always there (built
+    // while a screen covered home, it used to be left out, and Back on
+    // home then closed the app at once).
+    final guard = defaultTargetPlatform == TargetPlatform.android;
     return PopScope(
-      canPop: false,
+      canPop: !guard,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
+        if (didPop || !guard) return;
         if (_window?.isActive ?? false) {
           _window!.cancel();
           SystemNavigator.pop();
