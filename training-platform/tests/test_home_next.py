@@ -51,7 +51,7 @@ class ReaderTests(unittest.TestCase):
             self.assertIn('data-reciter="1"', html, path)
             self.assertIn("play.google.com/store/apps/details?id=app.tibyan.tibyan", html, path)
             self.assertIn("apps.apple.com/app/id6818990351?platform=mac", html, path)  # the Mac App Store is live (2 Dec 2026)
-            self.assertNotIn('href="https://apps.apple.com/app/id6818990351"', html, path)  # iPhone: «قريبًا» until Apple releases
+            self.assertIn('href="https://apps.apple.com/app/id6818990351"', html, path)  # iPhone: live since 7 Dec 2026
 
     def test_preview_address_redirects_home(self):
         r = TestClient(app, base_url=ROOT).get("/next", follow_redirects=False)

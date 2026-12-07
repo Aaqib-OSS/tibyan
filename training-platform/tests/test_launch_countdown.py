@@ -65,7 +65,7 @@ class LaunchCountdownTests(unittest.TestCase):
         self.assertNotIn('data-launch=', body)
         self.assertIn("play.google.com/store/apps/details?id=app.tibyan.tibyan", body)
         self.assertIn("apps.apple.com/app/id6818990351?platform=mac", body)  # Mac: live since 2 Dec 2026
-        self.assertNotIn('href="https://apps.apple.com/app/id6818990351"', body)  # iPhone: «قريبًا» until Apple approves
+        self.assertIn('href="https://apps.apple.com/app/id6818990351"', body)  # iPhone: live since 7 Dec 2026
         self.assertIn("apps.microsoft.com/detail/9N944SZ21PTS", body)
         self.assertIn('href="/download"', body)
 

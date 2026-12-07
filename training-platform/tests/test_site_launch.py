@@ -30,8 +30,8 @@ class StoresTests(unittest.TestCase):
         self.assertIn("id=app.tibyan.tibyan", stores.get("google-play").url)
         self.assertIn("6818990351", stores.get("app-store").url)
         self.assertEqual(stores.get("microsoft-store").url, "https://apps.microsoft.com/detail/9N944SZ21PTS")
-        # Apple stores show «قريبًا» until the iOS/Mac release; the rest are live.
-        self.assertEqual([s.key for s in stores.STORES if not s.live], ["app-store"])
+        # Every store is live (iOS since 7 Dec 2026).
+        self.assertEqual([s.key for s in stores.STORES if not s.live], [])
 
     def test_direct_downloads_use_counted_redirect(self):
         for key in ("apk", "windows-setup", "linux-appimage"):
@@ -103,7 +103,7 @@ class SiteTests(unittest.TestCase):
         self.assertNotIn('aria-label="تحميل تبيان" hidden', html)
         self.assertNotIn("data-launch=", html)  # no timer to flip it back
         self.assertIn("AppGallery", html)
-        self.assertIn("قريبًا", html)
+        self.assertIn("apps.apple.com/app/id6818990351", html)  # every store is live since 7 Dec 2026
 
     def test_preview_needs_admin(self):
         html = self.client.get("/?preview=live").text
