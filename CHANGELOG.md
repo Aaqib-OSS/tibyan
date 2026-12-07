@@ -6,6 +6,14 @@ All notable changes to Tibyan are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.0.5] (build 69) - 2026-12-07
+
+### Fixed
+- Android: back never closes the app by surprise. It closes what is open first (the mushaf's menus, a selection, a sheet, a dialog), a screen opened on its own goes back to the home screen, and on the home screen a second back within two seconds exits after «اضغط مرة أخرى للخروج».
+
+### Changed
+- Source credits now come from altibyan.app and update without a new release, with the publishers' logos in «عن المصحف › المصادر». QuranEnc lines follow the publisher's format: the source, the translation's name and version, and the Association for Serving Islamic Content in Languages.
+
 ## [1.0.4] (build 68) - 2026-12-02
 
 ### Added
@@ -604,7 +612,8 @@ Phase 0: foundation. No Quran or religious text appears in this release.
 4. Switch the language to English and back to Arabic; the layout should flip direction.
 5. Close and reopen the app: every choice should be kept.
 
-[Unreleased]: https://github.com/helalrules7/tibyan/compare/v1.0.4...HEAD
+[Unreleased]: https://github.com/helalrules7/tibyan/compare/v1.0.5...HEAD
+[1.0.5]: https://github.com/helalrules7/tibyan/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/helalrules7/tibyan/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/helalrules7/tibyan/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/helalrules7/tibyan/compare/v0.9.0...v1.0.2
