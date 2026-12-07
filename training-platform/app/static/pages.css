@@ -118,3 +118,6 @@ a.dl-btn:hover .dl-name { color: var(--teal); }
   .policy-toc ol, .policy-toc ul { columns: 1; }
   .x-doc .press-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.feature img { float: inline-start; width: 56px; height: auto; margin-inline-end: 12px; border-radius: 8px; }
+.feature:has(img)::after { content: ""; display: block; clear: both; }
