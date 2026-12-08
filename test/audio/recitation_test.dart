@@ -150,11 +150,10 @@ void main() {
       expect(await repo.timings(15, s), isNotEmpty, reason: 'surah $s');
       expect(await repo.wordTimings(15, s), isNotEmpty, reason: 'surah $s');
     }
-    // Mustafa Ismail murattal: verse timing only where everyayah publishes
-    // the per-verse files of his recording, which is not the whole Quran;
-    // the rest of it plays without highlighting.
-    expect(await repo.timings(5, 1), isNotEmpty);
-    expect(await repo.timings(5, 2), isEmpty);
+    // Mustafa Ismail murattal: measured by forced alignment, all 114 surahs.
+    for (final s in [1, 2, 9, 114]) {
+      expect(await repo.timings(5, s), isNotEmpty, reason: 'surah $s');
+    }
   });
 
   test('the verse at a position', () async {
@@ -232,8 +231,8 @@ void main() {
           }
         }
       }
-      // No word timing where the recitation has none.
-      expect(await repo.wordTimings(5, 2), isEmpty);
+      // Mustafa Ismail: words measured by forced alignment.
+      expect(await repo.wordTimings(5, 2), isNotEmpty);
     },
   );
 
