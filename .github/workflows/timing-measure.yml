@@ -171,7 +171,12 @@ jobs:
         run: |
           set -uo pipefail
           python -m pip install --quiet numpy==1.26.4
-          python tools/measure_timing.py finish "$MODE" "$RECITER" "$RUNNER_TEMP"/shards/shard-* --out "$RUNNER_TEMP/out"
+          # download-artifact puts a lone shard straight into shards/ (no
+          # shard-* folder), several shards each in its own folder
+          shopt -s nullglob
+          dirs=("$RUNNER_TEMP"/shards/shard-*)
+          (( ${#dirs[@]} )) || dirs=("$RUNNER_TEMP/shards")
+          python tools/measure_timing.py finish "$MODE" "$RECITER" "${dirs[@]}" --out "$RUNNER_TEMP/out"
           status=$?
           cat "$RUNNER_TEMP/out/REPORT.md" >> "$GITHUB_STEP_SUMMARY"
           exit $status
