@@ -240,27 +240,3 @@
 .x-store-primary svg, .x-stores b svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .x-store-primary svg .glyph, .x-stores svg .glyph { fill: currentColor; stroke: none; }
 .x-stores b { display: inline-flex; align-items: center; gap: 10px; }
-
-/* Fine corner rules sit outside the reading surface. */
-.concept-reader::before, .concept-reader::after {
-  content: "";
-  position: absolute;
-  width: 32px;
-  height: 32px;
-  border: 0 solid #a78142;
-  pointer-events: none;
-}
-.concept-reader::before {
-  inset-block-start: -5px;
-  inset-inline-start: -5px;
-  border-block-start-width: 1px;
-  border-inline-start-width: 1px;
-  border-start-start-radius: 14px;
-}
-.concept-reader::after {
-  inset-block-end: -5px;
-  inset-inline-end: -5px;
-  border-block-end-width: 1px;
-  border-inline-end-width: 1px;
-  border-end-end-radius: 14px;
-}

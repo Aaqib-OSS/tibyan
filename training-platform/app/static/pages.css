@@ -123,12 +123,14 @@ a.dl-btn:hover .dl-name { color: var(--teal); }
 .feature:has(img)::after { content: ""; display: block; clear: both; }
 
 .feature-detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: var(--sp-3); align-items: start; }
-.feature-detail { border: 1px solid var(--rule); border-radius: var(--r-panel); overflow: hidden; padding-bottom: 16px; background: var(--leaf); }
+.feature-detail { position: relative; border: 1px solid var(--rule); border-radius: var(--r-panel); overflow: hidden; padding-bottom: 16px; background: var(--leaf); }
 .feature-detail h3, .feature-detail p { margin-inline: 16px; }
 .feature-detail h3 { margin-top: 14px; color: var(--teal-deep); font-size: var(--t-h3); }
 .feature-detail p { margin-top: 4px; color: var(--ink-2); font-size: .95rem; line-height: 1.7; }
 .feature-detail-media { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; background: #eae2d1; padding: 16px 12px; border-bottom: 1px solid var(--rule); }
-.feature-detail-media a { display: grid; place-items: center; max-width: 100%; overflow: hidden; border-radius: 10px; }
+.feature-detail-media a { position: static; display: grid; place-items: center; max-width: 100%; }
+.feature-detail-media .screenshot-zoom-icon { z-index: 1; }
+.feature-detail-media a:nth-child(2) .screenshot-zoom-icon { inset-inline: 8px auto; }
 .feature-detail-media img { display: block; width: auto; max-width: 100%; height: auto; max-height: 260px; object-fit: contain; }
 @media (max-width: 980px) {
   .feature-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -140,5 +142,6 @@ a.dl-btn:hover .dl-name { color: var(--teal); }
   .feature-detail-media a { flex: 1 1 42px; }
   .feature-detail-media img { max-height: 190px; }
   .feature-detail:has(.feature-detail-media) h3 { align-self: end; }
+  .feature-detail:has(.feature-detail-media a:nth-child(2)) h3 { margin-top: 44px; }
   .feature-detail:has(.feature-detail-media) p { padding-bottom: 12px; }
 }

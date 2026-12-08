@@ -121,9 +121,9 @@
 
 /* The three app previews share the same layout on the home and features pages. */
 .x:not(.x-inner) .feature-showcase {
-  padding-block: clamp(44px, 6vw, 88px);
-  background: var(--leaf);
-  border-block-start: 1px solid var(--rule);
+  padding-block: clamp(40px, 5vw, 76px);
+  background: #e7ece4;
+  border-block-start: 1px solid #b9c5b6;
 }
 .feature-showcase-head {
   display: flex;
@@ -133,9 +133,16 @@
   gap: 8px 24px;
   margin-bottom: var(--sp-4);
 }
-.feature-showcase-head h2 { color: var(--teal-deep); }
+.feature-showcase-head h2 { color: var(--teal-deep); font-size: clamp(1.7rem, 3.7vw, 3.1rem); }
+.feature-showcase-head .x-link { color: var(--teal-deep); text-underline-offset: .35em; }
 .feature-showcase-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.8vw, 36px); }
-.feature-preview { overflow: hidden; border: 1px solid var(--rule); border-radius: var(--r-panel); background: var(--paper); }
+.feature-preview {
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-panel);
+  background: var(--leaf);
+  box-shadow: 0 12px 24px -22px #183d32;
+}
 .feature-preview-media {
   display: grid;
   place-items: center;
@@ -197,9 +204,25 @@ html:has(.screenshot-viewer[open]) { overflow: hidden; }
 .screenshot-viewport.is-dragging img { cursor: grabbing; }
 
 a[data-screenshot] { position: relative; text-decoration: none; }
-.feature-preview:nth-child(1) .feature-preview-media { background: #eee5d6; }
-.feature-preview:nth-child(2) .feature-preview-media { background: #e1e9df; }
-.feature-preview:nth-child(3) .feature-preview-media { background: #ede0ca; }
+.feature-preview:nth-child(1) { --well: #dfcba9; --arch: #f7eddb; --arch-edge: #b49762; }
+.feature-preview:nth-child(2) { --well: #b9cbbf; --arch: #e2ebe0; --arch-edge: #799b89; }
+.feature-preview:nth-child(3) { --well: #dfbe9d; --arch: #f5e3ce; --arch-edge: #b88c63; }
+.feature-preview .feature-preview-media {
+  isolation: isolate;
+  background: var(--well);
+}
+.feature-preview-media::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 10% 19% 0;
+  border: 1px solid var(--arch-edge);
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 28% 28% 0 0;
+  background: var(--arch);
+  pointer-events: none;
+}
+.feature-preview-media .screenshot-zoom-icon { z-index: 1; }
 .screenshot-zoom-icon {
   position: absolute;
   inset-block-start: 8px;
