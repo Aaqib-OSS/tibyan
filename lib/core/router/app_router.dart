@@ -426,8 +426,19 @@ final appRouterProvider = Provider<GoRouter>(
                       .firstOrNull ??
                   PrayerKind.maghrib;
               final ms = int.tryParse(q['at'] ?? '');
+              final missed = PrayerKind.values
+                  .where((p) => p.name == q['missed'])
+                  .firstOrNull;
+              final missedMs = int.tryParse(q['missedAt'] ?? '');
               return AdhanScreen(
                 prayer: prayer,
+                missed: missed,
+                missedAt: missedMs == null
+                    ? null
+                    : DateTime.fromMillisecondsSinceEpoch(
+                        missedMs,
+                        isUtc: true,
+                      ),
                 test: q['test'] == '1',
                 at: ms == null
                     ? null

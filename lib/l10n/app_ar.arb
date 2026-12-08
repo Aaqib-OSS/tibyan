@@ -4050,6 +4050,14 @@
   "adhanStop": "إيقاف الأذان",
   "adhanOpenTimes": "فتح المواقيت",
   "adhanNowLabel": "حان الآن موعد",
+  "adhanMissedEarlier": "فاتك أذان {prayer} ({time})",
+  "@adhanMissedEarlier": {
+    "description": "Info line on the full-screen adhan naming an earlier adhan that was replaced.",
+    "placeholders": {
+      "prayer": {"type": "String"},
+      "time": {"type": "String"}
+    }
+  },
   "adhanOf": "أذان {prayer}",
   "@adhanOf": {
     "placeholders": {

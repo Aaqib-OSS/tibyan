@@ -27,6 +27,8 @@ import 'features/adhkar/presentation/adhkar_screen.dart' show adhkarLocation;
 import 'features/prayer/presentation/prayer_times_screen.dart'
     show prayerTimesLocation;
 import 'features/prayer/services/prayer_runtime.dart';
+import 'features/prayer/services/adhan_presenter.dart';
+import 'features/prayer/domain/prayer_settings.dart' show PrayerKind;
 import 'features/group_khatma/data/group_khatma_api.dart';
 import 'features/settings/desktop_background.dart';
 import 'features/settings/report/problem_report.dart';
@@ -286,6 +288,13 @@ Future<void> _refreshTimings(
   }
 }
 
+/// The one that shows the full-screen adhan (never two stacked).
+AdhanPresenter _adhanPresenter(ProviderContainer container) =>
+    AdhanPresenter.instance ??= AdhanPresenter(
+      show: (location) =>
+          openOverHome(container.read(appRouterProvider), location),
+    );
+
 /// Prayer times: alerts planned 7 days ahead, planned again at every
 /// launch, resume and change; the app plays the adhan itself where it does
 /// (desktop tray, Apple platforms in front) and shows its screen.
@@ -295,11 +304,8 @@ void _startPrayer(ProviderContainer container) {
     onAdhan: (prayer, at) async {
       await container.read(appRouterReadyProvider).future;
       unawaited(
-        openOverHome(
-          container.read(appRouterProvider),
-          '$prayerTimesLocation/adhan?p=${prayer.name}'
-          '&at=${at.millisecondsSinceEpoch}',
-        ),
+        _adhanPresenter(container)
+            .present('$prayerTimesLocation/adhan', prayer, at),
       );
     },
   ).start();
@@ -396,6 +402,24 @@ void _startKhatma(ProviderContainer container) {
     if (uri.scheme == 'tibyan' && uri.host == 'prayer') {
       container.read(launchTargetProvider).value = true;
       await container.read(appRouterReadyProvider).future;
+      final q = uri.queryParameters;
+      final prayer = PrayerKind.values
+          .where((p) => p.name == q['p'])
+          .firstOrNull;
+      final ms = int.tryParse(q['at'] ?? '');
+      // An adhan alert: one scene at a time, the latest one.
+      if (uri.path == '/adhan' && prayer != null && q['test'] != '1') {
+        unawaited(
+          _adhanPresenter(container).present(
+            '$prayerTimesLocation/adhan',
+            prayer,
+            ms == null
+                ? null
+                : DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true),
+          ),
+        );
+        return;
+      }
       unawaited(
         openOverHome(container.read(appRouterProvider), switch (uri.path) {
           '/adhan' => '$prayerTimesLocation/adhan?${uri.query}',

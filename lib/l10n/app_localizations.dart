@@ -9932,6 +9932,12 @@ abstract class AppLocalizations {
   /// **'حان الآن موعد'**
   String get adhanNowLabel;
 
+  /// Info line on the full-screen adhan naming an earlier adhan that was replaced.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتك أذان {prayer} ({time})'**
+  String adhanMissedEarlier(String prayer, String time);
+
   /// No description provided for @adhanOf.
   ///
   /// In ar, this message translates to:

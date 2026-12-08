@@ -5924,6 +5924,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhanNowLabel => 'حان الآن موعد';
 
   @override
+  String adhanMissedEarlier(String prayer, String time) {
+    return 'فاتك أذان $prayer ($time)';
+  }
+
+  @override
   String adhanOf(String prayer) {
     return 'أذان $prayer';
   }

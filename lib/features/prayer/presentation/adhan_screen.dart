@@ -11,6 +11,7 @@ import '../domain/prayer_calc.dart';
 import '../domain/prayer_settings.dart';
 import '../prayer_providers.dart';
 import '../services/prayer_alarms.dart';
+import '../services/adhan_presenter.dart';
 import '../services/prayer_runtime.dart';
 import '../../../core/router/app_router.dart' show openOverHome;
 import 'adhan_scene.dart';
@@ -30,7 +31,13 @@ class AdhanScreen extends ConsumerStatefulWidget {
     required this.prayer,
     this.at,
     this.test = false,
+    this.missed,
+    this.missedAt,
   });
+
+  /// An earlier adhan this one replaced (named, info only).
+  final PrayerKind? missed;
+  final DateTime? missedAt;
 
   /// «جرّب الأذان»: the scene only, no claim of a prayer time.
   final bool test;
@@ -85,6 +92,7 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
 
   @override
   void dispose() {
+    if (!widget.test) AdhanPresenter.instance?.closed(widget.at);
     _limit?.cancel();
     _playing?.removeListener(_onPlaying);
     super.dispose();
@@ -191,6 +199,27 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
                       l.adhanByMuezzin(muezzinOf(s.muezzin).name(arabic)),
                       style: ink.copyWith(fontSize: 14),
                     ),
+                    if (!widget.test && widget.missed != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 14),
+                        child: Text(
+                          l
+                              .adhanMissedEarlier(
+                                prayerName(l, widget.missed!),
+                                widget.missedAt != null && place != null
+                                    ? formatPrayerTime(
+                                        l,
+                                        widget.missedAt!,
+                                        place,
+                                      )
+                                    : '',
+                              )
+                              .replaceAll(' ()', ''),
+                          key: const ValueKey('adhan-missed'),
+                          textAlign: TextAlign.center,
+                          style: ink.copyWith(fontSize: 13),
+                        ),
+                      ),
                     const SizedBox(height: 240),
                     ValueListenableBuilder<bool>(
                       valueListenable: native.playing,
