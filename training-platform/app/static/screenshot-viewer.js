@@ -4,7 +4,7 @@
   if (typeof dialog?.showModal !== 'function') return;
 
   const find = selector => dialog.querySelector(selector);
-  const cards = [...document.querySelectorAll('.feature-detail-media a')];
+  const cards = [...document.querySelectorAll('a[data-screenshot]')];
   const viewport = find('[data-viewer-viewport]');
   const image = find('[data-viewer-image]');
   const title = find('#screenshot-title');

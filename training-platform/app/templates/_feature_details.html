@@ -4,7 +4,7 @@
       <article class="feature-detail">
         {% set feature_title = 'صفحة المصحف' if ar else 'Mushaf page' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/mushaf-page.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/mushaf-page.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/mushaf-page.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/mushaf-page.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'اقرأ من صفحات المصحف داخل التطبيق.' if ar else 'Read from the mushaf pages in the app.' }}</p>
@@ -12,7 +12,7 @@
       <article class="feature-detail">
         {% set feature_title = 'التلاوة المتزامنة' if ar else 'Synced recitation' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/player-highlight.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/player-highlight.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/player-highlight.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/player-highlight.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'تابع الآية وهي تُظلّل أثناء التلاوة.' if ar else 'Follow the highlighted verse during recitation.' }}</p>
@@ -20,7 +20,7 @@
       <article class="feature-detail">
         {% set feature_title = 'التفسير بجوار الآية' if ar else 'Tafsir beside the verse' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/tafsir.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/tafsir.webp?v={{ asset_v }}" width="420" height="933" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/tafsir.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/tafsir.webp?v={{ asset_v }}" width="420" height="933" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'الميسر والمختصر والجلالين والجامع الوجيز، وتفاسير أمهات الكتب عبر قرآنبيديا، مع المقارنة بينها.' if ar else 'Al-Muyassar, al-Mukhtasar, al-Jalalayn and al-Jami’ al-Wajiz, classical tafsirs via Quranpedia, and side-by-side comparison.' }}</p>
@@ -28,7 +28,7 @@
       <article class="feature-detail">
         {% set feature_title = 'ألوان التجويد' if ar else 'Tajweed colours' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/tajweed.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/tajweed.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/tajweed.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/tajweed.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'أحكام التجويد ملوّنة على النص.' if ar else 'Tajweed rules coloured on the text.' }}</p>
@@ -36,7 +36,7 @@
       <article class="feature-detail">
         {% set feature_title = 'بحث ذكي' if ar else 'Smart search' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/smart-search.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/smart-search.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/smart-search.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/smart-search.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'ابحث بالكلمة أو بجذرها، أو انتقل برقم الآية مباشرة.' if ar else 'Search by word or by root, or jump straight to a verse number.' }}</p>
@@ -44,7 +44,7 @@
       <article class="feature-detail">
         {% set feature_title = 'دراسة الكلمة' if ar else 'Word study' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/word-study.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/word-study.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/word-study.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/word-study.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'معنى الكلمة من «الميسر في غريب القرآن»، وجذرها، وكل الآيات التي ورد فيها الجذر.' if ar else 'A word’s meaning from al-Muyassar fi Gharib al-Quran, its root, and every verse where the root occurs.' }}</p>
@@ -52,7 +52,7 @@
       <article class="feature-detail">
         {% set feature_title = 'القراءات وتلاواتها' if ar else 'Qiraat with audio' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/recitation-downloads.webp?v={{ asset_v }}" aria-label="{{ 'اختيار القارئ بحسب الرواية' if ar else 'Choosing a reciter by riwaya' }}"><img src="/static/screens/recitation-downloads.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ 'اختيار القارئ بحسب الرواية' if ar else 'Choosing a reciter by riwaya' }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/recitation-downloads.webp?v={{ asset_v }}" aria-label="{{ 'اختيار القارئ بحسب الرواية' if ar else 'Choosing a reciter by riwaya' }}"><img src="/static/screens/recitation-downloads.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ 'اختيار القارئ بحسب الرواية' if ar else 'Choosing a reciter by riwaya' }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'مقاطع صوتية لأوجه القراءات في الآية، بعد مراجعتها.' if ar else 'Audio clips of the qiraat readings of a verse, once reviewed.' }}</p>
@@ -60,7 +60,7 @@
       <article class="feature-detail">
         {% set feature_title = 'الكتب' if ar else 'Books' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/book-downloads.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/book-downloads.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/book-downloads.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/book-downloads.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'أسباب النزول والمناسبات والوجوه والنظائر بجوار الآية، بنصّ الكتاب كما هو مع توثيقه.' if ar else 'Asbab al-nuzul, munasabat and al-wujuh wal-nazair beside the verse, quoted verbatim with full citation.' }}</p>
@@ -74,7 +74,7 @@
       <article class="feature-detail">
         {% set feature_title = 'خريطة الحفظ' if ar else 'Memorization map' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/hifz-map.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/hifz-map.webp?v={{ asset_v }}" width="540" height="1155" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/hifz-map.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/hifz-map.webp?v={{ asset_v }}" width="540" height="1155" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'راجع تقدّمك في الحفظ بحسب السورة.' if ar else 'See your memorization progress by surah.' }}</p>
@@ -82,7 +82,7 @@
       <article class="feature-detail">
         {% set feature_title = 'اختبار الحفظ' if ar else 'Memorization test' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/memorize.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/memorize.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/memorize.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/memorize.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'اختبر حفظك مع إخفاء الكلمات في المصحف.' if ar else 'Test your memory with words hidden on the mushaf page.' }}</p>
@@ -90,7 +90,7 @@
       <article class="feature-detail">
         {% set feature_title = 'سمّع من حفظك بصوتك' if ar else 'Recite from memory' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/tasmee.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/tasmee.webp?v={{ asset_v }}" width="540" height="1155" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/tasmee.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/tasmee.webp?v={{ asset_v }}" width="540" height="1155" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'التسميع يعمل على جهازك، وصوتك لا يغادره.' if ar else 'Voice checking runs on your device; your voice never leaves it.' }}</p>
@@ -98,7 +98,7 @@
       <article class="feature-detail">
         {% set feature_title = 'تكرار الآيات للحفظ' if ar else 'Repeat verses to memorize' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/ayah-repeat.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/ayah-repeat.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/ayah-repeat.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/ayah-repeat.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'كرّر آية أو مجموعة آيات بالعدد الذي تختاره.' if ar else 'Repeat one verse or a range as many times as you choose.' }}</p>
@@ -106,7 +106,7 @@
       <article class="feature-detail">
         {% set feature_title = 'المراجعة المتباعدة للحفظ' if ar else 'Spaced review for hifz' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/hifz-review.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/hifz-review.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/hifz-review.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/hifz-review.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'جدول مراجعة لما حفظت يحدد موعد كل مراجعة حسب تقييمك لها.' if ar else 'A review schedule for what you have memorized, timing each review by how you rated the last one.' }}</p>
@@ -114,7 +114,7 @@
       <article class="feature-detail">
         {% set feature_title = 'ختمتك وورْدك' if ar else 'Your khatma' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/khatma-plan.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/khatma-plan.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/khatma-plan.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/khatma-plan.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'تابع تقدّمك في الختمة يومًا بيوم.' if ar else 'Follow your khatma progress day by day.' }}</p>
@@ -122,7 +122,7 @@
       <article class="feature-detail">
         {% set feature_title = 'الختمة الجماعية' if ar else 'Group khatma' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/group-khatma.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/group-khatma.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/group-khatma.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/group-khatma.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'ختمة مشتركة توزَّع أجزاؤها أو أحزابها عبر رابط، دون حسابات.' if ar else 'A shared khatma split by juz or hizb, joined by link, with no accounts.' }}</p>
@@ -136,8 +136,8 @@
       <article class="feature-detail">
         {% set feature_title = 'مواقيت الصلاة والأذان' if ar else 'Prayer times and adhan' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/prayer-times.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/prayer-times.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
-          <a href="/static/screens/adhan-screen.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/adhan-screen.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/prayer-times.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/prayer-times.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/adhan-screen.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/adhan-screen.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'أذان بأصوات ثلاثة عشر مؤذنًا يُضبط لكل صلاة، وشاشة أذان كاملة بمشهد متحرك لكل صلاة.' if ar else 'The adhan in thirteen muezzins’ voices, set for each prayer, with a full-screen animated scene for each one.' }}</p>
@@ -145,7 +145,7 @@
       <article class="feature-detail">
         {% set feature_title = 'اتجاه القبلة' if ar else 'Qibla direction' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/qibla.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/qibla.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/qibla.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/qibla.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'بوصلة ترشدك حتى تواجه القبلة، وعرض بالكاميرا، وخريطة على الحاسوب.' if ar else 'A compass that guides you to face the qibla, a camera view, and a map on desktop.' }}</p>
@@ -153,8 +153,8 @@
       <article class="feature-detail">
         {% set feature_title = 'الأذكار وسجل صلواتك' if ar else 'Adhkar and your prayer log' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/adhkar.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/adhkar.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
-          <a href="/static/screens/my-prayers.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/my-prayers.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/adhkar.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/adhkar.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/my-prayers.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/my-prayers.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'أذكار الصباح والمساء بتذكير، وسجل «صلواتي» مع عدّاد للقضاء.' if ar else 'Morning and evening adhkar with reminders, and the «My prayers» log with a qada counter.' }}</p>
@@ -162,7 +162,7 @@
       <article class="feature-detail">
         {% set feature_title = 'التقويم الهجري' if ar else 'Hijri calendar' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/hijri-calendar.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/hijri-calendar.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/hijri-calendar.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/hijri-calendar.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'المناسبات الإسلامية مع تذكير قبلها بيوم.' if ar else 'Islamic occasions, with a reminder the day before.' }}</p>
@@ -170,7 +170,7 @@
       <article class="feature-detail">
         {% set feature_title = 'المسبحة' if ar else 'The misbaha' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/tasbih.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/tasbih.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/tasbih.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/tasbih.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'مسبحة مجسّمة بخامات متعددة للخرز، لكل خامة صوتها، مع سجل للتسبيح.' if ar else 'A 3D misbaha in several bead materials, each with its own sound, and a log of your counts.' }}</p>
@@ -178,7 +178,7 @@
       <article class="feature-detail">
         {% set feature_title = 'تنبيه سجود التلاوة' if ar else 'Sajdah reminder' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/sajdah-reminder.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/sajdah-reminder.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/sajdah-reminder.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/sajdah-reminder.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'عند آية السجدة تظهر بطاقة بعدّ تنازلي وأدعية السجود من «حصن المسلم».' if ar else 'At a verse of prostration a card appears with a countdown and the prostration supplications from Hisn al-Muslim.' }}</p>
@@ -192,8 +192,8 @@
       <article class="feature-detail">
         {% set feature_title = 'واجهة رئيسية جديدة' if ar else 'A redesigned home' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/home.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/home.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
-          <a href="/static/screens/desktop-home.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/desktop-home.webp?v={{ asset_v }}" width="1400" height="875" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/home.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/home.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/desktop-home.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/desktop-home.webp?v={{ asset_v }}" width="1400" height="875" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'أقسام أوضح في الرئيسية، وشريط جانبي على الأجهزة اللوحية والحاسوب.' if ar else 'Clearer sections on the home screen, and a sidebar on tablets and desktop.' }}</p>
@@ -201,8 +201,8 @@
       <article class="feature-detail">
         {% set feature_title = 'أشكال الواجهة' if ar else 'Interface looks' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/home-makhtuta.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/home-makhtuta.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
-          <a href="/static/screens/home-layli.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/home-layli.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/home-makhtuta.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/home-makhtuta.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/home-layli.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/home-layli.webp?v={{ asset_v }}" width="540" height="1200" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'ثلاثة أشكال للواجهة: هندسي، ومخطوطة، وليلي ذهبي.' if ar else 'Three interface looks: Geometric, Manuscript and Golden Night.' }}</p>
@@ -210,7 +210,7 @@
       <article class="feature-detail">
         {% set feature_title = 'الودجت' if ar else 'Home screen widgets' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/widget-settings.webp?v={{ asset_v }}" aria-label="{{ 'إعدادات ودجات تبيان' if ar else 'Tibyan widget settings' }}"><img src="/static/screens/widget-settings.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ 'إعدادات ودجات تبيان' if ar else 'Tibyan widget settings' }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/widget-settings.webp?v={{ asset_v }}" aria-label="{{ 'إعدادات ودجات تبيان' if ar else 'Tibyan widget settings' }}"><img src="/static/screens/widget-settings.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ 'إعدادات ودجات تبيان' if ar else 'Tibyan widget settings' }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'ودجت للآية والورد والصلاة القادمة والاختصارات على الشاشة الرئيسية، بألوان شكل الواجهة.' if ar else 'Widgets for the verse, your daily portion, the next prayer and shortcuts, in your interface look’s colours.' }}</p>
@@ -218,7 +218,7 @@
       <article class="feature-detail">
         {% set feature_title = 'مشاركة الآية صورةً أو فيديو' if ar else 'Share a verse as an image or video' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/verse-share.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/verse-share.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/verse-share.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/verse-share.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'شارك آية أو مقطعًا صورًا بألوان المصحف، أو مقطع فيديو بتلاوة القارئ.' if ar else 'Share a verse or passage as pictures in the mushaf’s colours, or as a video with the reciter’s recitation.' }}</p>
@@ -226,7 +226,7 @@
       <article class="feature-detail">
         {% set feature_title = 'المزامنة بين الأجهزة' if ar else 'Sync across devices' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/device-sync.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/device-sync.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/device-sync.webp?v={{ asset_v }}" aria-label="{{ feature_title }}"><img src="/static/screens/device-sync.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ feature_title }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'مزامنة اختيارية عبر iCloud على أجهزة Apple وGoogle Drive على Android.' if ar else 'Optional sync through iCloud on Apple devices and Google Drive on Android.' }}</p>
@@ -234,7 +234,7 @@
       <article class="feature-detail">
         {% set feature_title = 'بدون إنترنت وبلا إعلانات' if ar else 'Offline, no ads' %}
         <div class="feature-detail-media">
-          <a href="/static/screens/recitation-downloads.webp?v={{ asset_v }}" aria-label="{{ 'تنزيل التلاوات للاستماع دون إنترنت' if ar else 'Download recitations for offline listening' }}"><img src="/static/screens/recitation-downloads.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ 'تنزيل التلاوات للاستماع دون إنترنت' if ar else 'Download recitations for offline listening' }}" loading="lazy" decoding="async"></a>
+          <a data-screenshot href="/static/screens/recitation-downloads.webp?v={{ asset_v }}" aria-label="{{ 'تنزيل التلاوات للاستماع دون إنترنت' if ar else 'Download recitations for offline listening' }}"><img src="/static/screens/recitation-downloads.webp?v={{ asset_v }}" width="1206" height="2622" alt="{{ 'تنزيل التلاوات للاستماع دون إنترنت' if ar else 'Download recitations for offline listening' }}" loading="lazy" decoding="async"></a>
         </div>
         <h3>{{ feature_title }}</h3>
         <p>{{ 'كل شيء على جهازك، ولا إعلانات إطلاقًا.' if ar else 'Everything stays on your device, with no ads at all.' }}</p>

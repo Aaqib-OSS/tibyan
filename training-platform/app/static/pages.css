@@ -142,35 +142,3 @@ a.dl-btn:hover .dl-name { color: var(--teal); }
   .feature-detail:has(.feature-detail-media) h3 { align-self: end; }
   .feature-detail:has(.feature-detail-media) p { padding-bottom: 12px; }
 }
-
-.screenshot-viewer {
-  width: min(1100px, calc(100% - 24px));
-  height: min(880px, calc(100dvh - 24px));
-  max-width: none;
-  max-height: none;
-  margin: auto;
-  padding: 0;
-  color: var(--ink);
-  background: var(--leaf);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-panel);
-  overflow: hidden;
-}
-.screenshot-viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-.screenshot-viewer::backdrop { background: rgb(12 22 20 / 78%); }
-html:has(.screenshot-viewer[open]) { overflow: hidden; }
-.screenshot-toolbar, .screenshot-toolbar > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-}
-.screenshot-toolbar { padding: 8px 12px; }
-.screenshot-toolbar h2 { color: var(--teal-deep); font-size: var(--t-h3); }
-.screenshot-toolbar button { min-height: 44px; min-width: 44px; padding-inline: 9px; border: 1px solid var(--rule); border-radius: 8px; }
-.screenshot-toolbar button:hover:not(:disabled) { background: var(--sand); }
-.screenshot-toolbar button:disabled { opacity: .45; }
-.screenshot-viewport { direction: ltr; overflow: auto; background: #221c16; overscroll-behavior: contain; }
-.screenshot-viewport img { display: block; width: auto; height: auto; max-width: none; margin: 0 auto; user-select: none; cursor: grab; }
-.screenshot-viewport.is-dragging img { cursor: grabbing; }
