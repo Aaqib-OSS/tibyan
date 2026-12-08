@@ -117,7 +117,13 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
           !native.stoppedRecently &&
           PrayerRuntime.instance?.wasPlayed(at) != true) {
         PrayerRuntime.instance?.markPlayed(at);
-        unawaited(PrayerRuntime.instance?.playAdhan(widget.prayer));
+        final runtime = PrayerRuntime.instance;
+        unawaited(
+          runtime?.playAdhan(
+            widget.prayer,
+            salawatAfter: runtime.salawatAfterFor(widget.prayer, at),
+          ),
+        );
       }
     }
   }

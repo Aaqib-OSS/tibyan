@@ -144,8 +144,10 @@ class PrayerNative {
     String payload = '',
     bool preview = false,
     double volume = 0.7,
+    bool quiet = false,
   }) async {
     if (files.isEmpty) return;
+    playingQuiet = quiet;
     if (_mobileOrMac) {
       playing.value = true;
       await _call<void>('play', {
@@ -199,8 +201,21 @@ class PrayerNative {
 
   static const stopHold = Duration(minutes: 2);
 
+  /// What plays (or played last) is the salawat cue, not an adhan.
+  bool playingQuiet = false;
+
+  /// The last stop was of the salawat: it never holds the adhan.
+  bool stoppedQuiet = false;
+
+  /// Whether a stop holds the next adhan (a stopped salawat does not).
+  bool get adhanHeld => stoppedRecently && !stoppedQuiet;
+
+  /// An adhan (not the salawat) is sounding.
+  bool get adhanPlaying => playing.value && !playingQuiet;
+
   Future<void> stop() async {
     stoppedAt = DateTime.now();
+    stoppedQuiet = playingQuiet;
     playing.value = false;
     if (_mobileOrMac) {
       await _call<void>('stop');

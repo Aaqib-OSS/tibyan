@@ -220,6 +220,42 @@ void main() {
     expect(container.read(prayerSettingsProvider).length, AdhanLength.short);
   });
 
+  testWidgets('salawat with the adhan: off, then before or after, and '
+      'each prayer\'s own switch', (tester) async {
+    final (container, _) = await setUpScreen(
+      tester,
+      const PrayerSettingsScreen(),
+    );
+    final sw = find.byKey(const ValueKey('prayer-salawat'));
+    await tester.scrollUntilVisible(sw, 200);
+    expect(tester.widget<SwitchListTile>(sw).value, isFalse);
+    expect(find.byKey(const ValueKey('prayer-salawat-place')), findsNothing);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -200));
+    await settle(tester);
+    await tester.tap(sw);
+    await settle(tester);
+    expect(
+      container.read(prayerSettingsProvider).salawatAdhan,
+      SalawatPlacement.before,
+    );
+    await tester.tap(find.text('بعد الأذان'));
+    await settle(tester);
+    expect(
+      container.read(prayerSettingsProvider).salawatAdhan,
+      SalawatPlacement.after,
+    );
+    final fajr = find.byKey(const ValueKey('prayer-salawat-fajr'));
+    await tester.scrollUntilVisible(fajr, 200);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -200));
+    await settle(tester);
+    await tester.tap(fajr);
+    await settle(tester);
+    expect(
+      container.read(prayerSettingsProvider).salawatFor(PrayerKind.fajr),
+      SalawatPlacement.off,
+    );
+  });
+
   testWidgets('while the adhan sounds, its play buttons become «stop»', (
     tester,
   ) async {
@@ -230,6 +266,10 @@ void main() {
     final native = container.read(prayerNativeProvider);
     final preview = find.byKey(const ValueKey('prayer-volume-preview'));
     await tester.scrollUntilVisible(preview, 200);
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('prayer-test-adhan')),
+      100,
+    );
     expect(find.byKey(const ValueKey('prayer-test-adhan')), findsOneWidget);
     expect(find.byIcon(Icons.volume_up_outlined), findsOneWidget);
 
@@ -637,6 +677,7 @@ class _FakeNative extends PrayerNative {
     String payload = '',
     bool preview = false,
     double volume = 0.7,
+    bool quiet = false,
   }) async {
     played.add(files);
     previews.add(preview);

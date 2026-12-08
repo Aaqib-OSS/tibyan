@@ -5788,6 +5788,42 @@ class AppLocalizationsAr extends AppLocalizations {
       'في آيفون وماك يُسمع في الإشعار مطلع الأذان فقط (٣٠ ثانية بحد أقصى)، والضغط على الإشعار يكمل الأذان في التطبيق.';
 
   @override
+  String get salawatAdhanTitle => 'الصلاة على النبي مع الأذان';
+
+  @override
+  String get salawatAdhanNote =>
+      'تسجيل الشيخ محمد صديق المنشاوي، ولا يتأخر الأذان عن وقته أبدًا';
+
+  @override
+  String get salawatBeforeAdhan => 'قبل الأذان';
+
+  @override
+  String get salawatAfterAdhan => 'بعد الأذان';
+
+  @override
+  String get salawatBeforeNote =>
+      'ينتهي التسجيل لحظة بدء الأذان في وقته. وإن لم يتسع الوقت قبله يُشغَّل بعده.';
+
+  @override
+  String get salawatAfterNote =>
+      'يُشغَّل التسجيل بعد انتهاء الأذان مباشرة، ويتبعه الدعاء أو يسبقه بحسب الترتيب الذي تختاره.';
+
+  @override
+  String get salawatBeforeAdhanOf => 'الصلاة على النبي قبل الأذان';
+
+  @override
+  String get salawatAfterAdhanOf => 'الصلاة على النبي بعد الأذان';
+
+  @override
+  String get salawatOrderTitle => 'الترتيب بعد الأذان';
+
+  @override
+  String get salawatOrderDuaFirst => 'الدعاء أولًا';
+
+  @override
+  String get salawatOrderSalawatFirst => 'الصلاة على النبي أولًا';
+
+  @override
   String get prayerDuaAfter => 'الدعاء بعد الأذان';
 
   @override

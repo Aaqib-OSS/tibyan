@@ -16,6 +16,8 @@ import '../data/adhan_downloads.dart';
 import '../domain/prayer_calc.dart';
 import '../domain/prayer_plan.dart';
 import '../domain/prayer_settings.dart';
+import '../domain/salawat_cues.dart';
+import '../data/m4a_duration.dart';
 import 'prayer_native.dart';
 
 /// The name of a time in the interface language.
@@ -148,12 +150,14 @@ class PrayerAlarms {
   );
 
   /// The files [prayer]'s adhan plays (the cut or the whole adhan, its own
-  /// length or the general one, then the dua when chosen), or none when no
-  /// recording is on the device. No [prayer]: the general settings.
+  /// length or the general one, then the salawat when [salawatAfter], then
+  /// the dua when chosen), or none when no recording is on the device. No
+  /// [prayer]: the general settings.
   Future<List<String>> adhanFiles(
     PrayerSettings s, {
     bool? full,
     PrayerKind? prayer,
+    bool salawatAfter = false,
   }) async {
     final slug = slugFor(s, prayer);
     if (slug == null) return const [];
@@ -161,12 +165,35 @@ class PrayerAlarms {
     final main = await adhan.fileOf(slug, whole ? 'full.m4a' : 'short.m4a');
     if (!await main.exists()) return const [];
     final dua = await adhan.fileOf(duaSlug, 'dua_shaarawy.m4a');
-    return [
+    final salawat = salawatAfter ? await salawatFile() : null;
+    return afterAdhanQueue(
       main.path,
-      if (s.duaAfter && adhan.isInstalled(duaSlug) && await dua.exists())
-        dua.path,
-    ];
+      salawat: salawat,
+      dua: s.duaAfter && adhan.isInstalled(duaSlug) && await dua.exists()
+          ? dua.path
+          : null,
+      salawatFirst: s.salawatFirst,
+    );
   }
+
+  /// Minshawi's salawat on the device, or null.
+  Future<String?> salawatFile() async {
+    if (!adhan.isInstalled(salawatSlug)) return null;
+    final f = await adhan.fileOf(salawatSlug, 'salawat_minshawi.m4a');
+    return await f.exists() ? f.path : null;
+  }
+
+  /// The salawat's length (read once per file), for «before the adhan».
+  Future<Duration?> salawatLength() async {
+    final path = await salawatFile();
+    if (path == null) return null;
+    if (_lengthOf?.$1 == path) return _lengthOf!.$2;
+    final d = await m4aDuration(File(path));
+    _lengthOf = (path, d);
+    return d;
+  }
+
+  (String, Duration?)? _lengthOf;
 
   /// Apple: copies each muezzin's PCM cut where the notification can play
   /// it; its name changes with the muezzin (the system caches sounds by
@@ -269,7 +296,9 @@ class PrayerAlarms {
     if (fln != null && inApp == null && !Platform.isLinux) {
       final pending = await fln.pendingNotificationRequests();
       for (final r in pending) {
-        if (r.id >= prayerIdBase && r.id < prayerIdLimit) {
+        if (r.id >= prayerIdBase && r.id < prayerIdLimit ||
+            r.id >= salawatAdhanIdBase &&
+                r.id < salawatAdhanIdBase + salawatAdhanNativeMax) {
           await fln.cancel(id: r.id);
         }
       }
@@ -283,10 +312,23 @@ class PrayerAlarms {
     }
     // Each prayer's own files, volume and Apple sound.
     final files = <PrayerKind, List<String>>{};
+    final withSalawat = <PrayerKind, List<String>>{};
     final shortFiles = <PrayerKind, List<String>>{};
     final slugs = <PrayerKind, String?>{};
+    // «الصلاة على النبي قبل الأذان»: its own alarm, timed to end as the
+    // adhan starts; an adhan with no time left for it gets it after.
+    final length = s.salawatAdhan == SalawatPlacement.off
+        ? null
+        : await salawatLength();
+    final cues = length == null
+        ? const <SalawatCue>[]
+        : planSalawatBefore(plan, s, length, when);
+    final cued = {for (final c in cues) c.adhanAt};
     for (final p in obligatoryPrayers) {
       files[p] = await adhanFiles(s, prayer: p);
+      withSalawat[p] = s.salawatFor(p) == SalawatPlacement.off
+          ? files[p]!
+          : await adhanFiles(s, prayer: p, salawatAfter: true);
       shortFiles[p] = await adhanFiles(s, prayer: p, full: false);
       slugs[p] = slugFor(s, p);
     }
@@ -295,7 +337,14 @@ class PrayerAlarms {
         : const <String, String>{};
     for (final a in plan) {
       final t = alertTexts(l, a, place);
-      final mine = files[a.prayer] ?? const <String>[];
+      final salawatAfter = salawatAfterAdhan(
+        s,
+        a.prayer,
+        beforePlayed: cued.contains(a.at),
+      );
+      final mine =
+          (salawatAfter ? withSalawat[a.prayer] : files[a.prayer]) ??
+          const <String>[];
       final appleSound = appleSounds[slugs[a.prayer]];
       if (Platform.isAndroid &&
           exact &&
@@ -358,8 +407,87 @@ class PrayerAlarms {
         // One alert the system refused: the others still go.
       }
     }
+    final salawat = await salawatFile();
+    if (salawat != null && cues.isNotEmpty) {
+      await _salawatCues(cues, s, l, salawat, fln, exact, natives);
+    }
     await native.scheduleAdhans([...natives, ...await _extras()]);
     return plan;
+  }
+
+  /// The «before» cues on the platforms that schedule them: Android, an
+  /// exact alarm through the adhan service (the adhan's own alarm starts
+  /// at its time whatever plays); iOS, a notification with the salawat as
+  /// its sound. The desktops and macOS play them from the running app
+  /// (`PrayerRuntime`), as they do the adhan.
+  Future<void> _salawatCues(
+    List<SalawatCue> cues,
+    PrayerSettings s,
+    AppLocalizations l,
+    String salawat,
+    FlutterLocalNotificationsPlugin? fln,
+    bool exact,
+    List<NativeAdhan> natives,
+  ) async {
+    for (final c in cues) {
+      if (Platform.isAndroid && exact) {
+        natives.add(
+          NativeAdhan(
+            id: c.id,
+            at: c.start,
+            title: l.salawatNoticeTitle,
+            body: l.salawatAudioName,
+            files: [salawat],
+            payload: 'tibyan://prayer',
+            volume: s.forPrayer(c.prayer).adhanVolume,
+            stopLabel: l.adhanStop,
+            playLabel: l.adhanPlay,
+            inUse: s.inUse.name,
+            quiet: true,
+          ),
+        );
+      } else if (Platform.isIOS &&
+          fln != null &&
+          c.id < salawatAdhanIdBase + salawatAdhanAppleMax) {
+        final sound = await _salawatAppleSound();
+        final darwin = DarwinNotificationDetails(
+          sound: sound,
+          presentSound: sound != null,
+        );
+        try {
+          await fln.zonedSchedule(
+            id: c.id,
+            scheduledDate: tz.TZDateTime.from(c.start, tz.UTC),
+            notificationDetails: NotificationDetails(iOS: darwin),
+            androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+            title: l.salawatNoticeTitle,
+            body: l.salawatAudioName,
+            payload: 'tibyan://prayer',
+          );
+        } catch (_) {}
+      }
+    }
+  }
+
+  /// iOS: the salawat's PCM cut where a notification can play it (the one
+  /// the salawat reminder uses).
+  Future<String?> _salawatAppleSound() async {
+    try {
+      const name = 'tibyan_salawat.caf';
+      final lib = await getLibraryDirectory();
+      final dir = Directory(p.join(lib.path, 'Sounds'));
+      await dir.create(recursive: true);
+      final target = File(p.join(dir.path, name));
+      if (!await target.exists()) {
+        await (await adhan.fileOf(
+          salawatSlug,
+          'salawat_minshawi.caf',
+        )).copy(target.path);
+      }
+      return name;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<List<NativeAdhan>> _extras() async {

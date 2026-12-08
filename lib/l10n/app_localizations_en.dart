@@ -5724,6 +5724,42 @@ class AppLocalizationsEn extends AppLocalizations {
       'On iPhone and Mac the notification plays only the opening of the adhan (30 seconds at most); tap it to hear the full adhan in the app.';
 
   @override
+  String get salawatAdhanTitle => 'Salawat with the adhan';
+
+  @override
+  String get salawatAdhanNote =>
+      'Muhammad Siddiq al-Minshawi\'s recording. The adhan is never delayed.';
+
+  @override
+  String get salawatBeforeAdhan => 'Before the adhan';
+
+  @override
+  String get salawatAfterAdhan => 'After the adhan';
+
+  @override
+  String get salawatBeforeNote =>
+      'The recording ends the moment the adhan starts on time. If there is not enough time before it, it plays after.';
+
+  @override
+  String get salawatAfterNote =>
+      'The recording plays right after the adhan ends, with the dua before or after it, in the order you choose.';
+
+  @override
+  String get salawatBeforeAdhanOf => 'Salawat before the adhan';
+
+  @override
+  String get salawatAfterAdhanOf => 'Salawat after the adhan';
+
+  @override
+  String get salawatOrderTitle => 'Order after the adhan';
+
+  @override
+  String get salawatOrderDuaFirst => 'Dua first';
+
+  @override
+  String get salawatOrderSalawatFirst => 'Salawat first';
+
+  @override
   String get prayerDuaAfter => 'Dua after the adhan';
 
   @override

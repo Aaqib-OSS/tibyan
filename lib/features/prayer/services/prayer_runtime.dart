@@ -16,6 +16,7 @@ import '../data/adhan_downloads.dart';
 import '../domain/prayer_calc.dart' show hijriOf, placeToday;
 import '../domain/prayer_plan.dart';
 import '../domain/prayer_settings.dart';
+import '../domain/salawat_cues.dart';
 import '../prayer_providers.dart';
 import 'prayer_alarms.dart';
 import 'prayer_desktop.dart';
@@ -134,6 +135,7 @@ class PrayerRuntime {
         _plan = await _c
             .read(prayerAlarmsProvider)
             .sync(_c.read(prayerSettingsProvider), _l);
+        await _planCues();
       } catch (e) {
         debugPrint('prayer alerts: $e');
       }
@@ -185,6 +187,79 @@ class PrayerRuntime {
     });
   }
 
+  /// «الصلاة على النبي قبل الأذان» where the app plays the adhan itself.
+  List<SalawatCue> _cues = const [];
+  final _cueTimers = <int, Timer>{};
+  final _cuePlayed = <int>{};
+
+  Future<void> _planCues() async {
+    if (!playsAdhanInApp) return;
+    final s = _c.read(prayerSettingsProvider);
+    final length = s.salawatAdhan == SalawatPlacement.off
+        ? null
+        : await _c.read(prayerAlarmsProvider).salawatLength();
+    _cues = length == null
+        ? const []
+        : planSalawatBefore(_plan, s, length, DateTime.now());
+  }
+
+  /// Whether [prayer]'s adhan at [at] ends with the salawat: «after», or
+  /// «before» that had no time to play whole first.
+  bool salawatAfterFor(PrayerKind prayer, DateTime at) => salawatAfterAdhan(
+    _c.read(prayerSettingsProvider),
+    prayer,
+    beforePlayed: _cuePlayed.contains(at.millisecondsSinceEpoch),
+  );
+
+  /// Arms the cues starting before the next check: exact timers for the
+  /// salawat and for its adhan, so the one ends as the other starts.
+  void _armCues(DateTime now) {
+    for (final c in _cues) {
+      final key = c.adhanAt.millisecondsSinceEpoch;
+      if (_cueTimers.containsKey(key) || wasPlayed(c.adhanAt)) continue;
+      final lead = c.start.difference(now);
+      if (lead > const Duration(seconds: 20)) continue;
+      // Too late to play it whole: the adhan brings it after.
+      if (-lead > salawatStartGrace) continue;
+      _cueTimers[key] = Timer(lead.isNegative ? Duration.zero : lead, () {
+        unawaited(_playCue(c));
+      });
+      final alert = _plan
+          .where((a) => a.at == c.adhanAt && a.prayer == c.prayer)
+          .firstOrNull;
+      if (alert != null) {
+        Timer(c.adhanAt.difference(DateTime.now()), () {
+          if (wasPlayed(alert.prayerAt)) return;
+          markPlayed(alert.prayerAt);
+          unawaited(
+            playAdhan(
+              alert.prayer,
+              salawatAfter: false,
+            ).then((_) => onAdhan?.call(alert.prayer, alert.prayerAt)),
+          );
+        });
+      }
+    }
+  }
+
+  Future<void> _playCue(SalawatCue c) async {
+    final native = _c.read(prayerNativeProvider);
+    if (native.stoppedRecently || native.adhanPlaying) return;
+    // Late: it would run into the adhan, which always starts on time.
+    if (DateTime.now().difference(c.start) > salawatStartGrace) return;
+    final path = await _c.read(prayerAlarmsProvider).salawatFile();
+    if (path == null) return;
+    _cuePlayed.add(c.adhanAt.millisecondsSinceEpoch);
+    final l = _l;
+    await native.play(
+      [path],
+      title: l.salawatNoticeTitle,
+      body: l.salawatAudioName,
+      volume: _c.read(prayerSettingsProvider).forPrayer(c.prayer).adhanVolume,
+      quiet: true,
+    );
+  }
+
   /// Wall-clock check (a timer would drift while the computer sleeps):
   /// plays an adhan whose time came since the last check, if not late.
   Future<void> _onTick() async {
@@ -196,14 +271,15 @@ class PrayerRuntime {
     if (desktop && !Platform.isMacOS) await _salawat(since, now);
     // iOS: only in front; the notification has the sound otherwise.
     if (!desktop && !_front) return;
+    _armCues(now);
     for (final a in _plan) {
       if (a.kind != AlertKind.atTime || a.sound != AlertSound.adhan) continue;
       if (wasPlayed(a.prayerAt)) continue;
-      if (_c.read(prayerNativeProvider).stoppedRecently) continue;
+      if (_c.read(prayerNativeProvider).adhanHeld) continue;
       if (a.at.isAfter(now) || !a.at.isAfter(since)) continue;
       if (now.difference(a.at) > const Duration(minutes: 2)) continue;
       markPlayed(a.prayerAt);
-      await playAdhan(a.prayer);
+      await playAdhan(a.prayer, salawatAfter: salawatAfterFor(a.prayer, a.at));
       onAdhan?.call(a.prayer, a.prayerAt);
     }
   }
@@ -250,11 +326,17 @@ class PrayerRuntime {
     PrayerKind prayer, {
     bool? full,
     bool general = false,
+    bool salawatAfter = false,
   }) async {
     final all = _c.read(prayerSettingsProvider);
     final s = general ? all.copyWith(custom: const {}) : all;
     final alarms = _c.read(prayerAlarmsProvider);
-    final files = await alarms.adhanFiles(s, full: full, prayer: prayer);
+    final files = await alarms.adhanFiles(
+      s,
+      full: full,
+      prayer: prayer,
+      salawatAfter: salawatAfter,
+    );
     if (files.isEmpty) return false;
     final slug = alarms.slugFor(s, prayer) ?? s.muezzin;
     final l = _l;
@@ -271,6 +353,9 @@ class PrayerRuntime {
   }
 
   void dispose() {
+    for (final t in _cueTimers.values) {
+      t.cancel();
+    }
     _tick?.cancel();
     _debounce?.cancel();
   }

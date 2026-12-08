@@ -37,6 +37,9 @@ class AdhanService : Service() {
     private var screenOff: BroadcastReceiver? = null
     private var preview = false
     private var quiet = false
+
+    /** The foreground notice of what plays now (kept when a cue is dropped). */
+    private var shown: Notification? = null
     private var stopLabel = ""
     private var volume = AlarmVolume.DEFAULT
     private val alarmVolume by lazy {
@@ -95,8 +98,28 @@ class AdhanService : Service() {
         val title = intent?.getStringExtra("title") ?: alert?.optString("title") ?: ""
         val body = intent?.getStringExtra("body") ?: alert?.optString("body") ?: ""
         val payload = intent?.getStringExtra("payload") ?: alert?.optString("payload") ?: ""
+        val incomingQuiet = alert?.optBoolean("quiet", false) ?: false
+        // A late salawat, or one that comes while an adhan plays: dropped,
+        // and the adhan goes on untouched.
+        if (!manual && AdhanPolicy.dropQuiet(
+                incomingQuiet,
+                adhanPlaying = playing && !quiet,
+                scheduledAt = alert?.optLong("at", 0L) ?: 0L,
+                now = System.currentTimeMillis(),
+            )
+        ) {
+            val keep = shown
+            if (playing && keep != null) {
+                startForeground(NOTIFICATION_ID, keep)
+                return START_NOT_STICKY
+            }
+            quiet = true
+            startForeground(NOTIFICATION_ID, notification(title0(intent, alert), "", ""))
+            finish()
+            return START_NOT_STICKY
+        }
         preview = intent?.getBooleanExtra("preview", false) ?: false
-        quiet = alert?.optBoolean("quiet", false) ?: false
+        quiet = incomingQuiet
         volume = if (intent?.hasExtra("volume") == true) {
             intent.getDoubleExtra("volume", AlarmVolume.DEFAULT)
         } else {
@@ -108,6 +131,7 @@ class AdhanService : Service() {
             ?: alert?.optString("stopLabel")?.ifEmpty { null }
             ?: inAppLanguage().getString(R.string.adhan_stop)
         val notification = notification(title, body, payload)
+        shown = notification
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(
                 NOTIFICATION_ID,
@@ -118,7 +142,7 @@ class AdhanService : Service() {
             startForeground(NOTIFICATION_ID, notification)
         }
         // The foreground notice is up (required); now whether to sound.
-        if (!preview && !manual && AdhanGate.heldByStop(this, manual = false)) {
+        if (!preview && !manual && AdhanGate.heldByStop(this, manual = false, quiet = quiet)) {
             // Stopped moments ago: a duplicate alarm or a re-sent start.
             finish()
             return START_NOT_STICKY
@@ -145,6 +169,9 @@ class AdhanService : Service() {
         onPlaying?.invoke(true)
         return START_NOT_STICKY
     }
+
+    private fun title0(intent: Intent?, alert: JSONObject?): String =
+        intent?.getStringExtra("title") ?: alert?.optString("title") ?: ""
 
     private fun requestFocus(): Boolean {
         val am = getSystemService(AUDIO_SERVICE) as AudioManager
@@ -184,7 +211,7 @@ class AdhanService : Service() {
 
     /** The reader stopped it: it does not start again for a while. */
     private fun userStop() {
-        AdhanGate.markStopped(this)
+        AdhanGate.markStopped(this, quiet = quiet)
         finish()
     }
 

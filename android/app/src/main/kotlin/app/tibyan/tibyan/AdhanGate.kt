@@ -23,6 +23,7 @@ object AdhanGate {
     private const val PREFS = "tibyan_adhan_state"
     private const val FIRED = "fired"
     private const val LAST_STOP = "lastStop"
+    private const val LAST_STOP_QUIET = "lastStopQuiet"
     const val NOTICE_ID = 7401
     private const val NOTICE_CHANNEL = "app.tibyan.adhan.notice"
     private const val SILENT_CHANNEL = "app.tibyan.adhan.notice.silent"
@@ -58,14 +59,20 @@ object AdhanGate {
     fun hasFired(ctx: Context, prayerAt: Long): Boolean =
         AdhanPolicy.FiredLog(prefs(ctx).getString(FIRED, null)).has(prayerAt)
 
-    fun markStopped(ctx: Context) {
-        prefs(ctx).edit().putLong(LAST_STOP, System.currentTimeMillis()).commit()
+    /** [quiet]: what was stopped was the salawat, not an adhan. */
+    fun markStopped(ctx: Context, quiet: Boolean = false) {
+        prefs(ctx).edit()
+            .putLong(LAST_STOP, System.currentTimeMillis())
+            .putBoolean(LAST_STOP_QUIET, quiet)
+            .commit()
     }
 
-    fun heldByStop(ctx: Context, manual: Boolean): Boolean = AdhanPolicy.heldByStop(
+    fun heldByStop(ctx: Context, manual: Boolean, quiet: Boolean = false): Boolean = AdhanPolicy.heldByStop(
         prefs(ctx).getLong(LAST_STOP, 0L),
         System.currentTimeMillis(),
         manual,
+        stoppedQuiet = prefs(ctx).getBoolean(LAST_STOP_QUIET, false),
+        incomingQuiet = quiet,
     )
 
     /** The adhan's notice: [silent] during a call, a light sound otherwise. */

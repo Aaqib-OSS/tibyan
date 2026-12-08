@@ -43,6 +43,30 @@ class AdhanPolicyTest {
     }
 
     @Test
+    fun stoppingTheSalawatNeverHoldsTheAdhan() {
+        val stop = 1_000_000L
+        // The adhan right after a stopped salawat plays.
+        assertFalse(AdhanPolicy.heldByStop(stop, stop + 1_000, false, stoppedQuiet = true, incomingQuiet = false))
+        // Another salawat is still held.
+        assertTrue(AdhanPolicy.heldByStop(stop, stop + 1_000, false, stoppedQuiet = true, incomingQuiet = true))
+        // A stopped adhan still holds a duplicate adhan.
+        assertTrue(AdhanPolicy.heldByStop(stop, stop + 1_000, false, stoppedQuiet = false, incomingQuiet = false))
+    }
+
+    @Test
+    fun aLateSalawatNeverCutsIntoTheAdhan() {
+        val at = 5_000_000L
+        // On time, nothing playing: plays.
+        assertFalse(AdhanPolicy.dropQuiet(true, adhanPlaying = false, scheduledAt = at, now = at + 1_000))
+        // Late beyond the grace: dropped.
+        assertTrue(AdhanPolicy.dropQuiet(true, adhanPlaying = false, scheduledAt = at, now = at + 21_000))
+        // An adhan plays: dropped, the adhan goes on.
+        assertTrue(AdhanPolicy.dropQuiet(true, adhanPlaying = true, scheduledAt = at, now = at))
+        // An adhan is never dropped, however late or whatever plays.
+        assertFalse(AdhanPolicy.dropQuiet(false, adhanPlaying = true, scheduledAt = at, now = at + 600_000))
+    }
+
+    @Test
     fun anAlertFiresOnceEvenAfterAReschedule() {
         val log = AdhanPolicy.FiredLog(null)
         assertTrue(log.record(500L, 1_000L))

@@ -9698,6 +9698,72 @@ abstract class AppLocalizations {
   /// **'في آيفون وماك يُسمع في الإشعار مطلع الأذان فقط (٣٠ ثانية بحد أقصى)، والضغط على الإشعار يكمل الأذان في التطبيق.'**
   String get adhanAppleNote;
 
+  /// No description provided for @salawatAdhanTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة على النبي مع الأذان'**
+  String get salawatAdhanTitle;
+
+  /// No description provided for @salawatAdhanNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الشيخ محمد صديق المنشاوي، ولا يتأخر الأذان عن وقته أبدًا'**
+  String get salawatAdhanNote;
+
+  /// No description provided for @salawatBeforeAdhan.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل الأذان'**
+  String get salawatBeforeAdhan;
+
+  /// No description provided for @salawatAfterAdhan.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الأذان'**
+  String get salawatAfterAdhan;
+
+  /// No description provided for @salawatBeforeNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي التسجيل لحظة بدء الأذان في وقته. وإن لم يتسع الوقت قبله يُشغَّل بعده.'**
+  String get salawatBeforeNote;
+
+  /// No description provided for @salawatAfterNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُشغَّل التسجيل بعد انتهاء الأذان مباشرة، ويتبعه الدعاء أو يسبقه بحسب الترتيب الذي تختاره.'**
+  String get salawatAfterNote;
+
+  /// No description provided for @salawatBeforeAdhanOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة على النبي قبل الأذان'**
+  String get salawatBeforeAdhanOf;
+
+  /// No description provided for @salawatAfterAdhanOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة على النبي بعد الأذان'**
+  String get salawatAfterAdhanOf;
+
+  /// No description provided for @salawatOrderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الترتيب بعد الأذان'**
+  String get salawatOrderTitle;
+
+  /// No description provided for @salawatOrderDuaFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعاء أولًا'**
+  String get salawatOrderDuaFirst;
+
+  /// No description provided for @salawatOrderSalawatFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة على النبي أولًا'**
+  String get salawatOrderSalawatFirst;
+
   /// No description provided for @prayerDuaAfter.
   ///
   /// In ar, this message translates to:

@@ -11,6 +11,7 @@ import 'package:tibyan/core/ui/look_kit.dart';
 import 'package:tibyan/features/prayer/domain/prayer_settings.dart';
 import 'package:tibyan/features/prayer/presentation/adhan_screen.dart';
 import 'package:tibyan/features/settings/settings_screen.dart';
+import 'package:tibyan/features/prayer/presentation/prayer_settings_screen.dart';
 import 'package:tibyan/features/prayer/prayer_providers.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 
@@ -136,6 +137,80 @@ void main() {
           },
         );
       }
+    }
+  }, skip: !run);
+
+  testWidgets('render: salawat with the adhan', (tester) async {
+    await loadFonts(tester);
+    for (final night in [false, true]) {
+      final tag = night ? 'dark' : 'light';
+      for (final place in [SalawatPlacement.before, SalawatPlacement.after]) {
+        final prefs = {
+          prayerSettingsKey: PrayerSettings(
+            enabled: true,
+            place: cairo,
+            salawatAdhan: place,
+            salawatSkip: const {PrayerKind.fajr},
+          ).encode(),
+        };
+        await shot(
+          tester,
+          'salawat-${place.name}-$tag',
+          const PrayerSettingsScreen(),
+          night: night,
+          prefs: prefs,
+          then: () async {
+            final sw = find.byKey(const ValueKey('prayer-salawat'));
+            await tester.scrollUntilVisible(sw, 200);
+            await Scrollable.ensureVisible(tester.element(sw), alignment: .1);
+          },
+        );
+      }
+      await shot(
+        tester,
+        'salawat-per-prayer-$tag',
+        const PrayerSettingsScreen(),
+        night: night,
+        prefs: {
+          prayerSettingsKey: const PrayerSettings(
+            enabled: true,
+            place: cairo,
+            salawatAdhan: SalawatPlacement.before,
+            salawatSkip: {PrayerKind.fajr},
+          ).encode(),
+        },
+        then: () async {
+          await tester.scrollUntilVisible(
+            find.byKey(const ValueKey('prayer-salawat-isha')),
+            200,
+          );
+        },
+      );
+    }
+  }, skip: !run);
+
+  testWidgets('render: the order after the adhan', (tester) async {
+    await loadFonts(tester);
+    for (final night in [false, true]) {
+      await shot(
+        tester,
+        'order-${night ? 'dark' : 'light'}',
+        const PrayerSettingsScreen(),
+        night: night,
+        prefs: {
+          prayerSettingsKey: const PrayerSettings(
+            enabled: true,
+            place: cairo,
+            duaAfter: true,
+            salawatAdhan: SalawatPlacement.after,
+          ).encode(),
+        },
+        then: () async {
+          final sw = find.byKey(const ValueKey('prayer-salawat'));
+          await tester.scrollUntilVisible(sw, 200);
+          await Scrollable.ensureVisible(tester.element(sw), alignment: .1);
+        },
+      );
     }
   }, skip: !run);
 }

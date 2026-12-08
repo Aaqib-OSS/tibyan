@@ -54,9 +54,31 @@ object AdhanPolicy {
         }
     }
 
-    /** Whether a start comes too soon after a stop (and is not asked for). */
-    fun heldByStop(lastStopAt: Long, now: Long, manual: Boolean): Boolean =
-        !manual && lastStopAt > 0 && now >= lastStopAt && now - lastStopAt < STOP_HOLD_MS
+    /** How late a salawat cue may start (as in the app: later, it would run into the adhan). */
+    const val QUIET_LATE_MS = 2 * 1000L
+
+    /**
+     * Whether a start comes too soon after a stop (and is not asked for).
+     * Stopping the salawat ([stoppedQuiet]) holds only another salawat:
+     * the adhan after it always plays on time.
+     */
+    fun heldByStop(
+        lastStopAt: Long,
+        now: Long,
+        manual: Boolean,
+        stoppedQuiet: Boolean = false,
+        incomingQuiet: Boolean = false,
+    ): Boolean =
+        !manual && lastStopAt > 0 && now >= lastStopAt && now - lastStopAt < STOP_HOLD_MS &&
+            (!stoppedQuiet || incomingQuiet)
+
+    /**
+     * Whether a salawat cue ([incomingQuiet]) is dropped: never over an
+     * adhan that plays, and never late (it would cut into the adhan).
+     * An adhan is never dropped here.
+     */
+    fun dropQuiet(incomingQuiet: Boolean, adhanPlaying: Boolean, scheduledAt: Long, now: Long): Boolean =
+        incomingQuiet && (adhanPlaying || (scheduledAt > 0 && now - scheduledAt > QUIET_LATE_MS))
 
     /** The alerts that fired, by their prayer's time (ms) → when recorded. */
     class FiredLog(json: String?) {

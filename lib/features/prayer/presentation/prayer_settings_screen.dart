@@ -18,6 +18,7 @@ import '../prayer_providers.dart';
 import '../../settings/desktop_background.dart';
 import '../services/prayer_desktop.dart';
 import '../services/prayer_runtime.dart';
+import '../services/prayer_alarms.dart' show prayerName;
 import 'adhan_library_screen.dart' show MuezzinAvatar;
 import 'prayer_alert_sheet.dart' show PrayerAdhanRow;
 import 'prayer_enable.dart';
@@ -341,6 +342,81 @@ class PrayerSettingsScreen extends ConsumerWidget {
               }
             },
           ),
+          SwitchListTile(
+            key: const ValueKey('prayer-salawat'),
+            title: Text(l.salawatAdhanTitle),
+            subtitle: Text(l.salawatAdhanNote),
+            value: s.salawatAdhan != SalawatPlacement.off,
+            onChanged: (v) async {
+              await ctrl.update(
+                (x) => x.copyWith(
+                  salawatAdhan: v
+                      ? SalawatPlacement.before
+                      : SalawatPlacement.off,
+                ),
+              );
+              if (v && !adhan.isInstalled(salawatSlug)) {
+                unawaited(
+                  adhan.download(salawatSlug, label: l.salawatAudioName),
+                );
+              }
+            },
+          ),
+          if (s.salawatAdhan != SalawatPlacement.off)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SegmentedButton<SalawatPlacement>(
+                    key: const ValueKey('prayer-salawat-place'),
+                    segments: [
+                      ButtonSegment(
+                        value: SalawatPlacement.before,
+                        label: Text(l.salawatBeforeAdhan),
+                      ),
+                      ButtonSegment(
+                        value: SalawatPlacement.after,
+                        label: Text(l.salawatAfterAdhan),
+                      ),
+                    ],
+                    selected: {s.salawatAdhan},
+                    onSelectionChanged: (v) =>
+                        ctrl.update((x) => x.copyWith(salawatAdhan: v.first)),
+                  ),
+                  // With the dua too: which comes first after
+                  // the adhan (also when «before» had no time).
+                  if (s.duaAfter) ...[
+                    const SizedBox(height: 10),
+                    Text(l.salawatOrderTitle),
+                    const SizedBox(height: 6),
+                    SegmentedButton<bool>(
+                      key: const ValueKey('prayer-salawat-order'),
+                      segments: [
+                        ButtonSegment(
+                          value: false,
+                          label: Text(l.salawatOrderDuaFirst),
+                        ),
+                        ButtonSegment(
+                          value: true,
+                          label: Text(l.salawatOrderSalawatFirst),
+                        ),
+                      ],
+                      selected: {s.salawatFirst},
+                      onSelectionChanged: (v) =>
+                          ctrl.update((x) => x.copyWith(salawatFirst: v.first)),
+                    ),
+                  ],
+                  const SizedBox(height: 6),
+                  Text(
+                    s.salawatAdhan == SalawatPlacement.before
+                        ? l.salawatBeforeNote
+                        : l.salawatAfterNote,
+                    style: TextStyle(color: t.muted, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             // While the adhan sounds, the same button stops it.
@@ -394,6 +470,27 @@ class PrayerSettingsScreen extends ConsumerWidget {
             ),
           ),
           for (final p in obligatoryPrayers) PrayerAdhanRow(prayer: p),
+          // Each prayer's own salawat switch, when it is on.
+          if (s.salawatAdhan != SalawatPlacement.off)
+            for (final p in obligatoryPrayers)
+              SwitchListTile(
+                key: ValueKey('prayer-salawat-${p.name}'),
+                dense: true,
+                title: Text(prayerName(l, p)),
+                subtitle: Text(
+                  s.salawatAdhan == SalawatPlacement.before
+                      ? l.salawatBeforeAdhanOf
+                      : l.salawatAfterAdhanOf,
+                ),
+                value: !s.salawatSkip.contains(p),
+                onChanged: (v) => ctrl.update(
+                  (x) => x.copyWith(
+                    salawatSkip: v
+                        ? ({...x.salawatSkip}..remove(p))
+                        : {...x.salawatSkip, p},
+                  ),
+                ),
+              ),
           header(l.prayerSectionExtra),
           SwitchListTile(
             key: const ValueKey('prayer-shuruq'),

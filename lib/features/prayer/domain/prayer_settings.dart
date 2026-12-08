@@ -25,6 +25,20 @@ enum AdhanLength { full, short }
 /// «عندما يكون الهاتف قيد الاستخدام» (Android): how an adhan sounds while
 /// the screen is on and unlocked or other media plays. During a call it
 /// is always a silent notification.
+/// «الصلاة على النبي مع الأذان»: whether and where Minshawi's salawat
+/// plays with an adhan.
+enum SalawatPlacement {
+  /// Not with the adhan (the default).
+  off,
+
+  /// Ends exactly when the adhan starts at its time; when there is not
+  /// enough time left (a late alert), it plays after the adhan instead.
+  before,
+
+  /// Right after the adhan (before the dua when that is on).
+  after,
+}
+
 enum InUseAdhan {
   /// A notification with a light sound and «تشغيل الأذان» (the default).
   notify,
@@ -231,6 +245,9 @@ class PrayerSettings {
     this.length = AdhanLength.full,
     this.inUse = InUseAdhan.notify,
     this.duaAfter = false,
+    this.salawatAdhan = SalawatPlacement.off,
+    this.salawatSkip = const {},
+    this.salawatFirst = false,
     this.adhanVolume = defaultVolume,
     this.desktopAsked = false,
     this.tray = false,
@@ -285,6 +302,23 @@ class PrayerSettings {
 
   /// The after-prayer dua right after the adhan.
   final bool duaAfter;
+
+  /// «الصلاة على النبي مع الأذان» (off by default).
+  final SalawatPlacement salawatAdhan;
+
+  /// The prayers whose adhan comes without the salawat (each prayer's own
+  /// switch; all with it until turned off).
+  final Set<PrayerKind> salawatSkip;
+
+  /// After the adhan with the dua on too: the salawat before the dua
+  /// (false, the default: the dua first). One after the other.
+  final bool salawatFirst;
+
+  /// Where the salawat plays with [p]'s adhan.
+  SalawatPlacement salawatFor(PrayerKind p) =>
+      !obligatoryPrayers.contains(p) || salawatSkip.contains(p)
+      ? SalawatPlacement.off
+      : salawatAdhan;
 
   /// «مستوى صوت الأذان» (0…1). Android: the alarm stream's level while the
   /// adhan plays (restored after). Apple: the in-app player only (the
@@ -342,6 +376,9 @@ class PrayerSettings {
     AdhanLength? length,
     InUseAdhan? inUse,
     bool? duaAfter,
+    SalawatPlacement? salawatAdhan,
+    Set<PrayerKind>? salawatSkip,
+    bool? salawatFirst,
     double? adhanVolume,
     bool? desktopAsked,
     bool? tray,
@@ -366,6 +403,9 @@ class PrayerSettings {
     length: length ?? this.length,
     inUse: inUse ?? this.inUse,
     duaAfter: duaAfter ?? this.duaAfter,
+    salawatAdhan: salawatAdhan ?? this.salawatAdhan,
+    salawatSkip: salawatSkip ?? this.salawatSkip,
+    salawatFirst: salawatFirst ?? this.salawatFirst,
     adhanVolume: (adhanVolume ?? this.adhanVolume).clamp(0.0, 1.0),
     desktopAsked: desktopAsked ?? this.desktopAsked,
     tray: tray ?? this.tray,
@@ -392,6 +432,9 @@ class PrayerSettings {
     'length': length.name,
     'inUse': inUse.name,
     'dua': duaAfter,
+    'salawatAdhan': salawatAdhan.name,
+    'salawatSkip': [for (final p in salawatSkip) p.name],
+    'salawatFirst': salawatFirst,
     'volume': adhanVolume,
     'desktopAsked': desktopAsked,
     'tray': tray,
@@ -459,6 +502,13 @@ class PrayerSettings {
         length: _enum(AdhanLength.values, j['length']) ?? d.length,
         inUse: _enum(InUseAdhan.values, j['inUse']) ?? d.inUse,
         duaAfter: j['dua'] as bool? ?? d.duaAfter,
+        salawatAdhan:
+            _enum(SalawatPlacement.values, j['salawatAdhan']) ?? d.salawatAdhan,
+        salawatFirst: j['salawatFirst'] as bool? ?? d.salawatFirst,
+        salawatSkip: {
+          if (j['salawatSkip'] case final List<dynamic> l)
+            for (final n in l) ?_enum(PrayerKind.values, n),
+        },
         adhanVolume: ((j['volume'] as num?)?.toDouble() ?? d.adhanVolume).clamp(
           0.0,
           1.0,
