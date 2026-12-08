@@ -114,9 +114,12 @@ void main() {
         }
       }
     }
-    // The two surahs with a verse missing in the source have no timing.
-    expect(await repo.timings(1, 9), isEmpty);
-    expect(await repo.timings(2, 1), isEmpty);
+    // The two surahs the source left out (al-Minshawi at-Tawbah, al-Husary
+    // al-Fatiha) are measured by our own forced alignment (data/timing).
+    expect(await repo.timings(1, 9), isNotEmpty);
+    expect(await repo.wordTimings(1, 9), isNotEmpty);
+    expect(await repo.timings(2, 1), isNotEmpty);
+    expect(await repo.wordTimings(2, 1), isNotEmpty);
     // al-Banna murattal: timed verse by verse (QuranLab's words carried
     // over, forced alignment where they cannot be), so every surah has
     // verse and word timing, including those once left out (12, 18, 55, 70).

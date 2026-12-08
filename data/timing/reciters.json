@@ -15,12 +15,21 @@
       "verse_timing": {
         "source": "mp3quran.net ayat_timing",
         "licence": "mp3quran.net general permission: \"we allow any visitor or developer to copy any material or use any link\" (docs/licenses/2026-09-28_mp3quran_privacy.pdf)",
-        "attribution": "mp3quran.net"
+        "attribution": "mp3quran.net · Tibyan (measured parts: see \"measured\")"
       },
       "word_timing": {
         "source": "cpfair/quran-align (2016-11-24), placed on the mp3quran files by Tibyan (tools/build_word_timing.py)",
         "licence": "CC BY 4.0",
-        "attribution": "© 2016 Collin Fair (quran-align), CC BY 4.0"
+        "attribution": "© 2016 Collin Fair (quran-align), CC BY 4.0 · Tibyan (measured parts: see \"measured\")"
+      },
+      "measured": {
+        "by": "Tibyan: measured by forced alignment on the surah files played (tools/build_aligned_timing.py through tools/measure_timing.py, wav2vec2 Arabic model, Apache-2.0)",
+        "licence": "Tibyan (published here under CC BY 4.0)",
+        "attribution": "Tibyan",
+        "surahs": [
+          9
+        ],
+        "date": "2026-12-08"
       }
     },
     {
@@ -35,12 +44,21 @@
       "verse_timing": {
         "source": "mp3quran.net ayat_timing",
         "licence": "mp3quran.net general permission: \"we allow any visitor or developer to copy any material or use any link\" (docs/licenses/2026-09-28_mp3quran_privacy.pdf)",
-        "attribution": "mp3quran.net"
+        "attribution": "mp3quran.net · Tibyan (measured parts: see \"measured\")"
       },
       "word_timing": {
         "source": "cpfair/quran-align (2016-11-24), placed on the mp3quran files by Tibyan (tools/build_word_timing.py)",
         "licence": "CC BY 4.0",
-        "attribution": "© 2016 Collin Fair (quran-align), CC BY 4.0"
+        "attribution": "© 2016 Collin Fair (quran-align), CC BY 4.0 · Tibyan (measured parts: see \"measured\")"
+      },
+      "measured": {
+        "by": "Tibyan: measured by forced alignment on the surah files played (tools/build_aligned_timing.py through tools/measure_timing.py, wav2vec2 Arabic model, Apache-2.0)",
+        "licence": "Tibyan (published here under CC BY 4.0)",
+        "attribution": "Tibyan",
+        "surahs": [
+          1
+        ],
+        "date": "2026-12-08"
       }
     },
     {

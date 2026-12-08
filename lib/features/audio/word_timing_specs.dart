@@ -6,19 +6,19 @@ part of 'word_timing_packs.dart';
 /// content.db, by reciter id.
 const wordTimingSpecs = <int, WordTimingSpec>{
   1: WordTimingSpec(
-    file: 'words-1-ebc275f096d1.json.gz',
-    sha256: 'ebc275f096d1c14494e47048054e91f541dce0b86ce85d58ce79b8a5f0afcdf1',
-    bytes: 623272,
+    file: 'words-1-967f079fc098.json.gz',
+    sha256: '967f079fc098f7326feb642b455b2229e4a15a6013bacb0283368594675ae5d4',
+    bytes: 639837,
   ),
   2: WordTimingSpec(
-    file: 'words-2-fb1ecfbc6359.json.gz',
-    sha256: 'fb1ecfbc6359d84049b0eb71b248a3cd7ad8a537decf3aa391cdfe9c050aa109',
-    bytes: 658715,
+    file: 'words-2-154e708b9ca6.json.gz',
+    sha256: '154e708b9ca6a6dcb42d8abf9275d8aedc6b03b4a6611d9df6d94fc7a96c53b7',
+    bytes: 658950,
   ),
   3: WordTimingSpec(
-    file: 'words-3-a9cfa5af6095.json.gz',
-    sha256: 'a9cfa5af6095c984a08cc45321766f82a13538d22447fad4234cb0d19a414415',
-    bytes: 645700,
+    file: 'words-3-20411d553d6b.json.gz',
+    sha256: '20411d553d6bdda6d5294d2cc135ec502a33d1a07b8f244682691790289b2722',
+    bytes: 645702,
   ),
   4: WordTimingSpec(
     file: 'words-4-df7f30f896fa.json.gz',
