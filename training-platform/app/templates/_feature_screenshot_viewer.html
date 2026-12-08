@@ -1,0 +1,22 @@
+<dialog class="screenshot-viewer" data-screenshot-viewer aria-labelledby="screenshot-title">
+  <header class="screenshot-toolbar">
+    <h2 id="screenshot-title"></h2>
+    <button type="button" data-viewer-close autofocus>{{ 'إغلاق' if ar else 'Close' }}</button>
+  </header>
+  <div class="screenshot-viewport" data-viewer-viewport tabindex="0" aria-label="{{ 'لقطة الشاشة' if ar else 'App screenshot' }}">
+    <img data-viewer-image alt="" draggable="false">
+  </div>
+  <footer class="screenshot-toolbar">
+    <div role="group" aria-label="{{ 'التنقل بين اللقطات' if ar else 'Browse screenshots' }}">
+      <button type="button" data-viewer-prev>{{ 'السابق' if ar else 'Previous' }}</button>
+      <button type="button" data-viewer-next>{{ 'التالي' if ar else 'Next' }}</button>
+    </div>
+    <div role="group" aria-label="{{ 'حجم العرض' if ar else 'Image zoom' }}">
+      <button type="button" data-viewer-smaller aria-label="{{ 'تصغير' if ar else 'Zoom out' }}">−</button>
+      <button type="button" data-viewer-fit>{{ 'ملاءمة' if ar else 'Fit' }}</button>
+      <button type="button" data-viewer-original>{{ 'الحجم الأصلي' if ar else 'Actual size' }}</button>
+      <button type="button" data-viewer-larger aria-label="{{ 'تكبير' if ar else 'Zoom in' }}">+</button>
+    </div>
+  </footer>
+</dialog>
+<script src="/static/screenshot-viewer.js?v={{ asset_v }}" defer></script>
