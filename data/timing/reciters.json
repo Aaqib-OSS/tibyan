@@ -78,7 +78,33 @@
       "word_timing": {
         "source": "cpfair/quran-align (2016-11-24), placed on the mp3quran files by Tibyan (tools/build_word_timing.py)",
         "licence": "CC BY 4.0",
-        "attribution": "© 2016 Collin Fair (quran-align), CC BY 4.0"
+        "attribution": "© 2016 Collin Fair (quran-align), CC BY 4.0 · Tibyan (measured parts: see \"measured\")"
+      },
+      "measured": {
+        "by": "Tibyan: measured by forced alignment on the surah files played (tools/build_aligned_timing.py through tools/measure_timing.py, wav2vec2 Arabic model, Apache-2.0)",
+        "licence": "Tibyan (published here under CC BY 4.0)",
+        "attribution": "Tibyan",
+        "word_verses": [
+          "2:181",
+          "6:12",
+          "6:19",
+          "6:70",
+          "8:6",
+          "9:94",
+          "11:1",
+          "13:1",
+          "13:37",
+          "15:5",
+          "15:7",
+          "27:20",
+          "36:22",
+          "38:8",
+          "42:23",
+          "48:15",
+          "52:36",
+          "80:23"
+        ],
+        "date": "2026-12-08"
       }
     },
     {
