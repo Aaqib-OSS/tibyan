@@ -4069,6 +4069,8 @@
       "time": {"type": "String"}
     }
   },
+  "adhanNowDua": "الدعاء بعد الأذان — بصوت الشيخ الشعراوي",
+  "adhanNowSalawat": "الصلاة على النبي — بصوت الشيخ المنشاوي",
   "adhanOf": "أذان {prayer}",
   "@adhanOf": {
     "placeholders": {

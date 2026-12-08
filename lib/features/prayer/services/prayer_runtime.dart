@@ -18,6 +18,7 @@ import '../domain/prayer_plan.dart';
 import '../domain/prayer_settings.dart';
 import '../domain/salawat_cues.dart';
 import '../prayer_providers.dart';
+import '../data/m4a_duration.dart';
 import 'prayer_alarms.dart';
 import 'prayer_desktop.dart';
 import 'occasion_reminders.dart';
@@ -341,6 +342,7 @@ class PrayerRuntime {
     final slug = alarms.slugFor(s, prayer) ?? s.muezzin;
     final l = _l;
     _c.read(prayerNativeProvider).stopLabel = l.adhanStop;
+    final parts = await adhanParts(files, slug);
     await _c
         .read(prayerNativeProvider)
         .play(
@@ -348,9 +350,29 @@ class PrayerRuntime {
           title: l.prayerAdhanNow(prayerName(l, prayer)),
           body: l.adhanByMuezzin(muezzinOf(slug).name(l.localeName == 'ar')),
           volume: s.forPrayer(prayer).adhanVolume,
+          parts: parts,
         );
     return true;
   }
+
+  /// What each of [files] is, with its length: the dua and the salawat by
+  /// their file names, the rest the adhan of [slug] (the muezzin the
+  /// player resolved).
+  static Future<List<AdhanPart>> adhanParts(
+    List<String> files,
+    String slug,
+  ) async => [
+    for (final f in files)
+      (
+        kind: f.endsWith('dua_shaarawy.m4a')
+            ? AdhanPartKind.dua
+            : f.endsWith('salawat_minshawi.m4a')
+            ? AdhanPartKind.salawat
+            : AdhanPartKind.adhan,
+        slug: slug,
+        length: await m4aDuration(File(f)),
+      ),
+  ];
 
   void dispose() {
     for (final t in _cueTimers.values) {

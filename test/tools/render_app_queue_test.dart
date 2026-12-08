@@ -9,9 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tibyan/core/theme/theme_tokens.dart';
 import 'package:tibyan/core/ui/look_kit.dart';
 import 'package:tibyan/features/prayer/domain/prayer_settings.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tibyan/features/prayer/presentation/adhan_screen.dart';
 import 'package:tibyan/features/settings/settings_screen.dart';
 import 'package:tibyan/features/prayer/presentation/prayer_settings_screen.dart';
+import 'package:tibyan/features/prayer/services/prayer_native.dart';
+import 'package:tibyan/features/prayer/services/prayer_runtime.dart';
 import 'package:tibyan/features/prayer/prayer_providers.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 
@@ -211,6 +214,46 @@ void main() {
           await Scrollable.ensureVisible(tester.element(sw), alignment: .1);
         },
       );
+    }
+  }, skip: !run);
+
+  testWidgets('render: the adhan scene names what plays', (tester) async {
+    await loadFonts(tester);
+    const minute = Duration(minutes: 1);
+    for (final night in [false, true]) {
+      for (final (name, ago) in [
+        ('adhan', Duration.zero),
+        ('dua', const Duration(seconds: 70)),
+        ('salawat', const Duration(seconds: 130)),
+      ]) {
+        await shot(
+          tester,
+          '194-$name-${night ? 'dark' : 'light'}',
+          AdhanScreen(
+            prayer: PrayerKind.maghrib,
+            at: DateTime(2026, 12, 8, 17),
+          ),
+          night: night,
+          prefs: {
+            prayerSettingsKey: const PrayerSettings(
+              enabled: true,
+              place: cairo,
+              duaAfter: true,
+              salawatAdhan: SalawatPlacement.after,
+            ).encode(),
+          },
+          then: () async {
+            final c = ProviderScope.containerOf(
+              tester.element(find.byType(AdhanScreen)),
+            );
+            c.read(prayerNativeProvider).session.value = AdhanSession([
+              (kind: AdhanPartKind.adhan, slug: 'refaat', length: minute),
+              (kind: AdhanPartKind.dua, slug: 'refaat', length: minute),
+              (kind: AdhanPartKind.salawat, slug: 'refaat', length: minute),
+            ], DateTime.now().subtract(ago));
+          },
+        );
+      }
     }
   }, skip: !run);
 }

@@ -76,6 +76,47 @@ class NativeAdhan {
 /// The app's own native side for prayer times (`app.tibyan/prayer`):
 /// one coarse position, the adhan player, the Android adhan alarms, and
 /// the Mac login item. Every call is safe where it is not implemented.
+/// What one played file is: the adhan (by [slug]'s muezzin), the dua
+/// after it, or the salawat.
+enum AdhanPartKind { adhan, dua, salawat }
+
+typedef AdhanPart = ({AdhanPartKind kind, String? slug, Duration? length});
+
+/// What the app started playing and when: the screen names the part that
+/// is sounding (the players report no position, so it is counted from
+/// the start and each part's length).
+class AdhanSession {
+  AdhanSession(this.parts, this.startedAt);
+
+  final List<AdhanPart> parts;
+  final DateTime startedAt;
+
+  /// The part sounding at [now] (the last one once the lengths run out).
+  AdhanPart? partAt(DateTime now) {
+    if (parts.isEmpty) return null;
+    var t = now.difference(startedAt);
+    for (final p in parts) {
+      final len = p.length;
+      if (len == null || t < len) return p;
+      t -= len;
+    }
+    return parts.last;
+  }
+
+  /// All its parts' lengths, when every one is known.
+  Duration? get total {
+    var sum = Duration.zero;
+    for (final p in parts) {
+      if (p.length == null) return null;
+      sum += p.length!;
+    }
+    return sum;
+  }
+
+  /// Whether more than the adhan plays (the dua, the salawat).
+  bool get hasFollowUp => parts.any((p) => p.kind != AdhanPartKind.adhan);
+}
+
 class PrayerNative {
   PrayerNative({@visibleForTesting this.nativeForTest}) {
     _ch.setMethodCallHandler((call) async {
@@ -90,6 +131,9 @@ class PrayerNative {
 
   /// Whether the adhan is playing (any player).
   final playing = ValueNotifier<bool>(false);
+
+  /// What the app last started (null after a stop).
+  final session = ValueNotifier<AdhanSession?>(null);
 
   AudioPlayer? _desktop;
 
@@ -145,9 +189,11 @@ class PrayerNative {
     bool preview = false,
     double volume = 0.7,
     bool quiet = false,
+    List<AdhanPart>? parts,
   }) async {
     if (files.isEmpty) return;
     playingQuiet = quiet;
+    session.value = parts == null ? null : AdhanSession(parts, DateTime.now());
     if (_mobileOrMac) {
       playing.value = true;
       await _call<void>('play', {
@@ -217,6 +263,7 @@ class PrayerNative {
     stoppedAt = DateTime.now();
     stoppedQuiet = playingQuiet;
     playing.value = false;
+    session.value = null;
     if (_mobileOrMac) {
       await _call<void>('stop');
     } else {

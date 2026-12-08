@@ -5904,6 +5904,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get adhanNowDua => 'The dua after the adhan — by Sheikh al-Shaarawy';
+
+  @override
+  String get adhanNowSalawat => 'Salawat — by Sheikh al-Minshawi';
+
+  @override
   String adhanOf(String prayer) {
     return '$prayer adhan';
   }

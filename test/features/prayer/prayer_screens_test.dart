@@ -334,6 +334,76 @@ void main() {
     expect(find.byType(AdhanScreen), findsNothing);
   });
 
+  testWidgets('with the dua after it, the scene is not cut at three '
+      'minutes: a five-minute adhan and dua play to the end', (tester) async {
+    final container = await openAdhanScene(tester);
+    await container
+        .read(prayerSettingsProvider.notifier)
+        .update((x) => x.copyWith(duaAfter: true));
+    final native = container.read(prayerNativeProvider);
+    native.session.value = AdhanSession([
+      (
+        kind: AdhanPartKind.adhan,
+        slug: 'refaat',
+        length: const Duration(minutes: 3, seconds: 30),
+      ),
+      (
+        kind: AdhanPartKind.dua,
+        slug: 'refaat',
+        length: const Duration(minutes: 1, seconds: 30),
+      ),
+    ], DateTime.now());
+    native.playing.value = true;
+    await tester.pump();
+    await tester.pump(const Duration(minutes: 3, seconds: 10));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(AdhanScreen), findsOneWidget);
+    expect(native.stoppedAt, isNull);
+    // All of it ended: the scene leaves.
+    native.playing.value = false;
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.byType(AdhanScreen), findsNothing);
+  });
+
+  testWidgets('the adhan alone still closes at three minutes, as before', (
+    tester,
+  ) async {
+    final container = await openAdhanScene(tester);
+    final native = container.read(prayerNativeProvider);
+    native.playing.value = true;
+    await tester.pump();
+    await tester.pump(const Duration(minutes: 3, seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(AdhanScreen), findsNothing);
+  });
+
+  testWidgets('the scene names the muezzin that plays, then the dua and '
+      'the salawat while each sounds', (tester) async {
+    final container = await openAdhanScene(tester);
+    final native = container.read(prayerNativeProvider);
+    String voice() =>
+        tester.widget<Text>(find.byKey(const ValueKey('adhan-voice'))).data!;
+    final start = DateTime.now();
+    const minute = Duration(minutes: 1);
+    void play(Duration ago) => native.session.value = AdhanSession([
+      (kind: AdhanPartKind.adhan, slug: 'refaat', length: minute),
+      (kind: AdhanPartKind.dua, slug: 'refaat', length: minute),
+      (kind: AdhanPartKind.salawat, slug: 'refaat', length: minute),
+    ], start.subtract(ago));
+    play(Duration.zero);
+    await tester.pump();
+    expect(voice(), 'بصوت الشيخ محمد رفعت');
+    play(const Duration(seconds: 70));
+    await tester.pump();
+    expect(voice(), 'الدعاء بعد الأذان — بصوت الشيخ الشعراوي');
+    play(const Duration(seconds: 130));
+    await tester.pump();
+    expect(voice(), 'الصلاة على النبي — بصوت الشيخ المنشاوي');
+  });
+
   testWidgets('the library: every muezzin with its licence; download and '
       'choose', (tester) async {
     final (container, fake) = await setUpScreen(
@@ -678,6 +748,7 @@ class _FakeNative extends PrayerNative {
     bool preview = false,
     double volume = 0.7,
     bool quiet = false,
+    List<AdhanPart>? parts,
   }) async {
     played.add(files);
     previews.add(preview);
@@ -685,5 +756,8 @@ class _FakeNative extends PrayerNative {
   }
 
   @override
-  Future<void> stop() async => playing.value = false;
+  Future<void> stop() async {
+    stoppedAt = DateTime.now();
+    playing.value = false;
+  }
 }

@@ -12,6 +12,7 @@ import '../domain/prayer_settings.dart';
 import '../prayer_providers.dart';
 import '../services/prayer_alarms.dart';
 import '../services/adhan_presenter.dart';
+import '../services/prayer_native.dart';
 import '../services/prayer_runtime.dart';
 import '../../../core/router/app_router.dart' show openOverHome;
 import 'adhan_scene.dart';
@@ -48,8 +49,15 @@ class AdhanScreen extends ConsumerStatefulWidget {
   /// How late a tap on the alert still starts the full adhan.
   static const startWithin = Duration(minutes: 10);
 
-  /// The scene never stays longer than this, sounding or not.
+  /// With the adhan alone, the scene never stays longer than this.
   static const maxShown = Duration(minutes: 3);
+
+  /// With the dua or the salawat after it: the scene stays while they
+  /// play, up to their known length and this margin (a stuck player).
+  static const followUpMargin = Duration(seconds: 30);
+
+  /// … or this long when the lengths are unknown.
+  static const followUpCap = Duration(minutes: 15);
 
   @override
   ConsumerState<AdhanScreen> createState() => _AdhanScreenState();
@@ -57,6 +65,34 @@ class AdhanScreen extends ConsumerStatefulWidget {
 
 class _AdhanScreenState extends ConsumerState<AdhanScreen> {
   Timer? _limit;
+  Timer? _tick;
+
+  /// Whether the dua or the salawat follows this prayer's adhan.
+  bool get _followUp {
+    final session = ref.read(prayerNativeProvider).session.value;
+    if (session != null) return session.hasFollowUp;
+    final s = ref.read(prayerSettingsProvider);
+    return s.duaAfter || s.salawatFor(widget.prayer) != SalawatPlacement.off;
+  }
+
+  /// The three minutes passed. The adhan alone: closes (and stops) as it
+  /// always did. With a follow-up, nothing is cut: the scene stays until
+  /// all of it ends ([_onPlaying]), with a cap only for a stuck player.
+  void _onLimit() {
+    if (!_followUp || !ref.read(prayerNativeProvider).playing.value) {
+      unawaited(_close());
+      return;
+    }
+    final total = ref.read(prayerNativeProvider).session.value?.total;
+    final cap = total == null
+        ? AdhanScreen.followUpCap
+        : total + AdhanScreen.followUpMargin;
+    final left = cap - AdhanScreen.maxShown;
+    _limit = Timer(left.isNegative ? Duration.zero : left, () {
+      unawaited(_close());
+    });
+  }
+
   ValueNotifier<bool>? _playing;
   bool _heard = false;
   bool _closing = false;
@@ -94,6 +130,7 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
   void dispose() {
     if (!widget.test) AdhanPresenter.instance?.closed(widget.at);
     _limit?.cancel();
+    _tick?.cancel();
     _playing?.removeListener(_onPlaying);
     super.dispose();
   }
@@ -101,7 +138,12 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
   @override
   void initState() {
     super.initState();
-    _limit = Timer(AdhanScreen.maxShown, () => unawaited(_close()));
+    _limit = Timer(AdhanScreen.maxShown, _onLimit);
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && ref.read(prayerNativeProvider).session.value != null) {
+        setState(() {});
+      }
+    });
     _playing = ref.read(prayerNativeProvider).playing..addListener(_onPlaying);
     _heard = _playing!.value;
     final at = widget.at;
@@ -126,6 +168,25 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
         );
       }
     }
+  }
+
+  /// Who is heard now: the muezzin the player resolved (this prayer's own,
+  /// or the general one, or the default), then the dua or the salawat
+  /// while each plays.
+  String _voiceLine(AppLocalizations l, PrayerSettings s, bool arabic) {
+    final session = ref.read(prayerNativeProvider).session.value;
+    final part = session?.partAt(DateTime.now());
+    return switch (part?.kind) {
+      AdhanPartKind.dua => l.adhanNowDua,
+      AdhanPartKind.salawat => l.adhanNowSalawat,
+      _ => l.adhanByMuezzin(
+        muezzinOf(
+          part?.slug ??
+              ref.read(prayerAlarmsProvider).slugFor(s, widget.prayer) ??
+              s.forPrayer(widget.prayer).muezzin,
+        ).name(arabic),
+      ),
+    };
   }
 
   @override
@@ -201,9 +262,14 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
                           fontWeight: FontWeight.w300,
                         ),
                       ),
-                    Text(
-                      l.adhanByMuezzin(muezzinOf(s.muezzin).name(arabic)),
-                      style: ink.copyWith(fontSize: 14),
+                    // The session arrives after the scene opens.
+                    ValueListenableBuilder<AdhanSession?>(
+                      valueListenable: native.session,
+                      builder: (context, _, _) => Text(
+                        key: const ValueKey('adhan-voice'),
+                        _voiceLine(l, s, arabic),
+                        style: ink.copyWith(fontSize: 14),
+                      ),
                     ),
                     if (!widget.test && widget.missed != null)
                       Padding(
