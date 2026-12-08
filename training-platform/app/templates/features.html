@@ -11,10 +11,11 @@
   ('مصحف المدينة برواية الدوري عن أبي عمرو', 'Madina Mushaf: al-Duri from Abu Amr', 'صفحات مصحف المدينة لهذه الرواية من مجمع الملك فهد، بعدّ آياتها وترقيمها.', 'The King Fahd Complex’s Madina pages for this riwaya, with its own verse count and numbering.'),
 ] %}
     <section class="install" aria-labelledby="features-title">
-      <p class="coming-label"><span class="star" aria-hidden="true"></span>{{ 'المزايا' if ar else 'Features' }}</p>
       <h1 id="features-title" class="install-title">{{ 'كل ما في تبيان' if ar else 'Everything in Tibyan' }}</h1>
       <p class="install-lead">{{ 'مصحف رقمي متكامل، غير ربحي وبلا أي إعلانات، رفيقك اليومي في التلاوة والتدبر والحفظ.' if ar else 'A complete digital mushaf, non-profit and free of ads: a daily companion for reading, reflection and memorization.' }}</p>
     </section>
+
+{% include "_feature_showcase.html" %}
 
 {% include "_app_features.html" %}
 
@@ -33,9 +34,9 @@
 
 {% include "_app_gallery.html" %}
 
-    <section class="install" aria-labelledby="more-title">
-      <h2 id="more-title">{{ 'جرّبه بنفسك' if ar else 'Try it yourself' }}</h2>
-      <p class="install-lead">{{ 'تبيان مجاني على أندرويد وويندوز ولينكس، وعلى آيفون وماك قريبًا.' if ar else 'Tibyan is free on Android, Windows and Linux, and coming soon to iPhone and Mac.' }}</p>
+    <section class="install" aria-labelledby="try-title">
+      <h2 id="try-title">{{ 'جرّبه بنفسك' if ar else 'Try it yourself' }}</h2>
+      <p class="install-lead">{{ 'اختر طريقة التحميل المناسبة لهاتفك أو حاسوبك.' if ar else 'Choose a download for your phone or computer.' }}</p>
       <a class="beta-button" href="{{ prefix }}/download">{{ 'نزّل تبيان' if ar else 'Get Tibyan' }}</a>
     </section>
 {% endblock %}

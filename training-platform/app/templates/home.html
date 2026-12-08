@@ -44,12 +44,11 @@
       <div class="x-wrap x-open-grid">
         <div class="x-say">
           <h1 id="open-title">{{ 'القرآن،' if ar else 'The Quran,' }}<br>{{ 'أقرب إلى يومك.' if ar else 'closer to your day.' }}</h1>
-          <p class="x-lead">{{ 'تبيان مصحف على هاتفك وحاسوبك: تقرأ، وتفهم بالتفسير، وتسمّع من حفظك. غير ربحي، وبلا إعلانات إطلاقًا.' if ar else 'Tibyan is a mushaf for your phone and computer: read, understand with tafsir, and recite from memory. Non-profit, with no ads at all.' }}</p>
+          <p class="x-lead">{{ 'مصحف وتفسير وتلاوة وتسميع على هاتفك وحاسوبك، بلا إعلانات.' if ar else 'Read, listen, explore tafsir and recite from memory on your phone or computer. No ads.' }}</p>
           <div class="x-open-actions">
             <a class="x-btn" href="#get">{{ 'نزّل تبيان' if ar else 'Get Tibyan' }}</a>
             {% if reader %}<a class="x-link" href="#reader">{{ 'جرّب القارئ الآن' if ar else 'Try the reader now' }}</a>{% endif %}
           </div>
-          {% if reader %}<p class="x-open-note">{{ 'القارئ هنا يعمل فعلًا: اختر سورة، واضغط آية، واستمع لها.' if ar else 'The reader here really works: pick a surah, tap a verse, and listen.' }}</p>{% endif %}
         </div>
 
         {% if reader %}
@@ -127,6 +126,9 @@
     </section>
 
     {# ---------- scene 2 (night): the recitation, with the verse being recited on stage ---------- #}
+    {% set showcase_home = true %}
+    {% include "_feature_showcase.html" %}
+
     {% if reader %}
     <section class="x-listen" id="listen" aria-labelledby="listen-title">
       <div class="x-wrap x-listen-grid">
@@ -169,59 +171,44 @@
       </div>
     </section>
 
-    {# ---------- scene 4 (charcoal): what the reader above cannot show, on real screens ---------- #}
-    {% set shots = [
-      ('tasmee', 'سمّع من حفظك بصوتك', 'Recite from memory', 'التسميع يعمل على جهازك، وصوتك لا يغادره.', 'Voice checking runs on your device; your voice never leaves it.'),
-      ('player-highlight', 'الاستماع مع تظليل الآية', 'Listening with verse highlight', 'يُظلَّل ما يُتلى على صفحة المصحف وأنت تتابع.', 'What is being recited is highlighted on the mushaf page as you follow.'),
-      ('tafsir', 'التفسير بجوار الآية', 'Tafsir beside the verse', 'الميسر والمختصر والجلالين والجامع الوجيز، وتفاسير أمهات الكتب عبر قرآنبيديا، مع المقارنة بينها.', 'Al-Muyassar, al-Mukhtasar, al-Jalalayn and al-Jami’ al-Wajiz, classical tafsirs via Quranpedia, and side-by-side comparison.'),
-      ('prayer-times', 'مواقيت الصلاة والأذان', 'Prayer times and adhan', 'أذان بأصوات ثلاثة عشر مؤذنًا يُضبط لكل صلاة، وشاشة أذان كاملة بمشهد متحرك لكل صلاة.', 'The adhan in thirteen muezzins’ voices, set for each prayer, with a full-screen animated scene for each one.'),
-      ('qibla', 'اتجاه القبلة', 'Qibla direction', 'بوصلة ترشدك حتى تواجه القبلة، وعرض بالكاميرا، وخريطة على الحاسوب.', 'A compass that guides you to face the qibla, a camera view, and a map on desktop.'),
-      ('adhkar', 'الأذكار وسجل صلواتك', 'Adhkar and your prayer log', 'أذكار الصباح والمساء بتذكير، وسجل «صلواتي» مع عدّاد للقضاء.', 'Morning and evening adhkar with reminders, and the «My prayers» log with a qada counter.')
-    ] %}
-    <section class="x-more" id="more" aria-labelledby="more-title">
-      <div class="x-wrap x-more-grid">
-        <div class="x-more-side">
-          <h2 id="more-title">{{ 'وفي التطبيق أكثر' if ar else 'And more in the app' }}</h2>
-          <p class="x-more-lead">{{ 'لقطات حقيقية من الإصدار الحالي. اختر ميزة لتراها.' if ar else 'Real screenshots from the current version. Pick a feature to see it.' }}</p>
-          <ol class="x-shots" data-shots role="tablist" aria-label="{{ 'مزايا التطبيق' if ar else 'App features' }}">
-            {% for key, t_ar, t_en, d_ar, d_en in shots %}
-            <li><button type="button" role="tab" id="shot-tab-{{ key }}" aria-controls="shot-view" aria-selected="{{ 'true' if loop.first else 'false' }}" data-shot="/static/screens/{{ key }}.webp?v={{ asset_v }}" data-alt="{{ t_ar if ar else t_en }}">
-              <b>{{ t_ar if ar else t_en }}</b><span>{{ d_ar if ar else d_en }}</span>
-            </button></li>
-            {% endfor %}
-          </ol>
-          <a class="x-link" href="{{ prefix }}/features">{{ 'كل المزايا' if ar else 'All features' }}</a>
-        </div>
-        <figure class="x-phone" id="shot-view" role="tabpanel" aria-labelledby="shot-tab-{{ shots[0][0] }}">
-          <img data-shot-img src="/static/screens/{{ shots[0][0] }}.webp?v={{ asset_v }}" width="420" height="911" loading="lazy" decoding="async" alt="{{ shots[0][1] if ar else shots[0][2] }}">
-        </figure>
-      </div>
-    </section>
-
     {# ---------- scene 5 (teal): get it ---------- #}
     <section class="x-get" id="get" aria-labelledby="get-title">
       <div class="x-wrap x-get-grid">
         <div class="x-get-side">
           <h2 id="get-title">{{ 'نزّل تبيان' if ar else 'Get Tibyan' }}</h2>
           <p>{{ 'على هاتفك وحاسوبك، بلا حساب وبلا مقابل.' if ar else 'On your phone and your computer, with no account and no cost.' }}</p>
-          {% if totals %}
+        </div>
+        {% set recommended = stores | selectattr('os', 'equalto', my_os) | selectattr('live') | first %}
+        <div class="x-get-options">
+          {% if recommended %}
+          <a class="x-store-primary" href="{{ recommended.url }}" rel="noopener">
+            <span>{{ 'نزّل لجهازك' if ar else 'Download for your device' }} · {{ recommended.kind(ar) }}</span>
+            <b>{{ recommended.name(ar) }}</b>
+          </a>
+          {% endif %}
+          <details class="x-store-disclosure"{{ '' if recommended else ' open' }}>
+            <summary>{{ 'كل خيارات التحميل' if ar else 'All download options' }}</summary>
+            <ul class="x-stores">
+              {% for s in stores %}
+              <li>
+                {% if s.live %}<a href="{{ s.url }}" rel="noopener"><b>{{ s.name(ar) }}</b><span>{{ s.kind(ar) }}</span></a>
+                {% else %}<span class="is-soon"><b>{{ s.name(ar) }}</b><span>{{ s.kind(ar) }} · {{ 'قريبًا' if ar else 'coming soon' }}</span></span>{% endif %}
+              </li>
+              {% endfor %}
+              <li><a href="{{ prefix }}/download"><b>{{ 'تحميل مباشر' if ar else 'Direct download' }}</b><span>{{ 'ملف APK، وويندوز، ولينكس' if ar else 'APK file, Windows and Linux' }}</span></a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
+      {% if totals %}
+      <div class="x-wrap x-download-stats">
           <p class="x-totals">
             <span><b>{{ totals.downloads|ar_digits if ar else '{:,}'.format(totals.downloads) }}</b> {{ 'تحميل' if ar else 'downloads' }}</span>
             <span><b>{{ totals.visits|ar_digits if ar else '{:,}'.format(totals.visits) }}</b> {{ 'زيارة' if ar else 'visits' }}</span>
           </p>
           <p class="x-fine">{{ 'نعدّ الزيارات دون ملفات تعريف الارتباط ودون حفظ عناوين IP.' if ar else 'Counted without cookies and without storing IP addresses.' }}</p>
-          {% endif %}
-        </div>
-        <ul class="x-stores">
-          {% for s in stores %}
-          <li class="{{ 'is-mine' if s.os == my_os else '' }}">
-            {% if s.live %}<a href="{{ s.url }}" rel="noopener"><b>{{ s.name(ar) }}</b><span>{{ s.kind(ar) }}</span></a>
-            {% else %}<span class="is-soon"><b>{{ s.name(ar) }}</b><span>{{ s.kind(ar) }}، {{ 'قريبًا' if ar else 'coming soon' }}</span></span>{% endif %}
-          </li>
-          {% endfor %}
-          <li><a href="{{ prefix }}/download"><b>{{ 'تحميل مباشر' if ar else 'Direct download' }}</b><span>{{ 'ملف APK، وويندوز، ولينكس' if ar else 'APK file, Windows and Linux' }}</span></a></li>
-        </ul>
       </div>
+      {% endif %}
     </section>
 
     <section class="x-help" id="help" aria-labelledby="help-card-title">

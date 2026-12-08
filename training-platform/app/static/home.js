@@ -16,28 +16,6 @@
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { share.textContent = share.dataset.copied; });
   });
 
-  /* ---------- real screens: pick a feature, see its screenshot ---------- */
-  var shotImg = $('[data-shot-img]'), shotView = $('#shot-view');
-  $$('[data-shots] [role="tab"]').forEach(function (tab) {
-    var show = function () {
-      if (tab.getAttribute('aria-selected') === 'true') return;
-      $$('[data-shots] [role="tab"]').forEach(function (t) { t.setAttribute('aria-selected', String(t === tab)); });
-      shotView.setAttribute('aria-labelledby', tab.id);
-      var next = new Image();
-      shotImg.classList.add('is-swapping');
-      next.onload = next.onerror = function () {
-        if (tab.getAttribute('aria-selected') !== 'true') return;
-        shotImg.src = tab.dataset.shot;
-        shotImg.alt = tab.dataset.alt;
-        shotImg.classList.remove('is-swapping');
-      };
-      next.src = tab.dataset.shot;
-    };
-    tab.addEventListener('click', show);
-    tab.addEventListener('mouseenter', show);
-    tab.addEventListener('focus', show);
-  });
-
   /* ---------- the promise lights up line by line as it is read ---------- */
   var why = $('[data-reveal]');
   if (why && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {

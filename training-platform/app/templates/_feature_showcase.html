@@ -1,0 +1,28 @@
+{% set featured = [
+  ('tafsir', 420, 933, 'المصحف والتفسير', 'Mushaf and tafsir', 'افتح التفسير بجوار الآية وقارن بين التفاسير.', 'Open tafsir alongside a verse and compare interpretations.'),
+  ('tasmee', 540, 1155, 'التسميع من الحفظ', 'Recite from memory', 'سمّع بصوتك على جهازك، دون إرسال التسجيل.', 'Check your memorization on your device without sending a recording.'),
+  ('prayer-times', 540, 1200, 'مواقيت الصلاة والأذان', 'Prayer times and adhan', 'اعرف المواقيت بحسب موقعك، واختر مؤذنًا لكل صلاة.', 'See prayer times for your location and choose a muezzin for each prayer.')
+] %}
+<section class="feature-showcase" id="more" aria-labelledby="more-title">
+  <div class="{{ 'x-wrap' if showcase_home else '' }}">
+    <div class="feature-showcase-head">
+      <h2 id="more-title">{{ 'داخل تطبيق تبيان' if ar else 'Inside Tibyan' }}</h2>
+      {% if showcase_home %}
+      <a class="x-link" href="{{ prefix }}/features">{{ 'كل المزايا' if ar else 'All features' }}</a>
+      {% endif %}
+    </div>
+    <div class="feature-showcase-grid">
+      {% for key, width, height, title_ar, title_en, desc_ar, desc_en in featured %}
+      <article class="feature-preview">
+        <div class="feature-preview-media">
+          <img src="/static/screens/{{ key }}.webp?v={{ asset_v }}" width="{{ width }}" height="{{ height }}" alt="{{ title_ar if ar else title_en }}" {% if showcase_home %}loading="lazy" {% endif %}decoding="async">
+        </div>
+        <div class="feature-preview-copy">
+          <h3>{{ title_ar if ar else title_en }}</h3>
+          <p>{{ desc_ar if ar else desc_en }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
