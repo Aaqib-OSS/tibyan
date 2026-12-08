@@ -196,8 +196,11 @@ html:has(.screenshot-viewer[open]) { overflow: hidden; }
 .screenshot-viewport img { display: block; width: auto; height: auto; max-width: none; margin: 0 auto; user-select: none; cursor: grab; }
 .screenshot-viewport.is-dragging img { cursor: grabbing; }
 
-.feature-preview-media { position: relative; text-decoration: none; }
-.feature-preview-zoom {
+a[data-screenshot] { position: relative; text-decoration: none; }
+.feature-preview:nth-child(1) .feature-preview-media { background: #eee5d6; }
+.feature-preview:nth-child(2) .feature-preview-media { background: #e1e9df; }
+.feature-preview:nth-child(3) .feature-preview-media { background: #ede0ca; }
+.screenshot-zoom-icon {
   position: absolute;
   inset-block-start: 8px;
   inset-inline-end: 8px;
@@ -210,6 +213,15 @@ html:has(.screenshot-viewer[open]) { overflow: hidden; }
   color: var(--teal-deep);
   background: var(--leaf);
 }
-.feature-preview-zoom svg { width: 18px; height: 18px; }
-.feature-preview-media:hover .feature-preview-zoom,
-.feature-preview-media:focus-visible .feature-preview-zoom { color: var(--leaf); background: var(--teal-deep); }
+.screenshot-zoom-icon svg { width: 18px; height: 18px; }
+a[data-screenshot]:hover .screenshot-zoom-icon,
+a[data-screenshot]:focus-visible .screenshot-zoom-icon { color: var(--leaf); background: var(--teal-deep); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .screenshot-viewer[open] { animation: screenshot-in 160ms ease-out; }
+  .screenshot-viewer[open]::backdrop { animation: screenshot-in 160ms ease-out; }
+  .screenshot-zoom-icon { transition: background-color 150ms ease, color 150ms ease, transform 150ms ease; }
+  a[data-screenshot]:hover .screenshot-zoom-icon,
+  a[data-screenshot]:focus-visible .screenshot-zoom-icon { transform: scale(1.07); }
+  @keyframes screenshot-in { from { opacity: .35; } to { opacity: 1; } }
+}

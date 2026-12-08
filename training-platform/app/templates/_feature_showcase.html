@@ -15,7 +15,7 @@
       {% for key, width, height, title_ar, title_en, desc_ar, desc_en in featured %}
       <article class="feature-preview">
         <a class="feature-preview-media" data-screenshot href="/static/screens/{{ key }}.webp?v={{ asset_v }}" aria-label="{{ ('كبّر لقطة ' ~ title_ar) if ar else ('Enlarge screenshot: ' ~ title_en) }}">
-          <span class="feature-preview-zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5M7.5 10h5M10 7.5v5"/></svg></span>
+          {% include "_screenshot_zoom_icon.html" %}
           <img src="/static/screens/{{ key }}.webp?v={{ asset_v }}" width="{{ width }}" height="{{ height }}" alt="{{ title_ar if ar else title_en }}" {% if showcase_home %}loading="lazy" {% endif %}decoding="async">
         </a>
         <div class="feature-preview-copy">
