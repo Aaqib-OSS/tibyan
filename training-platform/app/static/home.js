@@ -32,6 +32,75 @@
     paint();
   }
 
+  /* ---------- tasmee demo (labelled, does not listen) ---------- */
+  var demo = $('[data-tasmee-demo]');
+  if (demo) {
+    var steps = $$('[data-step]', $('[data-tasmee-steps]')), words = $$('.x-demo-verse span', demo), note = $('[data-demo-note]', demo);
+    var demoTimer = 0, slip = Math.min(2, words.length - 1);
+    if (words[slip]) words[slip].classList.add('is-slip');
+    var still = !window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    var setStep = function (n) {
+      clearInterval(demoTimer);
+      demo.dataset.step = n;
+      steps.forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.step) === n)); });
+      note.textContent = note.dataset['n' + n];
+      words.forEach(function (w) { w.classList.remove('is-said'); });
+      if (n === 1) {
+        var i = 0;
+        if (still) { words.forEach(function (w) { w.classList.add('is-said'); }); return; }
+        demoTimer = setInterval(function () {
+          if (i < words.length) words[i++].classList.add('is-said');
+          else { words.forEach(function (w) { w.classList.remove('is-said'); }); i = 0; }
+        }, 650);
+      }
+    };
+    // While on screen the demo walks its own steps (about 4 s each).
+    var tour = 0, cur = 0;
+    var next = function () {
+      cur = (cur + 1) % 4; setStep(cur);
+      tour = setTimeout(next, cur === 1 ? words.length * 650 + 1500 : 4000);
+    };
+    var stopTour = function () { clearTimeout(tour); tour = 0; };
+    // A click jumps to that step; the tour carries on from there after a longer pause.
+    var visible = false;
+    steps.forEach(function (b) { b.addEventListener('click', function () {
+      stopTour(); setStep(cur = Number(b.dataset.step));
+      if (!still && visible) tour = setTimeout(next, cur === 1 ? words.length * 650 + 4000 : 7000);
+    }); });
+    setStep(0);
+    if (!still && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible) { if (!tour) tour = setTimeout(next, 1600); } else { stopTour(); }
+      }, { threshold: 0.5 }).observe(demo);
+    }
+  }
+
+  /* ---------- a day with Tibyan: tabs ---------- */
+  var daySec = $('[data-day]');
+  if (daySec) {
+    var tabs = $$('[data-day-tab]', daySec);
+    var pickDay = function (t, focus) {
+      tabs.forEach(function (b) {
+        var on = b === t;
+        b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+        document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+      });
+      daySec.dataset.day = t.dataset.dayTab;
+      if (focus) t.focus();
+    };
+    tabs.forEach(function (b, i) {
+      b.addEventListener('click', function () { pickDay(b); });
+      b.addEventListener('keydown', function (e) {
+        var rtl = document.dir === 'rtl', d = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, Home: -99, End: 99 }[e.key];
+        if (d == null) return;
+        e.preventDefault();
+        var j = d === -99 ? 0 : d === 99 ? tabs.length - 1 : (i + d + tabs.length) % tabs.length;
+        pickDay(tabs[j], true);
+      });
+    });
+  }
+
   var reader = $('[data-reader]');
   if (!reader) return;
 
@@ -414,7 +483,7 @@
       audio.src = d.url;
       dock.hidden = false;
       document.body.classList.add('has-dock');
-      drawTicks(); markReciter(); showNow();
+      drawTicks(); markReciter(); showNow(); loadPeaks(); session();
     });
   }
   function play(fromAyah) {
@@ -513,6 +582,98 @@
     if (n !== state.playingAyah) { state.playingAyah = n; showNow(); markPlaying(); }
     else markWord();   // seeks while paused; the frame loop does the rest
   });
+
+  /* ---------- waveform, times, skip, media session ---------- */
+  var wave = $('[data-wave]'), canvas = $('[data-wave-canvas]'), waveSeek = $('[data-wave-seek]');
+  var track = canvas.parentNode, peaks = null, peaksKey = '', bars = null;
+  function fmt(sec) {
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = Math.floor(sec % 60);
+    return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x;
+  }
+  function times() {
+    var now = isLoaded() ? audio.currentTime : 0, t = isLoaded() ? total() : 0;
+    $$('[data-t-now]').forEach(function (e) { e.textContent = fmt(now); });
+    $$('[data-t-total]').forEach(function (e) { e.textContent = fmt(t); });
+    if (t) waveSeek.value = Math.round(now / t * 1000);
+  }
+  function makeBars() {
+    var w = track.clientWidth, n = Math.max(40, Math.floor(w / 4));
+    bars = new Float32Array(n);
+    if (!peaks || !peaks.length) return;
+    var per = peaks.length / n;
+    for (var i = 0; i < n; i++) {
+      var a = Math.floor(i * per), b = Math.max(a + 1, Math.floor((i + 1) * per)), m = 0;
+      for (var j = a; j < b && j < peaks.length; j++) if (peaks[j] > m) m = peaks[j];
+      bars[i] = m / 255;
+    }
+  }
+  function drawWave() {
+    if (!peaks || track.hidden) return;
+    var dpr = window.devicePixelRatio || 1, w = track.clientWidth, h = track.clientHeight;
+    if (!w) return;
+    if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); makeBars(); }
+    var c = canvas.getContext('2d'), n = bars.length, bw = w / n, t = total();
+    var done = t ? audio.currentTime / t : 0, rtl = getComputedStyle(track).direction === 'rtl';
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, w, h);
+    for (var i = 0; i < n; i++) {
+      var v = Math.max(0.04, bars[i]), bh = v * (h - 4), x = rtl ? w - (i + 1) * bw : i * bw;
+      c.fillStyle = i / n < done ? '#0A4F4A' : 'rgba(10,79,74,0.22)';
+      c.fillRect(x + 0.5, (h - bh) / 2, Math.max(1, bw - 1.5), bh);
+    }
+  }
+  function loadPeaks() {
+    var key = state.timing.reciter + '/' + state.timing.surah;
+    wave.hidden = false;
+    if (key === peaksKey) { drawWave(); return; }
+    peaksKey = key; peaks = null; track.hidden = true; wave.classList.add('is-loading');
+    fetch('/api/quran/peaks/' + key).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (buf) {
+      if (key !== peaksKey) return;
+      wave.classList.remove('is-loading');
+      if (!buf || !buf.byteLength) return;      // no measured waveform: show none
+      peaks = new Uint8Array(buf); track.hidden = false; canvas.width = 0; drawWave();
+    }).catch(function () { wave.classList.remove('is-loading'); });
+  }
+  waveSeek.addEventListener('input', function () {
+    var t = total();
+    if (isLoaded() && t) audio.currentTime = waveSeek.value / 1000 * t;
+  });
+  $$('[data-skip]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!isLoaded()) return;
+      audio.currentTime = Math.min(total(), Math.max(0, audio.currentTime + Number(b.dataset.skip)));
+    });
+  });
+  if (!$('[data-dock] [data-skip]')) {
+    var ctl = $('.x-dock-ctl', dock);
+    [-10, 10].forEach(function (d) {
+      var src = $('[data-skip="' + d + '"]'), b = src.cloneNode(true);
+      b.addEventListener('click', function () { if (isLoaded()) audio.currentTime = Math.min(total(), Math.max(0, audio.currentTime + d)); });
+      if (d < 0) ctl.insertBefore(b, ctl.firstChild); else ctl.appendChild(b);
+    });
+  }
+  window.addEventListener('resize', function () { canvas.width = 0; drawWave(); });
+  function session() {
+    if (!('mediaSession' in navigator) || !isLoaded()) return;
+    var name = surahName(state.timing.surah), who = (($('[data-reciter-select] option[value="' + state.reciter + '"]') || {}).textContent || '');
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: name, artist: who, album: S.ar ? 'تبيان' : 'Tibyan',
+        artwork: [{ src: '/static/icon-512.png', sizes: '512x512', type: 'image/png' }] });
+    } catch (e) {}
+  }
+  if ('mediaSession' in navigator) {
+    var ms = navigator.mediaSession, set = function (a, f) { try { ms.setActionHandler(a, f); } catch (e) {} };
+    set('play', function () { audio.play().catch(function () {}); });
+    set('pause', function () { audio.pause(); });
+    set('seekbackward', function () { audio.currentTime = Math.max(0, audio.currentTime - 10); });
+    set('seekforward', function () { audio.currentTime = Math.min(total(), audio.currentTime + 10); });
+    set('previoustrack', function () { step(-1); });
+    set('nexttrack', function () { step(1); });
+  }
+  audio.addEventListener('loadedmetadata', function () { times(); session(); canvas.width = 0; drawWave(); });
+  audio.addEventListener('timeupdate', function () { times(); drawWave(); });
+  audio.addEventListener('emptied', function () { if (!isLoaded()) { wave.hidden = true; times(); } });
 
   phone.addEventListener('change', restPane);
   countShown();

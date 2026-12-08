@@ -32,7 +32,7 @@
   <link rel="preload" href="/static/fonts/uthmanic_hafs_v20.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/static/home.css?v={{ asset_v }}">
 </head>
-<body class="x">
+<body class="x x-home">
   <a class="x-skip" href="#reader">{{ 'انتقل إلى القارئ' if ar else 'Skip to the reader' }}</a>
 
   {% set is_home = true %}
@@ -44,7 +44,7 @@
     <section class="x-open" id="open" aria-labelledby="open-title">
       <div class="x-wrap x-open-grid">
         <div class="x-say">
-          <h1 id="open-title">{{ 'القرآن،' if ar else 'The Quran,' }}<br>{{ 'أقرب إلى يومك.' if ar else 'closer to your day.' }}</h1>
+          <h1 id="open-title">{{ 'القرآن،' if ar else 'The Quran,' }} <br>{{ 'أقرب إلى يومك.' if ar else 'closer to your day.' }}</h1>
           <p class="x-lead">{{ 'مصحف وتفسير وتلاوة وتسميع على هاتفك وحاسوبك، بلا إعلانات.' if ar else 'Read, listen, explore tafsir and recite from memory on your phone or computer. No ads.' }}</p>
           <div class="x-open-actions">
             <a class="x-btn" href="#get">{{ 'نزّل تبيان' if ar else 'Get Tibyan' }}</a>
@@ -135,6 +135,17 @@
                 <span data-stage-play-label data-play-text="{{ 'تشغيل' if ar else 'Play' }}" data-pause-text="{{ 'إيقاف مؤقت' if ar else 'Pause' }}">{{ 'تشغيل' if ar else 'Play' }}</span>
               </button>
             </div>
+            <div class="x-wave" data-wave hidden>
+              <div class="x-wave-track">
+                <canvas data-wave-canvas aria-hidden="true"></canvas>
+                <input type="range" min="0" max="1000" value="0" step="1" data-wave-seek aria-label="{{ 'موضع التلاوة' if ar else 'Playback position' }}">
+              </div>
+              <div class="x-wave-row">
+                <button type="button" class="x-icon" data-skip="-10" aria-label="{{ 'رجوع عشر ثوانٍ' if ar else 'Back 10 seconds' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg><small>10</small></button>
+                <span class="x-wave-time" dir="ltr"><span data-t-now>0:00</span> / <span data-t-total>0:00</span></span>
+                <button type="button" class="x-icon" data-skip="10" aria-label="{{ 'تقدّم عشر ثوانٍ' if ar else 'Forward 10 seconds' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg><small>10</small></button>
+              </div>
+            </div>
             <details class="concept-reciter">
               <summary>{{ 'اختر القارئ' if ar else 'Choose a reciter' }}</summary>
               <ol class="concept-reciters" data-reciters>
@@ -153,10 +164,9 @@
       </div>
     </section>
 
-    {% set showcase_home = true %}
-    {% include "_feature_showcase.html" %}
+    {% include "_home_story.html" %}
 
-    {# ---------- scene 3 (sand): the promise ---------- #}
+    {# ---------- trust: what Tibyan is, in facts ---------- #}
     <section class="x-why" id="why" aria-labelledby="why-title">
       <div class="x-wrap x-why-grid">
         <h2 id="why-title" data-reveal>
@@ -165,10 +175,10 @@
           <span>{{ 'أنت والقرآن.' if ar else 'You and the Quran.' }}</span>
         </h2>
         <dl class="x-facts">
-          <div><dt>{{ 'غير ربحي' if ar else 'Non-profit' }}</dt><dd>{{ 'لا اشتراكات ولا مشتريات داخل التطبيق.' if ar else 'No subscriptions and no in-app purchases.' }}</dd></div>
-          <div><dt>{{ 'دون إنترنت' if ar else 'Offline' }}</dt><dd>{{ 'كل شيء على جهازك، والتسميع يعمل عليه، وصوتك لا يغادره.' if ar else 'Everything stays on your device; recitation checking runs on it and your voice never leaves it.' }}</dd></div>
-          <div><dt>{{ 'مفتوح المصدر' if ar else 'Open source' }}</dt><dd><a href="https://github.com/helalrules7/tibyan" rel="noopener" dir="ltr">github.com/helalrules7/tibyan</a></dd></div>
-          <div><dt>{{ 'مصادر موثّقة' if ar else 'Credited sources' }}</dt><dd><a href="{{ prefix }}/sources">{{ 'كل نص منقول من مصدره، وهذه مصادره.' if ar else 'Every text is copied from its source. See them all.' }}</a></dd></div>
+          <div><dt>{{ 'غير ربحي' if ar else 'Non-profit' }}</dt><dd>{{ 'لا اشتراكات ولا مشتريات داخل التطبيق، ولا حساب مطلوب.' if ar else 'No subscriptions, no in-app purchases, and no account needed.' }}</dd></div>
+          <div><dt>{{ 'خصوصيتك على جهازك' if ar else 'Private by design' }}</dt><dd>{{ 'يعمل دون إنترنت، والتسميع يجري على جهازك، وصوتك لا يغادره.' if ar else 'Works offline; recitation checking runs on your device and your voice never leaves it.' }}</dd></div>
+          <div><dt>{{ 'مفتوح المصدر' if ar else 'Open source' }}</dt><dd>{{ 'الشيفرة كاملة وتاريخ تطويرها منشوران برخصة GPL-3.0:' if ar else 'The full code and its history are public under GPL-3.0:' }} <a href="https://github.com/helalrules7/tibyan" rel="noopener" dir="ltr">github.com/helalrules7/tibyan</a></dd></div>
+          <div><dt>{{ 'مصادر موثّقة' if ar else 'Credited sources' }}</dt><dd><a href="{{ prefix }}/sources">{{ 'كل نص منقول من مصدره دون تعديل، وهذه مصادره.' if ar else 'Every text is copied unchanged from its source. See the sources.' }}</a></dd></div>
         </dl>
       </div>
     </section>
@@ -189,7 +199,7 @@
               <b>{{ recommended.name(ar) }}</b></span>
           </a>
           {% endif %}
-          <details class="x-store-disclosure"{{ '' if recommended else ' open' }}>
+          <details class="x-store-disclosure" open>
             <summary>{{ 'كل خيارات التحميل' if ar else 'All download options' }}</summary>
             <ul class="x-stores">
               {% for s in stores %}
@@ -214,18 +224,18 @@
       {% endif %}
     </section>
 
-    <section class="x-help" id="help" aria-labelledby="help-card-title">
-      <div class="x-wrap x-help-grid">
-        <div>
-          <h2 id="help-card-title">{{ 'ساعد غيرك على الوصول إلى تبيان' if ar else 'Help others find Tibyan' }}</h2>
-          <p>{{ 'تبيان مشروع غير ربحي، ومشاركتك وتقييمك يوصلانه إلى غيرك. لا تحتاج أيّ طريقة منها إلى مال.' if ar else 'Tibyan is non-profit; your shares and ratings bring it to others. None of these needs money.' }}</p>
-        </div>
+    {# ---------- the mission: the closing band ---------- #}
+    <section class="x-mission" id="help" aria-labelledby="help-card-title">
+      <div class="x-wrap x-mission-inner">
+        <h2 id="help-card-title">{{ 'تبيان لخدمة القرآن الكريم.' if ar else 'Tibyan, in service of the Quran.' }}</h2>
+        <p>{{ 'مشروع غير ربحي يبنيه من يحب القرآن. شاركه مع غيرك، أو قيّمه، أو أبلغ عن مشكلة، أو ساهم بتلاوتك في تدريب التسميع. لا تحتاج أيّ طريقة منها إلى مال.' if ar else 'A non-profit project built by people who love the Quran. Share it, rate it, report a problem or contribute a recitation to train tasmee. None of it needs money.' }}</p>
         <div class="x-help-actions">
           <button type="button" data-share data-copied="{{ 'نُسخ الرابط' if ar else 'Link copied' }}" data-url="https://altibyan.app{{ prefix }}/">{{ 'شارك الرابط' if ar else 'Share the link' }}</button>
           <a href="{{ prefix }}/help#rate">{{ 'قيّمه في المتجر' if ar else 'Rate it' }}</a>
           <a href="{{ prefix }}/help#report">{{ 'أبلغ عن مشكلة' if ar else 'Report a problem' }}</a>
           <a href="https://train.altibyan.app/">{{ 'ساهم بتلاوتك في تدريب التسميع' if ar else 'Contribute a recitation to train tasmee' }}</a>
         </div>
+        <p class="x-mission-code"><a href="https://github.com/helalrules7/tibyan" rel="noopener">{{ 'ساهم في الشيفرة على GitHub' if ar else 'Contribute to the code on GitHub' }}</a></p>
       </div>
     </section>
   </main>
@@ -251,6 +261,7 @@
         </button>
         <button type="button" class="x-icon" data-next aria-label="{{ 'الآية التالية' if ar else 'Next verse' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6v12M14 12 5 6v12z"/></svg></button>
       </div>
+      <span class="x-dock-time" dir="ltr"><span data-t-now>0:00</span> / <span data-t-total>0:00</span></span>
       <a class="x-dock-now" href="#reader"><b data-now-surah></b><span data-now-ayah></span></a>
       <label class="x-dock-pick"><span class="x-sr">{{ 'السورة' if ar else 'Surah' }}</span>
         <select data-surah-select>{% for s in surahs %}<option value="{{ s.id }}">{{ s.id }}. {{ s.name_ar if ar else s.name_en }}</option>{% endfor %}</select>
@@ -279,6 +290,7 @@
     "audioError": 'تعذّر تشغيل التلاوة من مصدرها. جرّب قارئًا آخر.' if ar else 'The recitation could not be played from its source. Try another reciter.',
     "noResults": 'لا نتائج. جرّب كلمة أخرى.' if ar else 'No results. Try another word.',
     "opening": 'الافتتاح' if ar else 'Opening',
+    "reciterOf": 'بصوت' if ar else 'recited by',
     "tapForTafsir": 'اضغط أيّ آية ليظهر تفسيرها هنا.' if ar else 'Tap any verse to read its tafsir here.'
   } | tojson }}</script>
   <script src="/static/home.js?v={{ asset_v }}" defer></script>

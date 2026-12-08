@@ -1,0 +1,96 @@
+{# The home after the reader: the app itself, recitation, a day, memorization.
+   Every screen is a real Tibyan screenshot (static/screens). #}
+{% macro shot(key, w, h, alt, cls='', lazy=true) -%}
+<a class="x-shot {{ cls }}" data-screenshot href="/static/screens/{{ key }}.webp?v={{ asset_v }}" aria-label="{{ ('كبّر لقطة: ' ~ alt) if ar else ('Enlarge screenshot: ' ~ alt) }}">
+  <img src="/static/screens/{{ key }}.webp?v={{ asset_v }}" width="{{ w }}" height="{{ h }}" alt="{{ alt }}"{% if lazy %} loading="lazy"{% endif %} decoding="async">
+</a>
+{%- endmacro %}
+
+{# ---------- 1. the app on every screen: desktop spread with a phone in front ---------- #}
+<section class="x-devices" id="app" aria-labelledby="app-title">
+  <div class="x-wrap x-devices-grid">
+    <div class="x-devices-copy">
+      <h2 id="app-title">{{ 'المصحف نفسه، على هاتفك وحاسوبك.' if ar else 'The same mushaf, on your phone and your computer.' }}</h2>
+      <p>{{ 'صفحات مجمع الملك فهد كما طُبعت، والتفسير بجوار الآية، والتلاوة تظلّل الكلمة التي تسمعها. وما تقرؤه على هاتفك تكمله على حاسوبك.' if ar else 'King Fahd Complex pages as printed, tafsir beside the verse, and recitation that highlights the word you hear. What you read on your phone, you continue on your computer.' }}</p>
+      <a class="x-link" href="{{ prefix }}/features">{{ 'كل المزايا' if ar else 'All features' }}</a>
+    </div>
+    <div class="x-devices-stage" data-reveal-stage>
+      <figure class="x-laptop">
+        <div class="x-laptop-screen">{{ shot('desktop-spread', 1400, 875, 'المصحف على الحاسوب بصفحتين' if ar else 'The mushaf on a computer, two pages') }}</div>
+        <div class="x-laptop-base" aria-hidden="true"></div>
+      </figure>
+      <figure class="x-phone x-phone-front">{{ shot('player-highlight', 540, 1200, 'التلاوة مع تظليل الكلمة' if ar else 'Recitation with word highlight') }}</figure>
+    </div>
+  </div>
+</section>
+
+{# ---------- 2. recitation from memory: a labelled guided demo next to the real screen ---------- #}
+{% set demo_words = (reader.ayahs[1].t if reader and reader.ayahs|length > 1 else '').split(' ') %}
+<section class="x-tasmee" id="tasmee" aria-labelledby="tasmee-title">
+  <div class="x-wrap x-tasmee-grid">
+    <div class="x-tasmee-copy">
+      <h2 id="tasmee-title">{{ 'سمّع من حفظك، والتطبيق يتابعك.' if ar else 'Recite from memory; the app follows you.' }}</h2>
+      <p>{{ 'تقرأ بصوتك والمصحف مغطّى، فيسمعك تبيان على جهازك، ويُظهر الكلمات كلما تلوتها، ويعلّم مواضع الخطأ. لا يُرسل صوتك، ولا يقيّم التجويد.' if ar else 'You recite aloud with the page covered; Tibyan listens on your device, reveals the words as you say them and marks where you slipped. Your voice is not sent anywhere, and tajweed is not graded.' }}</p>
+      <ol class="x-steps" data-tasmee-steps>
+        <li><button type="button" data-step="0" aria-pressed="true">{{ 'ابدأ الجلسة والآيات مغطّاة' if ar else 'Start with the verses covered' }}</button></li>
+        <li><button type="button" data-step="1" aria-pressed="false">{{ 'تظهر الكلمة حين تتلوها' if ar else 'Each word appears as you recite it' }}</button></li>
+        <li><button type="button" data-step="2" aria-pressed="false">{{ 'تعليم مواضع الخطأ' if ar else 'Slips are marked' }}</button></li>
+        <li><button type="button" data-step="3" aria-pressed="false">{{ 'نتيجة الجلسة' if ar else 'The session result' }}</button></li>
+      </ol>
+    </div>
+    <div class="x-tasmee-demo">
+      <div class="x-demo" data-tasmee-demo data-step="0" aria-live="polite">
+        <p class="x-demo-label">{{ 'عرض توضيحي، لا يستمع إلى صوتك' if ar else 'Demo only: it does not listen to you' }}</p>
+        <p class="x-demo-verse" lang="ar" dir="rtl">{% for w in demo_words %}<span data-i="{{ loop.index0 }}">{{ w }}</span> {% endfor %}</p>
+        <p class="x-demo-note" data-demo-note
+           data-n0="{{ 'الآية مغطّاة. ابدأ التلاوة من حفظك.' if ar else 'The verse is covered. Start reciting from memory.' }}"
+           data-n1="{{ 'كل كلمة صحيحة تنكشف في مكانها.' if ar else 'Each correct word is revealed in place.' }}"
+           data-n2="{{ 'كلمة لم تُتلَ كما في المصحف: يُعلَّم عليها لتراجعها.' if ar else 'A word not recited as written is marked for review.' }}"
+           data-n3="{{ 'في النهاية ترى ما أتقنته وما يحتاج إلى مراجعة.' if ar else 'At the end you see what you mastered and what needs review.' }}"></p>
+      </div>
+      <figure class="x-phone x-phone-solo">{{ shot('tasmee', 540, 1155, 'شاشة التسميع في التطبيق' if ar else 'The recitation screen in the app') }}</figure>
+    </div>
+  </div>
+</section>
+
+{# ---------- 3. a day with Tibyan: five moments, the light shifts with each ---------- #}
+{% set day = [
+  ('fajr', 'الفجر', 'Fajr', 'adhkar', 540, 1200, 'يبدأ يومك بأذان الفجر بصوت المؤذن الذي اخترته، ثم أذكار الصباح.', 'Your day opens with the Fajr adhan in the voice you chose, then the morning adhkar.'),
+  ('morning', 'الصباح', 'Morning', 'khatma-plan', 1206, 2622, 'وِردك من خطة الختمة محسوب لك، تقرؤه حيث توقفت.', 'Your portion of the khatma plan is ready, from where you stopped.'),
+  ('noon', 'الظهر والعصر', 'Dhuhr and Asr', 'prayer-times', 540, 1200, 'مواقيت الصلاة بحسب موقعك وطريقة الحساب التي تختارها.', 'Prayer times for your location and the calculation method you choose.'),
+  ('maghrib', 'المغرب', 'Maghrib', 'adhan-screen', 540, 1200, 'يحين المغرب بأذان مؤذنك، ثم تستمع إلى سورة بصوت قارئك والكلمة تُظلَّل مع التلاوة.', 'Maghrib arrives with your muezzin\'s adhan; then you listen to a surah, each word highlighted as it is recited.'),
+  ('isha', 'العشاء', 'Isha', 'hifz-review', 1206, 2622, 'تراجع ما حفظت قبل النوم، والتطبيق يعرض عليك ما استحق المراجعة.', 'You review what you memorized before sleep; the app shows you what is due.'),
+] %}
+<section class="x-day" id="day" aria-labelledby="day-title" data-day="fajr">
+  <div class="x-wrap">
+    <h2 id="day-title">{{ 'يوم مع تبيان' if ar else 'A day with Tibyan' }}</h2>
+    <div class="x-day-tabs" role="tablist" aria-label="{{ 'أوقات اليوم' if ar else 'Times of day' }}">
+      {% for d in day %}{% set key, ar_n, en_n = d[0], d[1], d[2] %}
+      <button type="button" role="tab" id="day-tab-{{ key }}" aria-controls="day-panel-{{ key }}" aria-selected="{{ 'true' if loop.first else 'false' }}" tabindex="{{ '0' if loop.first else '-1' }}" data-day-tab="{{ key }}">{{ ar_n if ar else en_n }}</button>
+      {% endfor %}
+    </div>
+    {% for key, ar_n, en_n, img, w, h, d_ar, d_en in day %}
+    <div class="x-day-panel" role="tabpanel" id="day-panel-{{ key }}" aria-labelledby="day-tab-{{ key }}"{% if not loop.first %} hidden{% endif %}>
+      <p>{{ d_ar if ar else d_en }}</p>
+      <figure class="x-phone x-phone-day">{{ shot(img, w, h, ar_n if ar else en_n) }}</figure>
+    </div>
+    {% endfor %}
+    <p class="x-fine x-day-fine">{{ 'المواقيت في التطبيق تُحسب على جهازك لموقعك؛ لا نعرض هنا مواقيت لا نعرف مكانك لها.' if ar else 'In the app, times are calculated on your device for your location; we show none here, since we do not know where you are.' }}</p>
+  </div>
+</section>
+
+{# ---------- 4. memorization: a real sequence, so it is numbered ---------- #}
+<section class="x-hifz" id="hifz" aria-labelledby="hifz-title">
+  <div class="x-wrap x-hifz-grid">
+    <figure class="x-phone x-phone-hifz">{{ shot('hifz-map', 540, 1155, 'خريطة الحفظ' if ar else 'The memorization map') }}</figure>
+    <div>
+      <h2 id="hifz-title">{{ 'الحفظ رحلة هادئة، خطوة كل يوم.' if ar else 'Memorization is a quiet journey, a step each day.' }}</h2>
+      <ol class="x-path">
+        <li><b>{{ 'خطة' if ar else 'A plan' }}</b><span>{{ 'تختار ما تحفظ ومقدار ما تحفظه كل يوم.' if ar else 'Choose what to memorize and how much each day.' }}</span></li>
+        <li><b>{{ 'وِرد اليوم' if ar else 'Today\'s portion' }}</b><span>{{ 'تكرّر الآية بصوت القارئ حتى تثبت.' if ar else 'Repeat the verse in the reciter\'s voice until it settles.' }}</span></li>
+        <li><b>{{ 'تسميع' if ar else 'Recite' }}</b><span>{{ 'تسمّع من حفظك فيتابعك على جهازك.' if ar else 'Recite from memory and it follows you, on your device.' }}</span></li>
+        <li><b>{{ 'مراجعة' if ar else 'Review' }}</b><span>{{ 'يعرض عليك كل يوم ما استحق المراجعة.' if ar else 'Each day it shows you what is due for review.' }}</span></li>
+      </ol>
+    </div>
+  </div>
+</section>

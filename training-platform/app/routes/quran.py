@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Query
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
-from .. import quran_site
+from .. import quran_site, peaks
 
 router = APIRouter(prefix="/api/quran")
 CACHE = {"Cache-Control": "public, max-age=86400"}
@@ -42,6 +42,19 @@ def timing(reciter: int, surah_no: int):
     return JSONResponse(
         {"url": quran_site.audio_url(who, surah_no), "ayahs": quran_site.timing(reciter, surah_no),
          "words": quran_site.words(reciter, surah_no)}, headers=CACHE)
+
+
+@router.get("/peaks/{reciter}/{surah_no}")
+def surah_peaks(reciter: int, surah_no: int):
+    """Waveform peaks of the surah file the player streams (one byte per
+    10 ms, 0..255), relayed from the timing editor's published files."""
+    if not 1 <= surah_no <= 114:
+        raise HTTPException(status_code=404, detail="no such surah")
+    data = peaks.get(reciter, surah_no)
+    if data is None:
+        raise HTTPException(status_code=404, detail="no waveform for this recitation")
+    return Response(data, media_type="application/octet-stream",
+                    headers={"Cache-Control": "public, max-age=604800"})
 
 
 @router.get("/search")
