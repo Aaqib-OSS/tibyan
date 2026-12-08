@@ -262,9 +262,29 @@ class _AskCreditLineState extends ConsumerState<AskCreditLine> {
     super.dispose();
   }
 
-  void _dismiss(PendingCredit p) {
+  /// The ended sessions [p]'s khatma still waits on: one answer covers
+  /// them all, so the line never comes back with the same words.
+  List<PendingCredit> _sameKhatma(PendingCredit p) => [
+    for (final q
+        in ref.read(pendingCreditsProvider).value ?? const <PendingCredit>[])
+      if (q.khatmaUuid == p.khatmaUuid &&
+          q.sessionUuid != widget.currentSession() &&
+          !_dismissed.contains((q.sessionUuid, q.khatmaUuid)))
+        q,
+    if (!_dismissed.contains((p.sessionUuid, p.khatmaUuid))) p,
+  ];
+
+  List<PendingCredit> _dismiss(PendingCredit p) {
     _timer?.cancel();
-    setState(() => _dismissed.add((p.sessionUuid, p.khatmaUuid)));
+    final all = {
+      for (final q in _sameKhatma(p)) (q.sessionUuid, q.khatmaUuid): q,
+    }.values.toList();
+    setState(() {
+      for (final q in all) {
+        _dismissed.add((q.sessionUuid, q.khatmaUuid));
+      }
+    });
+    return all;
   }
 
   @override
@@ -317,15 +337,23 @@ class _AskCreditLineState extends ConsumerState<AskCreditLine> {
               ),
               TextButton(
                 onPressed: () {
-                  _dismiss(p);
-                  unawaited(service.declinePending(p));
+                  final all = _dismiss(p);
+                  unawaited(() async {
+                    for (final q in all) {
+                      await service.declinePending(q);
+                    }
+                  }());
                 },
                 child: Text(l.askCreditNo),
               ),
               FilledButton(
                 onPressed: () {
-                  _dismiss(p);
-                  unawaited(service.acceptPending(p));
+                  final all = _dismiss(p);
+                  unawaited(() async {
+                    for (final q in all) {
+                      await service.acceptPending(q);
+                    }
+                  }());
                 },
                 child: Text(l.askCreditCount),
               ),
