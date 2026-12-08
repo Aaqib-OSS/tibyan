@@ -15,9 +15,7 @@
       <p class="install-lead">{{ 'مصحف رقمي متكامل، غير ربحي وبلا أي إعلانات، رفيقك اليومي في التلاوة والتدبر والحفظ.' if ar else 'A complete digital mushaf, non-profit and free of ads: a daily companion for reading, reflection and memorization.' }}</p>
     </section>
 
-{% include "_feature_showcase.html" %}
-
-{% include "_app_features.html" %}
+{% include "_feature_details.html" %}
 
     <section class="install" id="editions" aria-labelledby="editions-title">
       <h2 id="editions-title">{{ 'طبعات المصحف' if ar else 'Mushaf editions' }}</h2>
@@ -31,8 +29,6 @@
         {% endfor %}
       </div>
     </section>
-
-{% include "_app_gallery.html" %}
 
     <section class="install" aria-labelledby="try-title">
       <h2 id="try-title">{{ 'جرّبه بنفسك' if ar else 'Try it yourself' }}</h2>

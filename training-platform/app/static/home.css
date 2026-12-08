@@ -29,7 +29,7 @@
 .x-reader-tools { display: flex; align-items: center; gap: 2px; }
 .x-play { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px 0 12px; border-radius: 999px; border: 1px solid var(--teal-deep); color: var(--teal-deep); font-family: var(--f-head); font-weight: 600; font-size: 0.95rem; }
 .x-play:hover { background: var(--teal-deep); color: var(--leaf); }
-.x-play svg, .x-dock-play svg, .x-stage-play svg { fill: currentColor; stroke: none; }
+.x-play svg, .x-dock-play svg { fill: currentColor; stroke: none; }
 
 .x-search { padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--rule); background: var(--paper); }
 .x-search input, .x-view-index input { width: 100%; min-height: 44px; padding: 0 14px; border: 1px solid var(--rule); border-radius: var(--r-ctl); background: var(--leaf); }
@@ -53,7 +53,6 @@
 /* the word being recited, in the same gold as its verse (only when word timings exist) */
 .x-w { border-radius: 6px; transition: background-color 120ms; }
 .x-ayah.is-playing .x-w.is-word { background: rgb(217 178 102 / 62%); box-shadow: 0 0 0 2px rgb(217 178 102 / 62%); }
-.x-stage-text .x-w.is-word { background: rgb(217 178 102 / 30%); box-shadow: 0 0 0 2px rgb(217 178 102 / 30%); color: var(--paper); }
 @media (prefers-reduced-motion: reduce) { .x-w { transition: none; } }
 /* memorize: the verse is covered, never distorted; a tap uncovers it */
 .x-reader[data-mode="memorize"] .x-ayah:not(.is-shown) { color: transparent; background: var(--sand); user-select: none; }
@@ -87,28 +86,6 @@
 .x-reader-credit { padding: 6px 16px 8px; border-top: 1px solid var(--rule); font-size: 0.74rem; color: var(--ink-2); text-align: center; }
 .x-reader-credit a { text-decoration: none; }
 .x-reader-credit a:hover { text-decoration: underline; }
-
-/* ---------- scene 2: listen ---------- */
-.x-listen { background: var(--night); color: var(--paper); padding: var(--scene) 0; }
-.x-listen-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 80px); align-items: start; }
-.x-listen h2 { color: var(--mint); }
-.x-listen-side > p { max-width: 38ch; margin-top: var(--sp-2); color: var(--sage); }
-.x-reciters { margin-top: var(--sp-4); border-bottom: 1px solid var(--rule-dark); }
-.x-reciters li { border-top: 1px solid var(--rule-dark); }
-.x-reciters button { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); width: 100%; min-height: 46px; padding: 6px 0; text-align: start; font-family: var(--f-head); font-size: 1.08rem; font-weight: 400; transition: color 160ms, padding 240ms var(--ease-out); }
-.x-reciters button:hover { color: var(--mint); padding-inline-start: 10px; }
-.x-reciters button[aria-pressed="true"] { font-weight: 700; color: var(--gold); padding-inline-start: 10px; }
-.x-reciters i { display: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.x-reciters button[aria-pressed="true"] i { display: block; }
-.x-listen .x-fine { margin-top: var(--sp-3); color: var(--sage); }
-/* the stage: the verse being recited right now, set as text on the night field */
-.x-stage { position: sticky; top: var(--sp-5); display: flex; flex-direction: column; padding-top: var(--sp-3); border-top: 1px solid var(--rule-dark); }
-.x-stage-ref { font-family: var(--f-head); font-weight: 600; font-size: var(--t-small); color: var(--gold); }
-.x-stage-text { margin-top: var(--sp-3); font-family: var(--font-quran); font-size: clamp(1.8rem, 2.9vw, 2.7rem); line-height: 2.15; color: var(--leaf); max-height: 8.8em; overflow-y: auto; }
-.x-stage-text:empty { display: none; }
-.x-stage-hint { margin-top: var(--sp-2); max-width: 30ch; font-family: var(--f-head); font-weight: 300; font-size: clamp(1.4rem, 2.2vw, 2rem); line-height: 1.6; color: rgb(246 241 232 / 46%); }
-.x-stage-play { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; margin-top: var(--sp-4); padding: 0 22px 0 16px; border-radius: 999px; background: var(--paper); color: var(--night); font-family: var(--f-head); font-weight: 600; }
-.x-stage-play:hover { background: var(--mint); }
 
 /* ---------- scene 3: the promise ---------- */
 .x-why { background: var(--sand); padding: var(--scene) 0; }
@@ -185,9 +162,7 @@
   .x-dock-vol { display: none; }
 }
 @media (max-width: 900px) {
-  .x-listen-grid, .x-why-grid, .x-get-grid, .x-help-grid { grid-template-columns: minmax(0, 1fr); }
-  .x-stage { position: static; order: -1; }
-  .x-listen-grid { gap: var(--sp-5); }
+  .x-why-grid, .x-get-grid, .x-help-grid { grid-template-columns: minmax(0, 1fr); }
 }
 /* ---------- phone: the pane becomes a sheet over the page ---------- */
 @media (max-width: 720px) {
@@ -213,3 +188,54 @@
   .x-dock-pick select { width: 100%; max-width: none; }
   .x.has-dock .launch-footer { padding-bottom: 170px; }
 }
+
+/* Playback controls and the current verse sit under the reader. */
+.concept-reader {
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-panel);
+  background: var(--leaf);
+  box-shadow: 0 24px 50px -35px #2e3028;
+}
+.concept-reader .x-reader {
+  height: clamp(335px, 49svh, 438px);
+  border: 0;
+  border-radius: var(--r-panel) var(--r-panel) 0 0;
+  box-shadow: none;
+}
+.concept-reader .x-reader-tools .x-play { display: none; }
+.concept-listen { padding: 16px 20px; background: #eae2d1; border-radius: 0 0 var(--r-panel) var(--r-panel); }
+.concept-playback { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.concept-playback h2 { color: var(--teal-deep); font-size: clamp(1.05rem, 2vw, 1.35rem); }
+.concept-playback p { font-size: var(--t-small); color: var(--ink-2); }
+.concept-playback .x-play { flex-shrink: 0; min-height: 44px; padding-inline: 14px; background: var(--teal-deep); color: var(--leaf); }
+.concept-playback .x-play span { display: inline; }
+.concept-reciter { border-top: 1px solid var(--rule); margin-top: 12px; }
+.concept-reciter summary { min-height: 44px; padding-block: 9px; color: var(--teal-deep); cursor: pointer; font-weight: 600; }
+.concept-reciters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; }
+.concept-reciters button { min-height: 44px; padding-inline: 8px; text-align: start; width: 100%; }
+.concept-reciters button:hover, .concept-reciters button[aria-pressed="true"] { background: var(--leaf); color: var(--teal-deep); }
+.concept-credit { color: var(--ink-2); font-size: var(--t-small); margin-top: 8px; }
+.concept-now { padding: 10px 12px 0; border-top: 1px solid var(--rule); }
+.concept-now:has([data-stage-text]:empty) { display: none; }
+.concept-now [data-stage-ref] { font-size: var(--t-small); color: var(--teal-deep); }
+.concept-now [data-stage-text] { font-family: var(--font-quran); font-size: 1.45rem; line-height: 1.9; }
+@media (max-width: 600px) {
+  .concept-listen { padding-inline: 12px; }
+  .concept-now { padding-inline: 0; }
+}
+.concept-reader .x-page, .concept-reader .x-surahs {
+  scrollbar-width: thin;
+  scrollbar-color: #a49b88 transparent;
+}
+@media (min-width: 721px) {
+  .concept-reader .x-reader { height: clamp(410px, 55svh, 480px); }
+  .concept-reader .x-reader-body { grid-template-columns: minmax(0, 1fr) minmax(145px, 30%); }
+}
+
+/* Store glyphs share the source used by the dedicated download page. */
+.x-store-primary { flex-direction: row; align-items: center; gap: 14px; }
+.x-store-primary span { display: grid; gap: 2px; }
+.x-store-primary svg, .x-stores b svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.x-store-primary svg .glyph, .x-stores svg .glyph { fill: currentColor; stroke: none; }
+.x-stores b { display: inline-flex; align-items: center; gap: 10px; }

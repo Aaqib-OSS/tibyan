@@ -1,0 +1,11 @@
+{% macro store_icon(os, key=none) -%}
+{% set icons = {
+  'android': '<rect x="6" y="9" width="12" height="10" rx="2"/><path d="M6 9a6 6 0 0 1 12 0M8.5 4.5 7.5 3m8 1.5 1-1.5M9.5 7v.01m5-.01v.01M3.5 11v5m17-5v5M9.5 19v2.5m5-2.5v2.5"/>',
+  'ios': '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  'macos': '<path class="glyph" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/>',
+  'windows': '<path class="glyph" d="M2 3.5h9.5v8H2zM12.5 3.5H22v8h-9.5zM2 12.5h9.5v8H2zM12.5 12.5H22v8h-9.5z"/>',
+  'huawei': '<ellipse class="glyph" cx="12" cy="12" rx="1.7" ry="6" transform="rotate(-70 12 19)"/><ellipse class="glyph" cx="12" cy="12" rx="1.7" ry="6" transform="rotate(-50 12 19)"/><ellipse class="glyph" cx="12" cy="12" rx="1.7" ry="6" transform="rotate(-30 12 19)"/><ellipse class="glyph" cx="12" cy="12" rx="1.7" ry="6" transform="rotate(-10 12 19)"/><ellipse class="glyph" cx="12" cy="12" rx="1.7" ry="6" transform="rotate(10 12 19)"/><ellipse class="glyph" cx="12" cy="12" rx="1.7" ry="6" transform="rotate(30 12 19)"/><ellipse class="glyph" cx="12" cy="12" rx="1.7" ry="6" transform="rotate(50 12 19)"/><ellipse class="glyph" cx="12" cy="12" rx="1.7" ry="6" transform="rotate(70 12 19)"/>',
+  'linux': '<path d="M4 6.5 9 12l-5 5.5M12 18h8"/>',
+} %}
+<svg viewBox="0 0 24 24" aria-hidden="true">{{ icons['huawei' if key == 'appgallery' else os]|safe }}</svg>
+{%- endmacro %}
