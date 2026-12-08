@@ -16,6 +16,7 @@ import 'package:tibyan/features/prayer/prayer_providers.dart';
 import 'package:tibyan/features/prayer/services/prayer_alarms.dart';
 import 'package:tibyan/features/prayer/services/prayer_native.dart';
 import 'package:tibyan/features/prayer/services/prayer_runtime.dart';
+import 'package:tibyan/features/settings/settings_screen.dart';
 import 'package:tibyan/l10n/app_localizations.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 
@@ -148,6 +149,33 @@ void main() {
     );
     expect(icon.width, greaterThanOrEqualTo(48));
     expect(icon.height, greaterThanOrEqualTo(48));
+  });
+
+  testWidgets('the settings cards unfold into the full adhan and adhkar '
+      'settings, and the search opens them', (tester) async {
+    final (container, _) = await setUpScreen(tester, const SettingsScreen());
+    expect(find.text('إعدادات الأذان'), findsOneWidget);
+    expect(find.text('إعدادات الأذكار'), findsOneWidget);
+    expect(find.byKey(const ValueKey('prayer-enabled')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('settings-card.adhan')));
+    await settle(tester);
+    // The same controls as «إعدادات المواقيت», working.
+    expect(find.byKey(const ValueKey('prayer-dua')), findsOneWidget);
+    final shuruq = find.byKey(const ValueKey('prayer-shuruq'));
+    await tester.ensureVisible(shuruq);
+    await settle(tester);
+    await tester.tap(shuruq);
+    await settle(tester);
+    expect(container.read(prayerSettingsProvider).shuruqAlert, isTrue);
+    await tester.enterText(
+      find.byKey(const ValueKey('settings-search')),
+      'أذكار المساء',
+    );
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('settings-hit.adhkarSettings')));
+    await settle(tester);
+    expect(find.byKey(const ValueKey('adhkar-evening')), findsOneWidget);
+    expect(find.byKey(const ValueKey('prayer-dua')), findsNothing);
   });
 
   testWidgets('settings: the dua is off by default; extras switch on', (

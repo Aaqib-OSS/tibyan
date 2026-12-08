@@ -385,6 +385,20 @@ final Map<SettingsSection, List<SettingsGroup>> settingsCatalog = {
         keywords: 'تسميع تلاوة خطأ صرامة اهتزاز recitation check strictness',
       ),
       SettingEntry(
+        'adhanSettings',
+        (l) => l.adhanSettingsCard,
+        _none,
+        keywords: 'أذان الأذان مؤذن المؤذن مواقيت الصلاة تنبيه طريقة الحساب العصر الهجري الشروق الضحى رمضان الإمساك الإفطار الدعاء بعد الأذان شاشة الأذان صوت الأذان المدينة الموقع adhan azan muezzin prayer times alert calculation method asr hijri sunrise duha ramadan suhoor iftar dua volume city location',
+        link: '/settings?card=adhan',
+      ),
+      SettingEntry(
+        'adhkarSettings',
+        (l) => l.adhkarSettingsTitle,
+        _none,
+        keywords: 'أذكار الأذكار الصباح المساء تذكير الصلاة على النبي صلاة على النبي المنشاوي adhkar azkar morning evening reminder salawat minshawi',
+        link: '/settings?card=adhkar',
+      ),
+      SettingEntry(
         'tasmeeModel',
         (l) => l.tasmeeModelTitle,
         _none,

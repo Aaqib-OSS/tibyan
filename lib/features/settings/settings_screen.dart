@@ -7,6 +7,8 @@ import '../../core/theme/interface_style.dart';
 import '../../core/ui/look_kit.dart';
 import '../../core/ui/look_tile.dart';
 import '../../l10n/app_localizations.dart';
+import '../adhkar/presentation/adhkar_settings_screen.dart';
+import '../prayer/presentation/prayer_settings_screen.dart';
 import 'settings_catalog.dart';
 import '../../core/ui/responsive.dart';
 
@@ -25,6 +27,30 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _query = TextEditingController();
+
+  /// The open settings card («adhan» or «adhkar»), if any.
+  String? _card;
+  bool _cardFromLink = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_cardFromLink) return;
+    _cardFromLink = true;
+    // `/settings?card=adhan`: a search hit or a link opens that card.
+    final card = GoRouter.maybeOf(context)
+        ?.routeInformationProvider
+        .value
+        .uri
+        .queryParameters['card'];
+    if (settingsCards.contains(card)) _card = card;
+  }
+
+  void _openCard(String card) {
+    FocusScope.of(context).unfocus();
+    _query.clear();
+    setState(() => _card = card);
+  }
 
   @override
   void initState() {
@@ -94,9 +120,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           slivers: [
                             if (query.isEmpty) ...[
                               const _DownloadsCard(),
+                              for (final card in settingsCards)
+                                _SettingsCard(
+                                  card: card,
+                                  open: _card == card,
+                                  onToggle: () => setState(
+                                    () => _card = _card == card ? null : card,
+                                  ),
+                                ),
                               const _Grid(),
                             ] else
-                              _Results(query: query),
+                              _Results(query: query, onCard: _openCard),
                           ],
                         ),
                       ),
@@ -113,9 +147,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 }
 
 class _Results extends StatelessWidget {
-  const _Results({required this.query});
+  const _Results({required this.query, required this.onCard});
 
   final String query;
+  final ValueChanged<String> onCard;
 
   @override
   Widget build(BuildContext context) {
@@ -155,7 +190,14 @@ class _Results extends StatelessWidget {
                 trailing: Icon(Icons.chevron_right, color: look.sub),
                 onTap: () {
                   FocusScope.of(context).unfocus();
-                  if (e.link case final link?) {
+                  final card = e.link == null
+                      ? null
+                      : Uri.parse(e.link!).queryParameters['card'];
+                  if (e.link != null &&
+                      Uri.parse(e.link!).path == '/settings' &&
+                      card != null) {
+                    onCard(card);
+                  } else if (e.link case final link?) {
                     context.push(link);
                   } else {
                     context.go('${section.location}?focus=${e.id}');
@@ -284,6 +326,88 @@ class _DownloadsCard extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The cards on the settings screen that hold a whole settings screen.
+const settingsCards = ['adhan', 'adhkar'];
+
+/// «إعدادات الأذان» / «إعدادات الأذكار»: a card that unfolds into every
+/// control of [PrayerSettingsScreen] / [AdhkarSettingsScreen] (the same
+/// widgets, embedded), so they are found from the settings too.
+class _SettingsCard extends StatelessWidget {
+  const _SettingsCard({
+    required this.card,
+    required this.open,
+    required this.onToggle,
+  });
+
+  final String card;
+  final bool open;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final look = context.look;
+    final radius = BorderRadius.circular(look.radius);
+    final adhan = card == 'adhan';
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      sliver: SliverToBoxAdapter(
+        child: Material(
+          color: look.surface,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: radius,
+            side: BorderSide(color: look.line),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                expanded: open,
+                child: InkWell(
+                  key: ValueKey('settings-card.$card'),
+                  onTap: onToggle,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Icon(
+                          adhan
+                              ? Icons.notifications_active_outlined
+                              : Icons.wb_twilight_outlined,
+                          color: look.goldText,
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            adhan ? l.adhanSettingsCard : l.adhkarSettingsTitle,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          open ? Icons.expand_less : Icons.expand_more,
+                          color: look.sub,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (open)
+                adhan
+                    ? const PrayerSettingsScreen(embedded: true)
+                    : const AdhkarSettingsScreen(embedded: true),
+            ],
           ),
         ),
       ),

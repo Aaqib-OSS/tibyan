@@ -10,6 +10,7 @@ import 'package:tibyan/core/theme/theme_tokens.dart';
 import 'package:tibyan/core/ui/look_kit.dart';
 import 'package:tibyan/features/prayer/domain/prayer_settings.dart';
 import 'package:tibyan/features/prayer/presentation/adhan_screen.dart';
+import 'package:tibyan/features/settings/settings_screen.dart';
 import 'package:tibyan/features/prayer/prayer_providers.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 
@@ -110,5 +111,31 @@ void main() {
       ),
       prefs: prayerPrefs,
     );
+  }, skip: !run);
+
+  testWidgets('render: settings cards', (tester) async {
+    await loadFonts(tester);
+    for (final night in [false, true]) {
+      final tag = night ? 'dark' : 'light';
+      await shot(
+        tester,
+        'settings-cards-$tag',
+        const SettingsScreen(),
+        night: night,
+        prefs: prayerPrefs,
+      );
+      for (final card in ['adhan', 'adhkar']) {
+        await shot(
+          tester,
+          'settings-$card-open-$tag',
+          const SettingsScreen(),
+          night: night,
+          prefs: prayerPrefs,
+          then: () async {
+            await tester.tap(find.byKey(ValueKey('settings-card.$card')));
+          },
+        );
+      }
+    }
   }, skip: !run);
 }
