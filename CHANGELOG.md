@@ -6,6 +6,11 @@ All notable changes to Tibyan are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-08
+
+### Fixed
+- Khatma: the «أتُحتسب لها؟» line at the foot of the reader answers every reading session the khatma is waiting on, so «احتسب» and «لا» now close it at once instead of showing the same line again for each older session.
+
 ## [1.0.5] (build 69) - 2026-12-07
 
 ### Fixed
@@ -612,7 +617,8 @@ Phase 0: foundation. No Quran or religious text appears in this release.
 4. Switch the language to English and back to Arabic; the layout should flip direction.
 5. Close and reopen the app: every choice should be kept.
 
-[Unreleased]: https://github.com/helalrules7/tibyan/compare/v1.0.5...HEAD
+[Unreleased]: https://github.com/helalrules7/tibyan/compare/v1.0.6...HEAD
+[1.0.6]: https://github.com/helalrules7/tibyan/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/helalrules7/tibyan/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/helalrules7/tibyan/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/helalrules7/tibyan/compare/v1.0.2...v1.0.3
