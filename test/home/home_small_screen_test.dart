@@ -148,4 +148,51 @@ void main() {
       }
     }
   }
+
+  testWidgets('the phone bar stays pinned, gets a shadow and shrinks once '
+      'scrolled; at once with reduce motion', (tester) async {
+    for (final still in [false, true]) {
+      await tester.pumpWidget(const SizedBox());
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: still);
+      await pump(
+        tester,
+        size: const Size(390, 844),
+        scale: 1,
+        style: InterfaceStyle.handasi,
+        elderly: false,
+        english: false,
+      );
+      final bar = find.byKey(const ValueKey('home-top-bar'));
+      final top = tester.getRect(bar);
+      expect(top.height, closeTo(72, 1)); // 60 + its padding
+      BoxDecoration deco() =>
+          tester.widget<DecoratedBox>(bar).decoration as BoxDecoration;
+      expect(deco().boxShadow, isEmpty);
+      final list = find
+          .descendant(
+            of: find.byType(PinnedHomeBar),
+            matching: find.byType(ListView),
+          )
+          .first;
+      final pos = tester
+          .state<ScrollableState>(
+            find.descendant(of: list, matching: find.byType(Scrollable)).first,
+          )
+          .position;
+      // (A first-use sheet covers the page here: scrolled directly.)
+      pos.jumpTo(300);
+      await tester.pump();
+      if (!still) await tester.pump(const Duration(milliseconds: 300));
+      final scrolled = tester.getRect(bar);
+      expect(scrolled.top, top.top);
+      expect(scrolled.height, closeTo(50, 1)); // 46 + its padding
+      expect(deco().boxShadow, isNotEmpty);
+      expect(
+        tester.widget<IconButton>(find.byType(IconButton).first).iconSize,
+        20,
+      );
+    }
+    tester.platformDispatcher.clearAccessibilityFeaturesTestValue();
+  });
 }

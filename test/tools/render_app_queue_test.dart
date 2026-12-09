@@ -15,6 +15,11 @@ import 'package:tibyan/features/settings/settings_screen.dart';
 import 'package:tibyan/features/prayer/presentation/prayer_settings_screen.dart';
 import 'package:tibyan/features/prayer/services/prayer_native.dart';
 import 'package:tibyan/features/prayer/services/prayer_runtime.dart';
+import 'package:tibyan/features/hifz/hifz_providers.dart';
+import 'package:tibyan/features/home/home_screen.dart';
+import 'package:tibyan/features/home/whats_new.dart';
+import 'package:tibyan/features/khatma/khatma_providers.dart';
+import 'package:tibyan/features/mushaf/mushaf_providers.dart';
 import 'package:tibyan/features/prayer/prayer_providers.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 
@@ -58,13 +63,19 @@ void main() {
     Widget screen, {
     bool night = false,
     Map<String, Object> prefs = const {},
+    List overrides = const [],
     Future<void> Function()? then,
   }) async {
     tester.view
       ..physicalSize = phone
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final container = await tasmeeContainer(tester, data, prefs: prefs);
+    final container = await tasmeeContainer(
+      tester,
+      data,
+      prefs: prefs,
+      overrides: overrides,
+    );
     final key = GlobalKey();
     await tester.pumpWidget(
       tasmeeApp(
@@ -138,6 +149,52 @@ void main() {
           then: () async {
             await tester.tap(find.byKey(ValueKey('settings-card.$card')));
           },
+        );
+      }
+    }
+  }, skip: !run);
+
+  final homeOverrides = [
+    khatmaStatusProvider.overrideWith((ref) async => null),
+    srsItemsProvider.overrideWith((ref) => Stream.value(const [])),
+    journeyProvider.overrideWithValue((memorized: 0, mastered: 0)),
+    juzLadderProvider.overrideWithValue((
+      memorized: List.filled(30, 0.0),
+      mastered: List.filled(30, 0.0),
+    )),
+    bookmarkSetsProvider.overrideWith((ref) => Stream.value(const [])),
+  ];
+  final homePrefs = <String, Object>{
+    whatsNewSeenKey: whatsNewId,
+    'crash.consentAsked': true,
+    'settings.interfaceStyle': 'handasi',
+    ...prayerPrefs,
+  };
+
+  testWidgets('render: the pinned home bar', (tester) async {
+    await loadFonts(tester);
+    for (final night in [false, true]) {
+      final tag = night ? 'dark' : 'light';
+      for (final scrolled in [false, true]) {
+        await shot(
+          tester,
+          'home-bar-${scrolled ? 'scrolled' : 'top'}-$tag',
+          const HomeScreen(),
+          night: night,
+          prefs: homePrefs,
+          overrides: homeOverrides,
+          then: scrolled
+              ? () async {
+                  final list = find
+                      .descendant(
+                        of: find.byType(PinnedHomeBar),
+                        matching: find.byType(Scrollable),
+                      )
+                      .first;
+                  tester.state<ScrollableState>(list).position.jumpTo(420);
+                  await tester.pump(const Duration(milliseconds: 300));
+                }
+              : null,
         );
       }
     }

@@ -277,20 +277,22 @@ class HomeScreen extends ConsumerWidget {
                 constraints: const BoxConstraints(
                   maxWidth: 600, // the tiles grid is tuned to this width
                 ),
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                  children: [
-                    const _TopBar(),
-                    const SizedBox(height: 12),
-                    hero(),
-                    if (today != null) ...[const SizedBox(height: 16), today],
-                    const SizedBox(height: 16),
-                    journey,
-                    const SizedBox(height: 16),
-                    const _Depth(radius: 18, child: NextPrayerCard()),
-                    const SizedBox(height: 24),
-                    medallions,
-                  ],
+                child: PinnedHomeBar(
+                  bar: (compact) => _TopBar(compact: compact),
+                  list: (controller) => ListView(
+                    controller: controller,
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                    children: [
+                      hero(),
+                      if (today != null) ...[const SizedBox(height: 16), today],
+                      const SizedBox(height: 16),
+                      journey,
+                      const SizedBox(height: 16),
+                      const _Depth(radius: 18, child: NextPrayerCard()),
+                      const SizedBox(height: 24),
+                      medallions,
+                    ],
+                  ),
                 ),
               ),
             );
@@ -378,13 +380,19 @@ class _RenderMeasured extends RenderProxyBox {
 
 /// The brand and the search and settings buttons.
 class _TopBar extends StatelessWidget {
-  const _TopBar();
+  const _TopBar({this.compact = 0});
+
+  /// 0 at the top of the page; 1 once scrolled (pinned, smaller).
+  final double compact;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final look = context.look;
     final wide = isWide(context);
+    // 60 → 46 high, icons 24 → 20, the wordmark with them.
+    final k = 1 - compact * (14 / 60);
+    final iconSize = 24 - 4 * compact;
     final Widget brand = switch (look.style) {
       InterfaceStyle.makhtuta => Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
@@ -413,7 +421,7 @@ class _TopBar extends StatelessWidget {
       InterfaceStyle.layli => TibyanWordmark(color: look.goldText, height: 46),
     };
     return SizedBox(
-      height: 60,
+      height: 60 * k,
       child: Row(
         children: [
           if (wide)
@@ -429,16 +437,22 @@ class _TopBar extends StatelessWidget {
               ),
             )
           else ...[
-            brand,
+            Transform.scale(
+              scale: k,
+              alignment: AlignmentDirectional.centerStart,
+              child: brand,
+            ),
             const Spacer(),
           ],
           IconButton(
             tooltip: l.sectionSearch,
+            iconSize: iconSize,
             onPressed: () => context.go('/search'),
             icon: Icon(Icons.search, color: look.ink),
           ),
           IconButton(
             tooltip: l.openSettings,
+            iconSize: iconSize,
             onPressed: () => context.go('/settings'),
             icon: Icon(Icons.tune, color: look.ink),
           ),
@@ -1234,4 +1248,74 @@ class _Depth extends StatelessWidget {
     ),
     child: RepaintBoundary(child: child),
   );
+}
+
+/// The phone home: [bar] pinned above the scrolling [list]. Once the page
+/// scrolls the bar gets a light shadow and grows compact (60 → 46 px,
+/// smaller icons); with reduce motion it changes at once.
+class PinnedHomeBar extends StatefulWidget {
+  const PinnedHomeBar({super.key, required this.bar, required this.list});
+
+  final Widget Function(double compact) bar;
+  final Widget Function(ScrollController controller) list;
+
+  @override
+  State<PinnedHomeBar> createState() => _PinnedHomeBarState();
+}
+
+class _PinnedHomeBarState extends State<PinnedHomeBar> {
+  final _controller = ScrollController();
+  bool _scrolled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(() {
+      final scrolled = _controller.hasClients && _controller.offset > 4;
+      if (scrolled != _scrolled) setState(() => _scrolled = scrolled);
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    final ground = Theme.of(context).scaffoldBackgroundColor;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Column(
+      children: [
+        TweenAnimationBuilder<double>(
+          tween: Tween(end: _scrolled ? 1 : 0),
+          duration: still ? Duration.zero : const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          builder: (context, t, _) => DecoratedBox(
+            key: const ValueKey('home-top-bar'),
+            decoration: BoxDecoration(
+              color: Color.lerp(ground.withValues(alpha: 0), ground, t),
+              boxShadow: [
+                if (t > 0)
+                  BoxShadow(
+                    color: Colors.black.withValues(
+                      alpha: (dark ? .35 : .08) * t,
+                    ),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
+              ],
+            ),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(16, 8 - 6 * t, 16, 4 - 2 * t),
+              child: widget.bar(t),
+            ),
+          ),
+        ),
+        Expanded(child: widget.list(_controller)),
+      ],
+    );
+  }
 }
