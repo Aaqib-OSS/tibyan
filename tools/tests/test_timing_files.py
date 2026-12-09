@@ -151,24 +151,45 @@ class ContentDbTest(unittest.TestCase):
     def tearDown(self):
         self.db.close()
 
+    def shipped_words(self, reciter_id):
+        packs = list((TOOLS.parent / 'data' / 'word_timing_packs').glob(
+            f'words-{reciter_id}-*.json.gz'))
+        self.assertLessEqual(len(packs), 1, reciter_id)
+        embedded = self.db.execute(
+            'SELECT * FROM word_timing WHERE reciter = ? ORDER BY surah, ayah, word',
+            (reciter_id,)).fetchall()
+        if not packs:
+            return embedded
+        self.assertEqual(embedded, [], reciter_id)
+        with gzip.open(packs[0], 'rt', encoding='utf-8') as stream:
+            pack = json.load(stream)
+        self.assertEqual(pack['reciter_id'], reciter_id)
+        return sorted(
+            (reciter_id, int(surah), ayah, word, start, end)
+            for surah, verses in pack['surahs'].items()
+            for ayah, _, _, words in verses
+            for word, start, end in words
+        )
+
     def test_rows_are_identical(self):
         for slug, r in tf.published().items():
             ayahs, words = tf.reciter_rows(slug, r['id'])
             db_ayahs = self.db.execute('SELECT * FROM ayah_timing WHERE reciter = ? ORDER BY surah, ayah',
                                        (r['id'],)).fetchall()
-            db_words = self.db.execute('SELECT * FROM word_timing WHERE reciter = ? ORDER BY surah, ayah, word',
-                                       (r['id'],)).fetchall()
             self.assertEqual(sorted(ayahs), db_ayahs, slug)
-            self.assertEqual(sorted(words), db_words, slug)
+            self.assertEqual(sorted(words), self.shipped_words(r['id']), slug)
 
     def test_apply_keeps_the_rows(self):
         mem = sqlite3.connect(':memory:')
         self.db.backup(mem)
-        before = mem.execute('SELECT COUNT(*), SUM(start_ms), SUM(end_ms) FROM word_timing').fetchone()
         done = tf.apply(mem)
         self.assertIn('sudais', done)
-        after = mem.execute('SELECT COUNT(*), SUM(start_ms), SUM(end_ms) FROM word_timing').fetchone()
-        self.assertEqual(before, after)
+        for slug in done:
+            reciter_id = tf.published()[slug]['id']
+            applied = mem.execute(
+                'SELECT * FROM word_timing WHERE reciter = ? ORDER BY surah, ayah, word',
+                (reciter_id,)).fetchall()
+            self.assertEqual(self.shipped_words(reciter_id), applied, slug)
         version = mem.execute("SELECT value FROM meta WHERE key = 'timing_version:sudais'").fetchone()
         self.assertIsNotNone(version)
         mem.close()
