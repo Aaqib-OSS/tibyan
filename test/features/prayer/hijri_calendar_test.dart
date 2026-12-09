@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:tibyan/features/home/hijri_chip.dart';
+import 'package:tibyan/features/home/occasion_icons.dart';
 import 'package:tibyan/core/ui/look_kit.dart';
 import 'package:tibyan/features/khatma/services/reminder_scheduler.dart';
+import 'package:tibyan/features/prayer/domain/countdown_occasions.dart';
 import 'package:tibyan/features/prayer/domain/hijri_occasions.dart';
 import 'package:tibyan/features/prayer/domain/prayer_calc.dart';
 import 'package:tibyan/features/prayer/domain/prayer_settings.dart';
@@ -38,6 +43,33 @@ void main() {
       expect(shiftMonth((year: 1448, month: 1), -1), (year: 1447, month: 12));
       final l = hijriMonthLength((year: 1448, month: 3));
       expect(l, inInclusiveRange(29, 30));
+    });
+
+    test('calendar marks: Eid wins, Arafah over the first ten, ranges', () {
+      expect(occasionMarkOn(10, 1), CountdownOccasion.eidFitr);
+      expect(occasionMarkOn(10, 3), CountdownOccasion.eidFitr);
+      expect(occasionMarkOn(10, 4), CountdownOccasion.shawwalSix);
+      expect(occasionMarkOn(12, 9), CountdownOccasion.arafah);
+      expect(occasionMarkOn(12, 10), CountdownOccasion.eidAdha);
+      expect(occasionMarkOn(12, 13), CountdownOccasion.eidAdha);
+      expect(occasionMarkOn(12, 14), isNull);
+      expect(occasionMarkOn(12, 5), CountdownOccasion.firstTen);
+      expect(occasionMarkOn(9, 30), CountdownOccasion.lastTen);
+      expect(occasionMarkOn(7, 27), CountdownOccasion.isra);
+      expect(occasionMarkOn(8, 15), CountdownOccasion.qiblaChange);
+      for (final (m, d) in [
+        (10, 1),
+        (10, 7),
+        (12, 1),
+        (12, 13),
+        (9, 21),
+        (9, 30),
+      ]) {
+        expect(inOccasionRange(m, d), isTrue, reason: '$m/$d');
+      }
+      for (final (m, d) in [(10, 8), (12, 14), (9, 20), (7, 27), (1, 10)]) {
+        expect(inOccasionRange(m, d), isFalse, reason: '$m/$d');
+      }
     });
 
     test('occasion days', () {
@@ -118,7 +150,11 @@ void main() {
     });
     tearDownAll(() => data.close());
 
-    Future<void> pump(WidgetTester tester, {double textScale = 1}) async {
+    Future<void> pump(
+      WidgetTester tester, {
+      double textScale = 1,
+      DateTime? now,
+    }) async {
       tester.view
         ..physicalSize = const Size(390, 1800)
         ..devicePixelRatio = 1;
@@ -135,7 +171,9 @@ void main() {
         tasmeeApp(
           container,
           LookTheme(
-            child: HijriCalendarScreen(now: DateTime.utc(2026, 11, 22, 10)),
+            child: HijriCalendarScreen(
+              now: now ?? DateTime.utc(2026, 11, 22, 10),
+            ),
           ),
           theme: tasmeeTheme(container),
         ),
@@ -164,6 +202,133 @@ void main() {
       await tester.ensureVisible(sw);
       await settle(tester);
       expect(tester.widget<SwitchListTile>(sw).value, isFalse);
+
+      final row = find.byKey(const ValueKey('occasion-ramadanStart'));
+      final icon = find.descendant(
+        of: row,
+        matching: find.byType(OccasionIcon),
+      );
+      expect(
+        tester.widget<OccasionIcon>(icon).occasion,
+        CountdownOccasion.ramadan,
+      );
+      final labels = find.descendant(of: row, matching: find.byType(Text));
+      expect(labels, findsNWidgets(3));
+      final right = tester.getTopRight(labels.first).dx;
+      for (var i = 1; i < 3; i++) {
+        expect(tester.getTopRight(labels.at(i)).dx, right);
+      }
+    });
+
+    testWidgets('all six weeks of Dhu al-Hijjah fit above the occasions', (
+      tester,
+    ) async {
+      final date = gregorianOf(1448, 12, 1, 0);
+      for (final scale in [1.0, 2.0]) {
+        await tester.pumpWidget(const SizedBox());
+        await pump(
+          tester,
+          now: DateTime.utc(date.year, date.month, date.day, 10),
+          textScale: scale,
+        );
+        final day = hijriMonthLength((year: 1448, month: 12));
+        final lastDay = find.byKey(ValueKey('hijri-day-$day'));
+        final pager = find.byType(PageView);
+        expect(lastDay, findsOneWidget);
+        expect(
+          tester.getRect(lastDay).bottom,
+          lessThanOrEqualTo(tester.getRect(pager).bottom),
+        );
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    testWidgets('Shawwal: Eid days are dark patterned ranges with the Eid '
+        'mark; the six continue as a range; a tap names the day', (
+      tester,
+    ) async {
+      final shawwal1 = gregorianOf(1448, 10, 1, 0);
+      await pump(
+        tester,
+        now: DateTime.utc(shawwal1.year, shawwal1.month, shawwal1.day, 10),
+      );
+      for (final d in [1, 2, 3, 4, 7]) {
+        expect(
+          find.byKey(ValueKey('hijri-range-$d')),
+          findsOneWidget,
+          reason: '$d',
+        );
+        expect(
+          find.byKey(ValueKey('hijri-mark-$d')),
+          findsOneWidget,
+          reason: '$d',
+        );
+      }
+      expect(find.byKey(const ValueKey('hijri-range-8')), findsNothing);
+      expect(find.byKey(const ValueKey('hijri-mark-8')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('hijri-day-2')));
+      await tester.pump();
+      // Eid wins where it overlaps the six of Shawwal.
+      expect(find.text('عيد الفطر'), findsWidgets);
+      expect(find.byKey(const ValueKey('hijri-day-name')), findsOneWidget);
+    });
+
+    testWidgets('the chip opens the calendar over home, with back; '
+        '«اليوم: الإسراء والمعراج» on its day', (tester) async {
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final container = await tasmeeContainer(
+        tester,
+        data,
+        prefs: {
+          prayerSettingsKey: const PrayerSettings(
+            enabled: true,
+            place: cairo,
+          ).encode(),
+        },
+      );
+      final isra = gregorianOf(1448, 7, 27, 0);
+      final now = DateTime.utc(isra.year, isra.month, isra.day, 10);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(
+              body: Center(child: HijriChip(now: now)),
+            ),
+          ),
+          GoRoute(
+            path: hijriCalendarLocation,
+            builder: (_, _) => HijriCalendarScreen(now: now),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: const Locale('ar'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: tasmeeTheme(container),
+            builder: (context, child) => LookTheme(child: child!),
+          ),
+        ),
+      );
+      await settle(tester);
+      expect(find.text('اليوم: الإسراء والمعراج'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('hijri-chip')));
+      await settle(tester);
+      expect(find.byType(HijriCalendarScreen), findsOneWidget);
+      expect(find.byKey(const ValueKey('hijri-mark-27')), findsOneWidget);
+      expect(router.canPop(), isTrue);
+      router.pop();
+      await settle(tester);
+      expect(find.byKey(const ValueKey('hijri-chip')), findsOneWidget);
     });
 
     testWidgets('fits at 200% text with 48dp controls', (tester) async {

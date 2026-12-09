@@ -452,7 +452,8 @@ class PrayerAlarms {
         final sound = await _salawatAppleSound();
         final darwin = DarwinNotificationDetails(
           sound: sound,
-          presentSound: sound != null,
+          // The in-app cue plays while iOS is in the foreground.
+          presentSound: false,
         );
         try {
           await fln.zonedSchedule(

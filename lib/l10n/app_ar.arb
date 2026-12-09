@@ -4089,6 +4089,8 @@
       }
     }
   },
+  "iconsSourceTitle": "أيقونات المناسبات",
+  "iconsSourceBody": "علامات المناسبات مرسومة على نمط Tabler Icons ‏(tabler.io/icons) ومن عناصره، برخصة MIT.",
   "citiesSourceTitle": "قائمة المدن",
   "citiesSourceBody": "GeoNames (geonames.org)، تحت رخصة المشاع الإبداعي CC BY 4.0.",
   "adhanTest": "جرّب الأذان",
@@ -4120,6 +4122,17 @@
   },
   "occasionsTitle": "المناسبات",
   "occasionNext": "المناسبة القادمة",
+  "occasionRamadan": "رمضان",
+  "occasionFirstTen": "العشر الأوائل من ذي الحجة",
+  "occasionIsra": "الإسراء والمعراج",
+  "occasionQiblaChange": "تحويل القبلة",
+  "occasionShawwalSix": "الست من شوال",
+  "occasionTodayLabel": "اليوم: {name}",
+  "@occasionTodayLabel": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
   "occasionNewYear": "رأس السنة الهجرية",
   "occasionAshura": "عاشوراء",
   "occasionRamadanStart": "أول رمضان",

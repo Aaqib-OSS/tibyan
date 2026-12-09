@@ -31,6 +31,7 @@ import '../mushaf/presentation/mushaf_screen.dart';
 import '../mushaf/presentation/widgets/illuminated_frame.dart';
 import '../tasmee/presentation/tasmee_setup_screen.dart' show showTasmeeSetup;
 import 'back_twice_to_exit.dart';
+import 'hijri_chip.dart';
 import 'next_prayer_card.dart';
 import 'whats_new.dart';
 import '../adhkar/presentation/adhkar_screen.dart' show adhkarLocation;
@@ -390,6 +391,7 @@ class _TopBar extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final look = context.look;
     final wide = isWide(context);
+    final centered = wide || isDesktopPlatform;
     // 60 → 46 high, icons 24 → 20, the wordmark with them.
     final k = 1 - compact * (14 / 60);
     final iconSize = 24 - 4 * compact;
@@ -420,42 +422,65 @@ class _TopBar extends StatelessWidget {
       ),
       InterfaceStyle.layli => TibyanWordmark(color: look.goldText, height: 46),
     };
+    final actions = [
+      IconButton(
+        tooltip: l.sectionSearch,
+        iconSize: iconSize,
+        onPressed: () => context.go('/search'),
+        icon: Icon(Icons.search, color: look.ink),
+      ),
+      IconButton(
+        tooltip: l.openSettings,
+        iconSize: iconSize,
+        onPressed: () => context.go('/settings'),
+        icon: Icon(Icons.tune, color: look.ink),
+      ),
+    ];
+    final chip = Align(child: HijriChip(compact: compact > .5));
     return SizedBox(
+      key: centered ? const ValueKey('home-wide-top-bar') : null,
       height: 60 * k,
       child: Row(
         children: [
-          if (wide)
+          if (centered) ...[
             Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  l.appTagline,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: lookTitleStyle(context, size: 22 * _scale(context)),
-                ),
+              child: wide
+                  ? Semantics(
+                      header: true,
+                      child: Text(
+                        l.appTagline,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: lookTitleStyle(
+                          context,
+                          size: 22 * _scale(context),
+                        ),
+                      ),
+                    )
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: brand,
+                    ),
+            ),
+            Expanded(flex: 2, child: chip),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: Row(mainAxisSize: MainAxisSize.min, children: actions),
               ),
-            )
-          else ...[
+            ),
+          ] else ...[
             Transform.scale(
               scale: k,
               alignment: AlignmentDirectional.centerStart,
               child: brand,
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
+            Expanded(child: chip),
+            ...actions,
           ],
-          IconButton(
-            tooltip: l.sectionSearch,
-            iconSize: iconSize,
-            onPressed: () => context.go('/search'),
-            icon: Icon(Icons.search, color: look.ink),
-          ),
-          IconButton(
-            tooltip: l.openSettings,
-            iconSize: iconSize,
-            onPressed: () => context.go('/settings'),
-            icon: Icon(Icons.tune, color: look.ink),
-          ),
         ],
       ),
     );
@@ -1285,37 +1310,53 @@ class _PinnedHomeBarState extends State<PinnedHomeBar> {
   @override
   Widget build(BuildContext context) {
     final still = MediaQuery.disableAnimationsOf(context);
-    final ground = Theme.of(context).scaffoldBackgroundColor;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return Column(
-      children: [
-        TweenAnimationBuilder<double>(
-          tween: Tween(end: _scrolled ? 1 : 0),
-          duration: still ? Duration.zero : const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          builder: (context, t, _) => DecoratedBox(
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: _scrolled ? 1 : 0),
+      duration: still ? Duration.zero : const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
+      child: widget.list(_controller),
+      builder: (context, t, list) => Column(
+        children: [
+          Padding(
             key: const ValueKey('home-top-bar'),
-            decoration: BoxDecoration(
-              color: Color.lerp(ground.withValues(alpha: 0), ground, t),
-              boxShadow: [
+            padding: EdgeInsets.fromLTRB(16, 8 - 6 * t, 16, 4 - 2 * t),
+            child: widget.bar(t),
+          ),
+          Expanded(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                list!,
                 if (t > 0)
-                  BoxShadow(
-                    color: Colors.black.withValues(
-                      alpha: (dark ? .35 : .08) * t,
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 10,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        key: const ValueKey('home-top-bar-shadow'),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.black.withValues(
+                                alpha: (dark ? .35 : .08) * t,
+                              ),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                    blurRadius: 10,
-                    offset: const Offset(0, 2),
                   ),
               ],
             ),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(16, 8 - 6 * t, 16, 4 - 2 * t),
-              child: widget.bar(t),
-            ),
           ),
-        ),
-        Expanded(child: widget.list(_controller)),
-      ],
+        ],
+      ),
     );
   }
 }

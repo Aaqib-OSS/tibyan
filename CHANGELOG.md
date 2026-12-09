@@ -6,6 +6,19 @@ All notable changes to Tibyan are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.0.7] - 2026-12-09
+
+### Added
+- Settings: «إعدادات الأذان» and «إعدادات الأذكار» cards with every adhan and adhkar option, found by settings search.
+- Adhan: optional «الصلاة والسلام عليك» (al-Minshawi) before or after the adhan, ordered with the Sha'rawi dua; off by default.
+- Home: Hijri date chip with a countdown to the next occasion; it opens the Hijri calendar, which marks occasions.
+- Home: the phone top bar stays pinned, with a shadow, and shrinks once scrolled.
+
+### Fixed
+- Adhan screens no longer stack; only the latest shows.
+- The adhan screen names the muezzin actually playing and shows the dua and salawat lines.
+- The dua is no longer cut short by the screen's timer.
+
 ## [1.0.6] - 2026-12-08
 
 ### Fixed

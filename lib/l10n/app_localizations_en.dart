@@ -5926,6 +5926,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get iconsSourceTitle => 'Occasion icons';
+
+  @override
+  String get iconsSourceBody =>
+      'The occasion marks follow Tabler Icons (tabler.io/icons) and are built from its shapes, under the MIT licence.';
+
+  @override
   String get citiesSourceTitle => 'City list';
 
   @override
@@ -6003,6 +6010,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get occasionNext => 'Next occasion';
+
+  @override
+  String get occasionRamadan => 'Ramadan';
+
+  @override
+  String get occasionFirstTen => 'First ten days of Dhu al-Hijjah';
+
+  @override
+  String get occasionIsra => 'Al-Isra and Al-Mi\'raj';
+
+  @override
+  String get occasionQiblaChange => 'The change of the Qibla';
+
+  @override
+  String get occasionShawwalSix => 'Six days of Shawwal';
+
+  @override
+  String occasionTodayLabel(String name) {
+    return 'Today: $name';
+  }
 
   @override
   String get occasionNewYear => 'Islamic New Year';

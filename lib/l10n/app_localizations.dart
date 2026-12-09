@@ -10040,6 +10040,18 @@ abstract class AppLocalizations {
   /// **'تسجيلات الأذان والدعاء من مكتبة تبيان، تحت رخصة المشاع الإبداعي {license}.'**
   String adhanSourcesBody(String license);
 
+  /// No description provided for @iconsSourceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيقونات المناسبات'**
+  String get iconsSourceTitle;
+
+  /// No description provided for @iconsSourceBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'علامات المناسبات مرسومة على نمط Tabler Icons ‏(tabler.io/icons) ومن عناصره، برخصة MIT.'**
+  String get iconsSourceBody;
+
   /// No description provided for @citiesSourceTitle.
   ///
   /// In ar, this message translates to:
@@ -10183,6 +10195,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المناسبة القادمة'**
   String get occasionNext;
+
+  /// No description provided for @occasionRamadan.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمضان'**
+  String get occasionRamadan;
+
+  /// No description provided for @occasionFirstTen.
+  ///
+  /// In ar, this message translates to:
+  /// **'العشر الأوائل من ذي الحجة'**
+  String get occasionFirstTen;
+
+  /// No description provided for @occasionIsra.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإسراء والمعراج'**
+  String get occasionIsra;
+
+  /// No description provided for @occasionQiblaChange.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل القبلة'**
+  String get occasionQiblaChange;
+
+  /// No description provided for @occasionShawwalSix.
+  ///
+  /// In ar, this message translates to:
+  /// **'الست من شوال'**
+  String get occasionShawwalSix;
+
+  /// No description provided for @occasionTodayLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم: {name}'**
+  String occasionTodayLabel(String name);
 
   /// No description provided for @occasionNewYear.
   ///

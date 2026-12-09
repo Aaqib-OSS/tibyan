@@ -4,12 +4,17 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/interface_style.dart';
+import '../../../core/theme/ornaments.dart' show GirihPainter;
 import '../../../core/ui/look_kit.dart';
 import '../../../core/ui/responsive.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../khatma/khatma_providers.dart' show reminderSchedulerProvider;
 import '../../mushaf/presentation/widgets/illuminated_frame.dart'
     show NumberFormatter;
+import '../../home/hijri_chip.dart' show countdownName;
+import '../../home/occasion_icons.dart';
+import '../domain/countdown_occasions.dart';
 import '../domain/hijri_occasions.dart';
 import '../domain/prayer_calc.dart';
 import '../domain/prayer_settings.dart';
@@ -185,6 +190,10 @@ class _HijriCalendarScreenState extends ConsumerState<HijriCalendarScreen> {
                         for (final u in upcoming) ...[
                           _OccasionRow(
                             key: ValueKey('occasion-${u.occasion.name}'),
+                            mark: occasionMarkOn(
+                              u.occasion.month,
+                              u.occasion.day,
+                            ),
                             name: occasionName(l, u.occasion),
                             hijri:
                                 '${occasionDateLabel(l, u.occasion)} '
@@ -301,6 +310,8 @@ class _MonthHeader extends StatelessWidget {
   }
 }
 
+const _dayCellMargin = 2.0;
+
 class _MonthPager extends StatelessWidget {
   const _MonthPager({
     required this.controller,
@@ -320,9 +331,10 @@ class _MonthPager extends StatelessWidget {
   Widget build(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
     final cell = 52.0 * (1 + (scale - 1) * .6);
+    final weekdayHeight = 28 * scale;
     return SizedBox(
-      // A weekday row and six weeks.
-      height: cell * 6 + 28 * scale,
+      // Each week includes the day tiles' top and bottom margins.
+      height: (cell + 2 * _dayCellMargin) * 6 + weekdayHeight,
       child: PageView.builder(
         controller: controller,
         onPageChanged: onPage,
@@ -331,6 +343,7 @@ class _MonthPager extends StatelessWidget {
           today: today,
           offset: offset,
           cellHeight: cell,
+          weekdayHeight: weekdayHeight,
         ),
       ),
     );
@@ -343,17 +356,20 @@ class _MonthGrid extends StatelessWidget {
     required this.today,
     required this.offset,
     required this.cellHeight,
+    required this.weekdayHeight,
   });
 
   final HijriMonth month;
   final DateTime today;
   final int offset;
   final double cellHeight;
+  final double weekdayHeight;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = context.tokens.colors;
+    final look = context.look;
     final digits = NumberFormatter(Locale(l.localeName));
     final firstDow = MaterialLocalizations.of(context).firstDayOfWeekIndex;
     final first = gregorianOf(month.year, month.month, 1, offset);
@@ -364,17 +380,22 @@ class _MonthGrid extends StatelessWidget {
     final monthName = hijriMonthName(l, month.month);
     final rows = <Widget>[
       ExcludeSemantics(
-        child: Row(
-          children: [
-            for (var i = 0; i < 7; i++)
-              Expanded(
-                child: Text(
-                  names[(firstDow + i) % 7],
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: t.muted, fontSize: 12),
+        child: SizedBox(
+          height: weekdayHeight,
+          child: Row(
+            children: [
+              for (var i = 0; i < 7; i++)
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      names[(firstDow + i) % 7],
+                      style: TextStyle(color: t.muted, fontSize: 12),
+                    ),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     ];
@@ -389,59 +410,126 @@ class _MonthGrid extends StatelessWidget {
         final g = DateTime(first.year, first.month, first.day + day - 1);
         final isToday = g == today;
         final occasion = occasionOn(month.month, day);
+        final mark = occasionMarkOn(month.month, day);
+        final range = inOccasionRange(month.month, day);
+        final name = mark != null
+            ? countdownName(l, mark)
+            : occasion != null
+            ? occasionName(l, occasion)
+            : null;
+        final marked = occasion != null || mark != null;
+        // The ranges: a shade darker than the look's colour, with its
+        // pattern; light ink on it.
+        final rangeBg = Color.lerp(look.accent, Colors.black, .22)!;
+        const rangeInk = Color(0xFFFFFCF6);
         final label = [
           if (isToday) l.hijriTodayLabel,
           '${digits(day)} $monthName ${digits(month.year)}',
           _gregorian(l, g),
-          if (occasion != null) occasionName(l, occasion),
+          ?name,
         ].join('، ');
         cells.add(
           Expanded(
             child: Semantics(
               label: label,
               selected: isToday,
+              button: name != null,
               excludeSemantics: true,
               child: Container(
                 key: isToday ? const ValueKey('hijri-today-cell') : null,
                 height: cellHeight,
-                margin: const EdgeInsets.all(2),
+                margin: const EdgeInsets.all(_dayCellMargin),
+                clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  color: isToday
+                  color: range
+                      ? rangeBg
+                      : isToday
                       ? t.goldText.withValues(alpha: .18)
-                      : occasion != null
+                      : marked
                       ? t.control.withValues(alpha: .10)
                       : null,
                   border: isToday
                       ? Border.all(color: t.goldText, width: 1.5)
                       : null,
                 ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Padding(
-                    padding: const EdgeInsets.all(2),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          digits(day),
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: isToday || occasion != null
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: isToday || occasion != null
-                                ? t.goldText
-                                : null,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (range)
+                      ExcludeSemantics(
+                        child: CustomPaint(
+                          key: ValueKey('hijri-range-$day'),
+                          painter: GirihPainter(
+                            rangeInk.withValues(alpha: .16),
+                            cell: 22,
                           ),
                         ),
-                        Text(
-                          digits(g.day),
-                          style: TextStyle(fontSize: 11, color: t.muted),
+                      ),
+                    Material(
+                      type: MaterialType.transparency,
+                      child: InkWell(
+                        key: ValueKey('hijri-day-$day'),
+                        onTap: name == null
+                            ? null
+                            : () {
+                                ScaffoldMessenger.of(context)
+                                  ..hideCurrentSnackBar()
+                                  ..showSnackBar(
+                                    SnackBar(
+                                      key: const ValueKey('hijri-day-name'),
+                                      content: Text(name),
+                                    ),
+                                  );
+                              },
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Padding(
+                            padding: const EdgeInsets.all(2),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  digits(day),
+                                  style: TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: isToday || marked
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: range
+                                        ? rangeInk
+                                        : isToday || marked
+                                        ? t.goldText
+                                        : null,
+                                  ),
+                                ),
+                                Text(
+                                  digits(g.day),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: range
+                                        ? rangeInk.withValues(alpha: .8)
+                                        : t.muted,
+                                  ),
+                                ),
+                                if (mark != null)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 1),
+                                    child: OccasionIcon(
+                                      mark,
+                                      key: ValueKey('hijri-mark-$day'),
+                                      size: 14,
+                                      // On the dark range: light, to be seen.
+                                      color: range ? rangeInk : look.accent,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),
@@ -511,11 +599,13 @@ class _OccasionCard extends StatelessWidget {
 class _OccasionRow extends StatelessWidget {
   const _OccasionRow({
     super.key,
+    required this.mark,
     required this.name,
     required this.hijri,
     required this.gregorian,
   });
 
+  final CountdownOccasion? mark;
   final String name;
   final String hijri;
   final String gregorian;
@@ -529,18 +619,34 @@ class _OccasionRow extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Text(
-                name,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+              SizedBox.square(
+                dimension: 30,
+                child: mark == null
+                    ? null
+                    : Center(child: OccasionIcon(mark!, size: 24)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(hijri, style: const TextStyle(fontSize: 14)),
+                    Text(
+                      gregorian,
+                      style: TextStyle(fontSize: 13, color: t.muted),
+                    ),
+                  ],
                 ),
               ),
-              Text(hijri, style: const TextStyle(fontSize: 14)),
-              Text(gregorian, style: TextStyle(fontSize: 13, color: t.muted)),
             ],
           ),
         ),

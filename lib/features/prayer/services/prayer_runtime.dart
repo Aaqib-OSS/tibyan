@@ -230,6 +230,7 @@ class PrayerRuntime {
           .firstOrNull;
       if (alert != null) {
         Timer(c.adhanAt.difference(DateTime.now()), () {
+          if (Platform.isIOS && !_front) return;
           if (wasPlayed(alert.prayerAt)) return;
           markPlayed(alert.prayerAt);
           unawaited(
@@ -244,6 +245,7 @@ class PrayerRuntime {
   }
 
   Future<void> _playCue(SalawatCue c) async {
+    if (Platform.isIOS && !_front) return;
     final native = _c.read(prayerNativeProvider);
     if (native.stoppedRecently || native.adhanPlaying) return;
     // Late: it would run into the adhan, which always starts on time.

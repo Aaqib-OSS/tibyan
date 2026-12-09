@@ -222,8 +222,23 @@ final appRouterProvider = Provider<GoRouter>(
           ),
           GoRoute(
             path: 'settings',
+            redirect: (_, state) => switch (state.uri.queryParameters['card']) {
+              'adhan' => SettingsSection.adhan.location,
+              'adhkar' => SettingsSection.adhkar.location,
+              _ => null,
+            },
             builder: (context, state) => const SettingsScreen(),
             routes: [
+              GoRoute(
+                path: 'adhan',
+                builder: (_, _) =>
+                    const LookTheme(child: PrayerSettingsScreen()),
+              ),
+              GoRoute(
+                path: 'adhkar',
+                builder: (_, _) =>
+                    const LookTheme(child: AdhkarSettingsScreen()),
+              ),
               // Each tile of the settings grid; `focus=` scrolls to one
               // setting and lights it (from the settings search).
               GoRoute(

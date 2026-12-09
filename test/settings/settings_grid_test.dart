@@ -20,7 +20,7 @@ import 'package:tibyan/features/settings/settings_screen.dart';
 import 'package:tibyan/features/settings/settings_section_screen.dart';
 import 'package:tibyan/l10n/app_localizations.dart';
 
-/// The settings grid: eight tiles, each opening its section; the search
+/// The settings grid: a tile for each section, each opening its section; the search
 /// over every setting; and every setting reachable in its section.
 void main() {
   late ContentDatabase db;
@@ -124,7 +124,12 @@ void main() {
     final ids = [for (final (_, e) in allSettings) e.id];
     expect(ids.toSet(), hasLength(ids.length));
     for (final s in SettingsSection.values) {
-      expect(s.groups, isNotEmpty, reason: s.name);
+      if (s == SettingsSection.adhan || s == SettingsSection.adhkar) {
+        expect(s.location, '/settings/${s.name}');
+        expect(s.groups, isEmpty, reason: s.name);
+      } else {
+        expect(s.groups, isNotEmpty, reason: s.name);
+      }
     }
   });
 
@@ -207,7 +212,7 @@ void main() {
     expect(searchSettings('zzzz'), isEmpty);
   });
 
-  testWidgets('the grid: eight tiles, two columns on a phone', (tester) async {
+  testWidgets('the settings grid has two columns on a phone', (tester) async {
     await pump(tester);
     // «مركز التحميلات» first, across the width, under the search.
     final card = find.byKey(const ValueKey('settings-downloads-card'));
@@ -248,19 +253,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a laptop gets four columns, two rows', (tester) async {
+  testWidgets('a laptop gets four columns and three rows', (tester) async {
     await pump(tester, size: const Size(1440, 900));
     final first = tester.getRect(
       find.byKey(const ValueKey('settings-tile.appearance')),
     );
     final fourth = tester.getRect(
-      find.byKey(const ValueKey('settings-tile.hifz')),
+      find.byKey(const ValueKey('settings-tile.adhan')),
     );
     final fifth = tester.getRect(
-      find.byKey(const ValueKey('settings-tile.khatma')),
+      find.byKey(const ValueKey('settings-tile.adhkar')),
+    );
+    final ninth = tester.getRect(
+      find.byKey(const ValueKey('settings-tile.accessibility')),
     );
     expect(fourth.top, first.top);
     expect(fifth.top, greaterThan(first.bottom));
+    expect(ninth.top, greaterThan(fifth.bottom));
   });
 
   testWidgets('elderly mode: taller tiles, larger names', (tester) async {

@@ -5987,6 +5987,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get iconsSourceTitle => 'أيقونات المناسبات';
+
+  @override
+  String get iconsSourceBody =>
+      'علامات المناسبات مرسومة على نمط Tabler Icons ‏(tabler.io/icons) ومن عناصره، برخصة MIT.';
+
+  @override
   String get citiesSourceTitle => 'قائمة المدن';
 
   @override
@@ -6064,6 +6071,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get occasionNext => 'المناسبة القادمة';
+
+  @override
+  String get occasionRamadan => 'رمضان';
+
+  @override
+  String get occasionFirstTen => 'العشر الأوائل من ذي الحجة';
+
+  @override
+  String get occasionIsra => 'الإسراء والمعراج';
+
+  @override
+  String get occasionQiblaChange => 'تحويل القبلة';
+
+  @override
+  String get occasionShawwalSix => 'الست من شوال';
+
+  @override
+  String occasionTodayLabel(String name) {
+    return 'اليوم: $name';
+  }
 
   @override
   String get occasionNewYear => 'رأس السنة الهجرية';

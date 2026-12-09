@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -149,6 +151,31 @@ void main() {
     }
   }
 
+  testWidgets('the desktop Hijri chip is centered in the top bar', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    for (final size in const [Size(640, 800), Size(1280, 800)]) {
+      for (final english in [false, true]) {
+        await tester.pumpWidget(const SizedBox());
+        await pump(
+          tester,
+          size: size,
+          scale: 1.3,
+          style: InterfaceStyle.makhtuta,
+          elderly: false,
+          english: english,
+        );
+        final bar = find.byKey(const ValueKey('home-wide-top-bar'));
+        final chip = find.byKey(const ValueKey('hijri-chip'));
+        expect(tester.getCenter(chip), tester.getCenter(bar));
+        expect(tester.takeException(), isNull);
+      }
+    }
+    debugDefaultTargetPlatformOverride = null;
+  });
+
   testWidgets('the phone bar stays pinned, gets a shadow and shrinks once '
       'scrolled; at once with reduce motion', (tester) async {
     for (final still in [false, true]) {
@@ -166,9 +193,8 @@ void main() {
       final bar = find.byKey(const ValueKey('home-top-bar'));
       final top = tester.getRect(bar);
       expect(top.height, closeTo(72, 1)); // 60 + its padding
-      BoxDecoration deco() =>
-          tester.widget<DecoratedBox>(bar).decoration as BoxDecoration;
-      expect(deco().boxShadow, isEmpty);
+      final shadow = find.byKey(const ValueKey('home-top-bar-shadow'));
+      expect(shadow, findsNothing);
       final list = find
           .descendant(
             of: find.byType(PinnedHomeBar),
@@ -187,7 +213,9 @@ void main() {
       final scrolled = tester.getRect(bar);
       expect(scrolled.top, top.top);
       expect(scrolled.height, closeTo(50, 1)); // 46 + its padding
-      expect(deco().boxShadow, isNotEmpty);
+      final shadowRect = tester.getRect(shadow);
+      expect(shadowRect.top, scrolled.bottom);
+      expect(shadowRect.height, 10);
       expect(
         tester.widget<IconButton>(find.byType(IconButton).first).iconSize,
         20,

@@ -36,11 +36,13 @@ import 'windows_update_tile.dart';
 import '../../core/update/windows_updater.dart' show WindowsUpdater;
 import 'system_accessibility.dart';
 
-/// The nine tiles of the settings grid, each opening its own screen.
+/// The tiles of the settings grid, each opening its own screen.
 enum SettingsSection {
   appearance(Icons.palette_outlined),
   mushaf(Icons.auto_stories_outlined),
   listening(Icons.headphones_outlined),
+  adhan(Icons.notifications_active_outlined),
+  adhkar(Icons.wb_twilight_outlined),
   hifz(Icons.graphic_eq),
   khatma(Icons.event_repeat_outlined),
   tasbih(tasbihIcon),
@@ -53,12 +55,17 @@ enum SettingsSection {
 
   final IconData icon;
 
-  String get location => '/settings/section/$name';
+  String get location => switch (this) {
+    adhan || adhkar => '/settings/$name',
+    _ => '/settings/section/$name',
+  };
 
   String title(AppLocalizations l) => switch (this) {
     appearance => l.settingsSectionAppearance,
     mushaf => l.settingsSectionMushaf,
     listening => l.settingsSectionListening,
+    adhan => l.adhanSettingsCard,
+    adhkar => l.adhkarSettingsTitle,
     hifz => l.settingsSectionHifz,
     khatma => l.settingsSectionKhatma,
     tasbih => l.settingsSectionTasbih,
@@ -72,6 +79,8 @@ enum SettingsSection {
     appearance => l.settingsSectionAppearanceHint,
     mushaf => l.settingsSectionMushafHint,
     listening => l.settingsSectionListeningHint,
+    adhan => l.prayerTimesTitle,
+    adhkar => "${l.adhkarMorning} · ${l.adhkarEvening}",
     hifz => l.settingsSectionHifzHint,
     khatma => l.settingsSectionKhatmaHint,
     tasbih => l.settingsSectionTasbihHint,
@@ -82,7 +91,7 @@ enum SettingsSection {
   };
 
   List<SettingsGroup> get groups => [
-    for (final g in settingsCatalog[this]!)
+    for (final g in settingsCatalog[this] ?? const <SettingsGroup>[])
       if (g.shown()) g,
   ];
 }
@@ -389,14 +398,14 @@ final Map<SettingsSection, List<SettingsGroup>> settingsCatalog = {
         (l) => l.adhanSettingsCard,
         _none,
         keywords: 'أذان الأذان مؤذن المؤذن مواقيت الصلاة تنبيه طريقة الحساب العصر الهجري الشروق الضحى رمضان الإمساك الإفطار الدعاء بعد الأذان شاشة الأذان صوت الأذان المدينة الموقع adhan azan muezzin prayer times alert calculation method asr hijri sunrise duha ramadan suhoor iftar dua volume city location',
-        link: '/settings?card=adhan',
+        link: SettingsSection.adhan.location,
       ),
       SettingEntry(
         'adhkarSettings',
         (l) => l.adhkarSettingsTitle,
         _none,
         keywords: 'أذكار الأذكار الصباح المساء تذكير الصلاة على النبي صلاة على النبي المنشاوي adhkar azkar morning evening reminder salawat minshawi',
-        link: '/settings?card=adhkar',
+        link: SettingsSection.adhkar.location,
       ),
       SettingEntry(
         'tasmeeModel',

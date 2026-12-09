@@ -330,6 +330,14 @@ class AboutMushafScreen extends ConsumerWidget {
                   ),
                   Card(
                     child: ExpansionTile(
+                      title: Text(l.iconsSourceTitle),
+                      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      children: [Text(l.iconsSourceBody)],
+                    ),
+                  ),
+                  Card(
+                    child: ExpansionTile(
                       title: Text(l.citiesSourceTitle),
                       expandedCrossAxisAlignment: CrossAxisAlignment.start,
                       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
