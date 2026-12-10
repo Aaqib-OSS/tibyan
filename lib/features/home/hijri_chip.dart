@@ -111,7 +111,6 @@ class HijriChip extends ConsumerWidget {
                     )
                   : Column(
                       mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           date,

@@ -170,6 +170,12 @@ void main() {
         final bar = find.byKey(const ValueKey('home-wide-top-bar'));
         final chip = find.byKey(const ValueKey('hijri-chip'));
         expect(tester.getCenter(chip), tester.getCenter(bar));
+        final labels = find.descendant(of: chip, matching: find.byType(Text));
+        expect(labels, findsNWidgets(2));
+        expect(
+          tester.getCenter(labels.first).dx,
+          closeTo(tester.getCenter(chip).dx, .01),
+        );
         expect(tester.takeException(), isNull);
       }
     }
