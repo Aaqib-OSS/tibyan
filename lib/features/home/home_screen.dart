@@ -632,58 +632,40 @@ class _ContinueCard extends StatelessWidget {
 
   Widget _panel(BuildContext context) {
     final look = context.look;
-    final shape = lookCardShape(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: shape.borderRadius,
-        boxShadow: look.cardShadows,
-      ),
-      child: Material(
-        color: look.surface,
-        shape: shape,
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          fit: StackFit.passthrough,
+    return _HomeCardSurface(
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(21, 15, 21, 21),
+        constraints: fill == null ? null : BoxConstraints(minHeight: fill!),
+        child: Column(
+          mainAxisAlignment: fill == null
+              ? MainAxisAlignment.start
+              : MainAxisAlignment.spaceBetween,
           children: [
-            const Positioned.fill(child: LookCardInset()),
-            Container(
-              padding: const EdgeInsets.fromLTRB(21, 15, 21, 21),
-              constraints: fill == null
-                  ? null
-                  : BoxConstraints(minHeight: fill!),
-              child: Column(
-                mainAxisAlignment: fill == null
-                    ? MainAxisAlignment.start
-                    : MainAxisAlignment.spaceBetween,
-                children: [
-                  const ExcludeSemantics(child: TazhibBand()),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(child: _text(context, look.ink, look.sub)),
-                      if (surahRow != null)
-                        ExcludeSemantics(
-                          child: StarBadge(
-                            text: NumberFormatter(
-                              Localizations.localeOf(context),
-                            )(surahRow!.id),
-                            fill: look.gold.withValues(alpha: .14),
-                            line: look.gold,
-                            textColor: look.accent,
-                            size: 84,
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: _capsule(context, look.control, look.onControl),
+            const ExcludeSemantics(child: TazhibBand()),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(child: _text(context, look.ink, look.sub)),
+                if (surahRow != null)
+                  ExcludeSemantics(
+                    child: StarBadge(
+                      text: NumberFormatter(Localizations.localeOf(context))(
+                        surahRow!.id,
+                      ),
+                      fill: look.gold.withValues(alpha: .14),
+                      line: look.gold,
+                      textColor: look.accent,
+                      size: 84,
                     ),
                   ),
-                ],
+              ],
+            ),
+            const SizedBox(height: 14),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: _capsule(context, look.control, look.onControl),
               ),
             ),
           ],
@@ -799,139 +781,125 @@ class _JourneyCard extends StatelessWidget {
       ),
     );
     final legend = TextStyle(fontSize: 12 * k, color: look.sub);
-    return _Depth(
-      radius: look.radius,
-      child: Material(
-        color: look.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(look.radius),
-          side: look.cardBorder
-              ? BorderSide(color: look.line)
-              : BorderSide.none,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: const ValueKey('home-journey'),
-          onTap: open,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(16 * k, 14 * k, 16 * k, 14 * k),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(
-                  button: true,
-                  label: '${l.hifzJourney}. ${journeyLine(context, p)}',
-                  excludeSemantics: true,
-                  onTap: open,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l.hifzJourney,
-                              style: TextStyle(
-                                fontSize: 16 * k,
-                                fontWeight: FontWeight.w600,
-                                color: look.ink,
-                              ),
+    return _HomeCardSurface(
+      child: InkWell(
+        key: const ValueKey('home-journey'),
+        onTap: open,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16 * k, 14 * k, 16 * k, 14 * k),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                button: true,
+                label: '${l.hifzJourney}. ${journeyLine(context, p)}',
+                excludeSemantics: true,
+                onTap: open,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l.hifzJourney,
+                            style: TextStyle(
+                              fontSize: 16 * k,
+                              fontWeight: FontWeight.w600,
+                              color: look.ink,
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              journeyLine(context, p),
-                              style: TextStyle(
-                                fontSize: 13 * k,
-                                color: look.sub,
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            journeyLine(context, p),
+                            style: TextStyle(fontSize: 13 * k, color: look.sub),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 12),
-                      Text(
-                        arabic ? '$percent٪' : '$percent%',
-                        style: TextStyle(
-                          fontSize: 26 * k,
-                          fontWeight: FontWeight.w800,
-                          color: memColor,
-                        ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      arabic ? '$percent٪' : '$percent%',
+                      style: TextStyle(
+                        fontSize: 26 * k,
+                        fontWeight: FontWeight.w800,
+                        color: memColor,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                SizedBox(height: 10 * k),
-                // One cell per juz, juz 1 at the start; each fills from the
-                // bottom: memorized, then mastered over it.
-                SizedBox(
-                  height: 22 * k,
-                  child: Row(
-                    children: [
-                      for (var j = 0; j < 30; j++) ...[
-                        if (j > 0) const SizedBox(width: 3),
-                        Expanded(
-                          child: Semantics(
-                            label: l.hifzLadderJuz(
-                              digits(j + 1),
-                              digits((ladder.memorized[j] * 100).round()),
-                              digits((ladder.mastered[j] * 100).round()),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(3),
-                              child: ColoredBox(
-                                color: empty,
-                                child: Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    FractionallySizedBox(
-                                      alignment: Alignment.bottomCenter,
-                                      heightFactor: ladder.memorized[j],
-                                      child: ColoredBox(color: memColor),
-                                    ),
-                                    FractionallySizedBox(
-                                      alignment: Alignment.bottomCenter,
-                                      heightFactor: ladder.mastered[j],
-                                      child: ColoredBox(color: masColor),
-                                    ),
-                                  ],
-                                ),
+              ),
+              SizedBox(height: 10 * k),
+              // One cell per juz, juz 1 at the start; each fills from the
+              // bottom: memorized, then mastered over it.
+              SizedBox(
+                height: 22 * k,
+                child: Row(
+                  children: [
+                    for (var j = 0; j < 30; j++) ...[
+                      if (j > 0) const SizedBox(width: 3),
+                      Expanded(
+                        child: Semantics(
+                          label: l.hifzLadderJuz(
+                            digits(j + 1),
+                            digits((ladder.memorized[j] * 100).round()),
+                            digits((ladder.mastered[j] * 100).round()),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(3),
+                            child: ColoredBox(
+                              color: empty,
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  FractionallySizedBox(
+                                    alignment: Alignment.bottomCenter,
+                                    heightFactor: ladder.memorized[j],
+                                    child: ColoredBox(color: memColor),
+                                  ),
+                                  FractionallySizedBox(
+                                    alignment: Alignment.bottomCenter,
+                                    heightFactor: ladder.mastered[j],
+                                    child: ColoredBox(color: masColor),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
                         ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              SizedBox(height: 8 * k),
+              ExcludeSemantics(
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 12,
+                  runSpacing: 4,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        swatch(memColor),
+                        const SizedBox(width: 5),
+                        Text(l.hifzLadderMemorized, style: legend),
                       ],
-                    ],
-                  ),
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        swatch(masColor),
+                        const SizedBox(width: 5),
+                        Text(l.hifzLadderMastered, style: legend),
+                      ],
+                    ),
+                    Text(l.hifzLadderRange, style: legend),
+                  ],
                 ),
-                SizedBox(height: 8 * k),
-                ExcludeSemantics(
-                  child: Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    spacing: 12,
-                    runSpacing: 4,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          swatch(memColor),
-                          const SizedBox(width: 5),
-                          Text(l.hifzLadderMemorized, style: legend),
-                        ],
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          swatch(masColor),
-                          const SizedBox(width: 5),
-                          Text(l.hifzLadderMastered, style: legend),
-                        ],
-                      ),
-                      Text(l.hifzLadderRange, style: legend),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -964,72 +932,61 @@ class _TodayCard extends StatelessWidget {
       label: '$title. $detail',
       excludeSemantics: true,
       onTap: onTap,
-      child: _Depth(
-        radius: look.radius,
-        child: Material(
-          color: look.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(look.radius),
-            side: look.cardBorder
-                ? BorderSide(color: look.line)
-                : BorderSide.none,
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: EdgeInsets.all(16 * k),
-              child: Row(
-                children: [
-                  SizedBox.square(
-                    dimension: 60 * k,
-                    child: CustomPaint(
-                      painter: Ring(
-                        done.clamp(0, 1),
-                        look.isHandasi ? look.accent2 : look.gold,
-                        look.ink.withValues(alpha: .1),
-                        width: 5,
-                      ),
-                      child: Center(
-                        child: Text(
-                          Localizations.localeOf(context).languageCode == 'ar'
-                              ? '$percent٪'
-                              : '$percent%',
-                          textScaler: TextScaler.noScaling,
-                          style: TextStyle(
-                            fontSize: 14 * k,
-                            fontWeight: FontWeight.w600,
-                            color: look.ink,
-                          ),
+      child: _HomeCardSurface(
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.all(16 * k),
+            child: Row(
+              children: [
+                SizedBox.square(
+                  dimension: 60 * k,
+                  child: CustomPaint(
+                    painter: Ring(
+                      done.clamp(0, 1),
+                      look.isHandasi ? look.accent2 : look.gold,
+                      look.ink.withValues(alpha: .1),
+                      width: 5,
+                    ),
+                    child: Center(
+                      child: Text(
+                        Localizations.localeOf(context).languageCode == 'ar'
+                            ? '$percent٪'
+                            : '$percent%',
+                        textScaler: TextScaler.noScaling,
+                        style: TextStyle(
+                          fontSize: 14 * k,
+                          fontWeight: FontWeight.w600,
+                          color: look.ink,
                         ),
                       ),
                     ),
                   ),
-                  SizedBox(width: 14 * k),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: 16 * k,
-                            fontWeight: FontWeight.w600,
-                            color: look.ink,
-                          ),
+                ),
+                SizedBox(width: 14 * k),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 16 * k,
+                          fontWeight: FontWeight.w600,
+                          color: look.ink,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          detail,
-                          style: TextStyle(fontSize: 13 * k, color: look.sub),
-                        ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        detail,
+                        style: TextStyle(fontSize: 13 * k, color: look.sub),
+                      ),
+                    ],
                   ),
-                  // Mirrors itself: points left in Arabic, right in English.
-                  Icon(Icons.chevron_right, color: look.sub),
-                ],
-              ),
+                ),
+                // Mirrors itself: points left in Arabic, right in English.
+                Icon(Icons.chevron_right, color: look.sub),
+              ],
             ),
           ),
         ),
@@ -1265,6 +1222,42 @@ class _BigAction extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The reading and progress cards share the manuscript tiles' double frame.
+class _HomeCardSurface extends StatelessWidget {
+  const _HomeCardSurface({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = context.look;
+    return _Depth(
+      radius: look.radius,
+      child: Material(
+        color: look.surface,
+        shape: look.isMakhtuta
+            ? lookCardShape(context)
+            : RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(look.radius),
+                side: look.cardBorder
+                    ? BorderSide(color: look.line)
+                    : BorderSide.none,
+              ),
+        clipBehavior: Clip.antiAlias,
+        child: look.isMakhtuta
+            ? Stack(
+                fit: StackFit.passthrough,
+                children: [
+                  const Positioned.fill(child: LookCardInset()),
+                  child,
+                ],
+              )
+            : child,
       ),
     );
   }
