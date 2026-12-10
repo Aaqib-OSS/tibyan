@@ -127,11 +127,13 @@ class _KhatmaScreenState extends ConsumerState<KhatmaScreen> {
         .where((status) => status.khatmah.uuid == widget.selectedPlanId)
         .firstOrNull;
     if (active != null) return _Active(status: active, past: past);
-    if (completed == null) return _Overview(statuses: statuses, past: past);
+    Widget fallback() => statuses.isEmpty
+        ? _Empty(past: past)
+        : _Overview(statuses: statuses, past: past);
+    if (completed == null) return fallback();
     return completed.when(
-      data: (status) => status == null
-          ? _Overview(statuses: statuses, past: past)
-          : _Completed(status: status),
+      data: (status) =>
+          status == null ? fallback() : _Completed(status: status),
       error: (_, _) => Center(
         child: Text(AppLocalizations.of(context).khatmaPlansLoadFailed),
       ),
@@ -366,7 +368,7 @@ class _Empty extends StatelessWidget {
         FilledButton.icon(
           onPressed: () => context.push('/khatma/new'),
           icon: const Icon(Icons.add),
-          label: Text(l.khatmaNew),
+          label: Text(l.khatmaStart),
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
         ),
         _Past(past: past),
@@ -669,7 +671,7 @@ class _Active extends ConsumerWidget {
                         icon: const Icon(Icons.add),
                         label: Text(l.khatmaNew),
                       ),
-                      TextButton.icon(
+                      OutlinedButton.icon(
                         onPressed: () async {
                           final ok = await showDialog<bool>(
                             context: context,

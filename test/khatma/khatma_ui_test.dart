@@ -100,6 +100,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a deleted last plan shows the khatma empty state', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _statusApp(const KhatmaScreen(selectedPlanId: 'deleted-plan')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(_en.khatmaEmptyTitle), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, _en.khatmaStart), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('completed plan opens its read-only statistics from history', (
     tester,
   ) async {
