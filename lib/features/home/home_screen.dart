@@ -15,6 +15,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/interface_style.dart';
 import '../../core/theme/ornaments.dart';
 import '../../core/ui/look_kit.dart';
+import '../../core/ui/look_tile.dart' show LookCardInset, lookCardShape;
 import '../../core/ui/surah_name.dart';
 import '../../l10n/app_localizations.dart';
 import '../hifz/hifz_providers.dart';
@@ -631,53 +632,58 @@ class _ContinueCard extends StatelessWidget {
 
   Widget _panel(BuildContext context) {
     final look = context.look;
-    return Container(
-      padding: const EdgeInsets.all(5),
+    final shape = lookCardShape(context);
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: look.frame,
-        borderRadius: BorderRadius.circular(look.radius),
+        borderRadius: shape.borderRadius,
         boxShadow: look.cardShadows,
       ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: look.surface,
-          border: Border.all(color: look.gold, width: 1.4),
-          borderRadius: BorderRadius.circular(look.radius / 2),
-        ),
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-        constraints: fill == null
-            ? null
-            : BoxConstraints(minHeight: (fill! - 10).clamp(0, double.infinity)),
-        child: Column(
-          mainAxisAlignment: fill == null
-              ? MainAxisAlignment.start
-              : MainAxisAlignment.spaceBetween,
+      child: Material(
+        color: look.surface,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          fit: StackFit.passthrough,
           children: [
-            const ExcludeSemantics(child: TazhibBand()),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(child: _text(context, look.ink, look.sub)),
-                if (surahRow != null)
-                  ExcludeSemantics(
-                    child: StarBadge(
-                      text: NumberFormatter(Localizations.localeOf(context))(
-                        surahRow!.id,
-                      ),
-                      fill: look.gold.withValues(alpha: .14),
-                      line: look.gold,
-                      textColor: look.accent,
-                      size: 84,
+            const Positioned.fill(child: LookCardInset()),
+            Container(
+              padding: const EdgeInsets.fromLTRB(21, 15, 21, 21),
+              constraints: fill == null
+                  ? null
+                  : BoxConstraints(minHeight: fill!),
+              child: Column(
+                mainAxisAlignment: fill == null
+                    ? MainAxisAlignment.start
+                    : MainAxisAlignment.spaceBetween,
+                children: [
+                  const ExcludeSemantics(child: TazhibBand()),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(child: _text(context, look.ink, look.sub)),
+                      if (surahRow != null)
+                        ExcludeSemantics(
+                          child: StarBadge(
+                            text: NumberFormatter(
+                              Localizations.localeOf(context),
+                            )(surahRow!.id),
+                            fill: look.gold.withValues(alpha: .14),
+                            line: look.gold,
+                            textColor: look.accent,
+                            size: 84,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: _capsule(context, look.control, look.onControl),
                     ),
                   ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: _capsule(context, look.control, look.onControl),
+                ],
               ),
             ),
           ],

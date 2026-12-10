@@ -91,7 +91,7 @@ class LookCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final look = context.look;
-    final radius = BorderRadius.circular(look.radius);
+    final shape = lookCardShape(context);
     final painter = switch (look.style) {
       InterfaceStyle.makhtuta => StarPainter(
         look.gold.withValues(alpha: .08),
@@ -106,15 +106,6 @@ class LookCard extends StatelessWidget {
         look.gold.withValues(alpha: .35),
       ),
     };
-    final side = switch (look.style) {
-      InterfaceStyle.makhtuta => BorderSide(color: look.gold, width: 1.4),
-      InterfaceStyle.layli => BorderSide(
-        color: look.gold.withValues(alpha: .45),
-      ),
-      InterfaceStyle.handasi => BorderSide(
-        color: look.night ? look.line : look.ink.withValues(alpha: .06),
-      ),
-    };
     final shift = -ornament * .27;
     return Semantics(
       button: true,
@@ -124,12 +115,12 @@ class LookCard extends StatelessWidget {
       onTap: onTap,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: radius,
+          borderRadius: shape.borderRadius,
           boxShadow: look.cardShadows,
         ),
         child: Material(
           color: look.surface,
-          shape: RoundedRectangleBorder(borderRadius: radius, side: side),
+          shape: shape,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: inkKey,
@@ -155,27 +146,7 @@ class LookCard extends StatelessWidget {
                   ),
                 ),
                 if (inset && !look.isHandasi)
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: Padding(
-                        padding: const EdgeInsets.all(5),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: look.gold.withValues(
-                                alpha: look.isMakhtuta ? .5 : .22,
-                              ),
-                            ),
-                            borderRadius: BorderRadius.circular(
-                              look.isMakhtuta
-                                  ? 2
-                                  : math.max(look.radius - 4, 2),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  const Positioned.fill(child: LookCardInset()),
                 if (band && look.isMakhtuta)
                   const PositionedDirectional(
                     start: 0,
@@ -185,6 +156,47 @@ class LookCard extends StatelessWidget {
                   ),
                 child,
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The outer frame shared by the cards in each interface style.
+RoundedRectangleBorder lookCardShape(BuildContext context) {
+  final look = context.look;
+  final side = switch (look.style) {
+    InterfaceStyle.makhtuta => BorderSide(color: look.gold, width: 1.4),
+    InterfaceStyle.layli => BorderSide(color: look.gold.withValues(alpha: .45)),
+    InterfaceStyle.handasi => BorderSide(
+      color: look.night ? look.line : look.ink.withValues(alpha: .06),
+    ),
+  };
+  return RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(look.radius),
+    side: side,
+  );
+}
+
+/// The inner gold rule of a manuscript or golden-night card.
+class LookCardInset extends StatelessWidget {
+  const LookCardInset({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final look = context.look;
+    return IgnorePointer(
+      child: Padding(
+        padding: const EdgeInsets.all(5),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: look.gold.withValues(alpha: look.isMakhtuta ? .5 : .22),
+            ),
+            borderRadius: BorderRadius.circular(
+              look.isMakhtuta ? 2 : math.max(look.radius - 4, 2),
             ),
           ),
         ),
