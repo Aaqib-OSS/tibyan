@@ -136,8 +136,13 @@ class _WeeklyReportState extends ConsumerState<WeeklyReportScreen> {
                               ),
                             ),
                           ),
-                          for (final k in report.khatmas)
-                            _KhatmaCard(khatma: k),
+                          Column(
+                            spacing: 12,
+                            children: [
+                              for (final k in report.khatmas)
+                                _KhatmaCard(khatma: k),
+                            ],
+                          ),
                         ],
                       ],
                       const SizedBox(height: 16),

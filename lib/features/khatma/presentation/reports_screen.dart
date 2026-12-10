@@ -94,7 +94,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   child: ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
-                      if (notesOn && note != null)
+                      if (notesOn && note != null) ...[
                         Card(
                           child: ListTile(
                             leading: Icon(
@@ -104,7 +104,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                             title: Text(note),
                           ),
                         ),
-                      if (week != null) _WeekStrip(report: week),
+                        const SizedBox(height: 12),
+                      ],
+                      if (week != null) ...[
+                        _WeekStrip(report: week),
+                        const SizedBox(height: 12),
+                      ],
                       Card(
                         child: ListTile(
                           leading: Icon(

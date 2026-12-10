@@ -117,9 +117,11 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
                               ],
                             ),
                           )
-                        : ListView.builder(
+                        : ListView.separated(
                             padding: const EdgeInsets.all(16),
                             itemCount: notes.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 12),
                             itemBuilder: (context, i) =>
                                 _NoteCard(note: notes[i]),
                           ),

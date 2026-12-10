@@ -51,7 +51,9 @@ const _shadow = [
 /// prayer, with a live countdown to its adhan. Without a place it is a calm
 /// card that asks for the city. Only this card rebuilds each second.
 class NextPrayerCard extends ConsumerStatefulWidget {
-  const NextPrayerCard({super.key, this.clock});
+  const NextPrayerCard({super.key, this.clock, this.radius});
+
+  final double? radius;
 
   /// The time source, for tests.
   final DateTime Function()? clock;
@@ -87,7 +89,7 @@ class _NextPrayerCardState extends ConsumerState<NextPrayerCard> {
     final s = ref.watch(prayerSettingsProvider);
     final place = s.place;
     _ensureTimer(place != null);
-    if (place == null) return _SetupCard(l: l);
+    if (place == null) return _SetupCard(l: l, radius: widget.radius ?? 20);
     final now = _now();
     final w = prayerWindow(place, now, s);
     final digits = NumberFormatter(Localizations.localeOf(context));
@@ -109,7 +111,7 @@ class _NextPrayerCardState extends ConsumerState<NextPrayerCard> {
       hint: l.nextPrayerOpenHint,
       child: ClipRRect(
         key: const ValueKey('next-prayer-card'),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(widget.radius ?? 18),
         child: _Sky(
           prayer: w.next,
           child: Material(
@@ -228,7 +230,8 @@ class _NextPrayerCardState extends ConsumerState<NextPrayerCard> {
 
 /// No place yet: a quiet dusk card that opens the city choice.
 class _SetupCard extends ConsumerWidget {
-  const _SetupCard({required this.l});
+  const _SetupCard({required this.l, required this.radius});
+  final double radius;
   final AppLocalizations l;
 
   @override
@@ -237,7 +240,7 @@ class _SetupCard extends ConsumerWidget {
       button: true,
       child: ClipRRect(
         key: const ValueKey('next-prayer-setup'),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(radius),
         child: DecoratedBox(
           decoration: const BoxDecoration(
             gradient: LinearGradient(

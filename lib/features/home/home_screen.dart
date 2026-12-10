@@ -151,6 +151,14 @@ class HomeScreen extends ConsumerWidget {
       ),
     ];
 
+    final look = context.look;
+    final prayerRadius = look.style == InterfaceStyle.makhtuta
+        ? look.radius
+        : null;
+    final prayerCard = _Depth(
+      radius: prayerRadius ?? 18,
+      child: NextPrayerCard(radius: prayerRadius),
+    );
     // The page grows from this card (see [ContinueTransition]).
     Widget hero({double? fill}) => Builder(
       // Before any reading: Al-Fatiha, its first verse and page 1.
@@ -262,7 +270,7 @@ class HomeScreen extends ConsumerWidget {
                             const SizedBox(height: 16),
                             journey,
                             const SizedBox(height: 16),
-                            const _Depth(radius: 18, child: NextPrayerCard()),
+                            prayerCard,
                           ],
                         ),
                         grid: bento,
@@ -289,7 +297,7 @@ class HomeScreen extends ConsumerWidget {
                       const SizedBox(height: 16),
                       journey,
                       const SizedBox(height: 16),
-                      const _Depth(radius: 18, child: NextPrayerCard()),
+                      prayerCard,
                       const SizedBox(height: 24),
                       medallions,
                     ],
@@ -627,14 +635,14 @@ class _ContinueCard extends StatelessWidget {
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
         color: look.frame,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(look.radius),
         boxShadow: look.cardShadows,
       ),
       child: Container(
         decoration: BoxDecoration(
           color: look.surface,
           border: Border.all(color: look.gold, width: 1.4),
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(look.radius / 2),
         ),
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
         constraints: fill == null

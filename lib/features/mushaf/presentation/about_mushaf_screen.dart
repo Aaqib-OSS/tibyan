@@ -51,6 +51,7 @@ class AboutMushafScreen extends ConsumerWidget {
                   const SizedBox(height: 12),
                   if (reviewCount != null && reviewCount > 0)
                     Card(
+                      margin: const EdgeInsets.only(bottom: 12),
                       child: ListTile(
                         leading: Icon(
                           Icons.rate_review_outlined,
@@ -65,6 +66,7 @@ class AboutMushafScreen extends ConsumerWidget {
                     ),
                   for (final s in sources ?? const [])
                     Card(
+                      margin: const EdgeInsets.only(bottom: 12),
                       child: Builder(
                         builder: (context) {
                           final named = sourceText(
@@ -133,6 +135,7 @@ class AboutMushafScreen extends ConsumerWidget {
                       )
                     else
                       Card(
+                        margin: const EdgeInsets.only(bottom: 12),
                         child: Builder(
                           builder: (context) {
                             final named = sourceText(
@@ -180,6 +183,7 @@ class AboutMushafScreen extends ConsumerWidget {
                   // The downloadable tafsir packs (tafsir library).
                   for (final s in tafsirLibrarySources)
                     Card(
+                      margin: const EdgeInsets.only(bottom: 12),
                       key: ValueKey('source-${s.key}'),
                       child: Builder(
                         builder: (context) {
@@ -227,6 +231,7 @@ class AboutMushafScreen extends ConsumerWidget {
                   for (final key in Credits.addedKeys)
                     _AdditionalSource(key: ValueKey(key), sourceKey: key),
                   Card(
+                    margin: const EdgeInsets.only(bottom: 12),
                     child: ExpansionTile(
                       title: Text(l.reciterPhotosTitle),
                       subtitle: Text(
@@ -271,6 +276,7 @@ class AboutMushafScreen extends ConsumerWidget {
                   // «المسبحة»: its adhkar's source and the click's licence.
                   if (adhkar != null)
                     Card(
+                      margin: const EdgeInsets.only(bottom: 12),
                       child: ExpansionTile(
                         title: Text(l.tasbihSourcesTitle),
                         subtitle: Text(
@@ -304,6 +310,7 @@ class AboutMushafScreen extends ConsumerWidget {
                     ),
                   // «مواقيت الصلاة»: the adhan library and the city list.
                   Card(
+                    margin: const EdgeInsets.only(bottom: 12),
                     child: ExpansionTile(
                       title: Text(l.adhanSourcesTitle),
                       subtitle: Text(
@@ -329,6 +336,7 @@ class AboutMushafScreen extends ConsumerWidget {
                     ),
                   ),
                   Card(
+                    margin: const EdgeInsets.only(bottom: 12),
                     child: ExpansionTile(
                       title: Text(l.iconsSourceTitle),
                       expandedCrossAxisAlignment: CrossAxisAlignment.start,
@@ -337,6 +345,7 @@ class AboutMushafScreen extends ConsumerWidget {
                     ),
                   ),
                   Card(
+                    margin: const EdgeInsets.only(bottom: 12),
                     child: ExpansionTile(
                       title: Text(l.citiesSourceTitle),
                       expandedCrossAxisAlignment: CrossAxisAlignment.start,
@@ -345,6 +354,7 @@ class AboutMushafScreen extends ConsumerWidget {
                     ),
                   ),
                   Card(
+                    margin: const EdgeInsets.only(bottom: 12),
                     child: ExpansionTile(
                       title: Text(l.digitsFontTitle),
                       expandedCrossAxisAlignment: CrossAxisAlignment.start,
@@ -379,6 +389,7 @@ class _AdditionalSource extends StatelessWidget {
     final url = credit.url;
     final version = credit.editionVersion;
     return Card(
+      margin: const EdgeInsets.only(bottom: 12),
       child: ExpansionTile(
         leading: creditLogo(sourceKey),
         title: Text(named.title),
@@ -413,6 +424,7 @@ class _RecitationModelSource extends ConsumerWidget {
       Localizations.localeOf(context).languageCode,
     );
     return Card(
+      margin: const EdgeInsets.only(bottom: 12),
       child: ExpansionTile(
         key: const ValueKey('source-recitation-model'),
         title: Text(src.text.title),

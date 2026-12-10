@@ -256,7 +256,10 @@ class _Overview extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 8),
-          for (final status in others) _PlanCard(status: status),
+          Column(
+            spacing: 12,
+            children: [for (final status in others) _PlanCard(status: status)],
+          ),
         ],
         const SizedBox(height: 12),
         FilledButton.icon(
@@ -409,286 +412,296 @@ class _Active extends ConsumerWidget {
           Expanded(
             child: TabBarView(
               children: [
-                ListView(
+                SingleChildScrollView(
                   padding: const EdgeInsets.all(16),
-                  children: [
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(l.khatmaToday, style: title),
-                            const SizedBox(height: 8),
-                            if (portion != null) ...[
-                              Text(
-                                l.khatmaPagesRange(
-                                  digits(portion.range.from),
-                                  digits(portion.range.to),
-                                ),
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                              Text(
-                                l.khatmaPagesCount(digits(portion.pages)),
-                                style: TextStyle(color: t.muted),
-                              ),
-                              const SizedBox(height: 12),
-                              FilledButton.icon(
-                                onPressed: () async => context.go(
-                                  await service.routeFor(
-                                    Uri(
-                                      queryParameters: {
-                                        'page': '${portion.range.from}',
-                                        'edition': s.edition.name,
-                                      },
-                                    ),
-                                    entry: EntryPoint.khatmahContinue,
-                                  ),
-                                ),
-                                icon: const Icon(Icons.menu_book_outlined),
-                                label: Text(l.khatmaReadNow),
-                                style: FilledButton.styleFrom(
-                                  minimumSize: const Size.fromHeight(48),
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () =>
-                                    service.markTodayRead(uuid: s.khatmah.uuid),
-                                child: Text(l.khatmaMarkRead),
-                              ),
-                            ] else if (s.complete) ...[
-                              Text(
-                                l.khatmaComplete,
-                                style: Theme.of(context).textTheme.titleLarge,
-                              ),
-                            ] else ...[
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.check_circle_outline,
-                                    color: t.control,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(child: Text(l.khatmaTodayDone)),
-                                ],
-                              ),
+                  child: Column(
+                    spacing: 12,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(l.khatmaToday, style: title),
                               const SizedBox(height: 8),
-                              OutlinedButton(
-                                onPressed: () async {
-                                  final next = s.nextPage;
-                                  if (next == null) return;
-                                  context.go(
+                              if (portion != null) ...[
+                                Text(
+                                  l.khatmaPagesRange(
+                                    digits(portion.range.from),
+                                    digits(portion.range.to),
+                                  ),
+                                  style: Theme.of(context).textTheme.titleLarge,
+                                ),
+                                Text(
+                                  l.khatmaPagesCount(digits(portion.pages)),
+                                  style: TextStyle(color: t.muted),
+                                ),
+                                const SizedBox(height: 12),
+                                FilledButton.icon(
+                                  onPressed: () async => context.go(
                                     await service.routeFor(
                                       Uri(
                                         queryParameters: {
-                                          'page': '$next',
+                                          'page': '${portion.range.from}',
                                           'edition': s.edition.name,
                                         },
                                       ),
                                       entry: EntryPoint.khatmahContinue,
                                     ),
-                                  );
-                                },
-                                child: Text(l.khatmaContinue),
-                              ),
+                                  ),
+                                  icon: const Icon(Icons.menu_book_outlined),
+                                  label: Text(l.khatmaReadNow),
+                                  style: FilledButton.styleFrom(
+                                    minimumSize: const Size.fromHeight(48),
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: () => service.markTodayRead(
+                                    uuid: s.khatmah.uuid,
+                                  ),
+                                  child: Text(l.khatmaMarkRead),
+                                ),
+                              ] else if (s.complete) ...[
+                                Text(
+                                  l.khatmaComplete,
+                                  style: Theme.of(context).textTheme.titleLarge,
+                                ),
+                              ] else ...[
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.check_circle_outline,
+                                      color: t.control,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(child: Text(l.khatmaTodayDone)),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                OutlinedButton(
+                                  onPressed: () async {
+                                    final next = s.nextPage;
+                                    if (next == null) return;
+                                    context.go(
+                                      await service.routeFor(
+                                        Uri(
+                                          queryParameters: {
+                                            'page': '$next',
+                                            'edition': s.edition.name,
+                                          },
+                                        ),
+                                        entry: EntryPoint.khatmahContinue,
+                                      ),
+                                    );
+                                  },
+                                  child: Text(l.khatmaContinue),
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
-                    ),
-                    if (s.behind > 0 && portion != null)
+                      if (s.behind > 0 && portion != null)
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  l.khatmaBehindTitle(digits(s.behind)),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  l.khatmaBehindBody,
+                                  textAlign: TextAlign.justify,
+                                  style: TextStyle(color: t.muted, height: 1.5),
+                                ),
+                                const SizedBox(height: 10),
+                                OutlinedButton.icon(
+                                  onPressed: () => _chooseRecovery(
+                                    context,
+                                    service,
+                                    s.khatmah.uuid,
+                                  ),
+                                  icon: const Icon(Icons.tune),
+                                  label: Text(l.khatmaReplan),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      if (pending.isNotEmpty)
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(l.khatmaPendingTitle, style: title),
+                                for (final p in pending)
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          l.khatmaPendingOn(
+                                            formatDay(context, p.day),
+                                          ),
+                                        ),
+                                      ),
+                                      TextButton(
+                                        onPressed: () =>
+                                            service.declinePending(p),
+                                        child: Text(l.askCreditNo),
+                                      ),
+                                      TextButton(
+                                        onPressed: () =>
+                                            service.acceptPending(p),
+                                        child: Text(l.askCreditCount),
+                                      ),
+                                    ],
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
                       Card(
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              Text(s.row.title, style: title),
                               Text(
-                                l.khatmaBehindTitle(digits(s.behind)),
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
+                                l.khatmaEditionNote(editionName(l, s.edition)),
+                                style: TextStyle(color: t.muted, fontSize: 13),
+                              ),
+                              const SizedBox(height: 12),
+                              Semantics(
+                                value: '${(s.fraction * 100).round()}%',
+                                child: LinearProgressIndicator(
+                                  value: s.fraction,
+                                  minHeight: 8,
+                                  borderRadius: BorderRadius.circular(4),
                                 ),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: 8),
                               Text(
-                                l.khatmaBehindBody,
-                                textAlign: TextAlign.justify,
-                                style: TextStyle(color: t.muted, height: 1.5),
-                              ),
-                              const SizedBox(height: 10),
-                              OutlinedButton.icon(
-                                onPressed: () => _chooseRecovery(
-                                  context,
-                                  service,
-                                  s.khatmah.uuid,
+                                l.khatmaProgress(
+                                  digits(s.done),
+                                  s.total,
+                                  digits(s.total),
                                 ),
-                                icon: const Icon(Icons.tune),
-                                label: Text(l.khatmaReplan),
+                              ),
+                              MetaText(
+                                '${l.khatmaEnds(formatDay(context, s.target))} · '
+                                '${l.khatmaDaysLeft(digits(s.daysLeft))}',
+                                style: TextStyle(color: t.muted, fontSize: 13),
                               ),
                             ],
                           ),
                         ),
                       ),
-                    if (pending.isNotEmpty)
                       Card(
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(l.khatmaPendingTitle, style: title),
-                              for (final p in pending)
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        l.khatmaPendingOn(
-                                          formatDay(context, p.day),
-                                        ),
-                                      ),
-                                    ),
+                        child: ListTile(
+                          leading: const Icon(Icons.notifications_outlined),
+                          title: Text(l.khatmaReminder),
+                          subtitle: Text(
+                            reminder == null
+                                ? l.khatmaReminderOff
+                                : formatMinutes(context, reminder),
+                          ),
+                          // Tapping the row changes the time.
+                          onTap: () => _pickReminder(
+                            context,
+                            service,
+                            reminder,
+                            uuid: s.khatmah.uuid,
+                          ),
+                          trailing: Switch(
+                            value: reminder != null,
+                            onChanged: (on) => on
+                                ? _pickReminder(
+                                    context,
+                                    service,
+                                    null,
+                                    uuid: s.khatmah.uuid,
+                                  )
+                                : service.setReminder(
+                                    null,
+                                    uuid: s.khatmah.uuid,
+                                  ),
+                          ),
+                        ),
+                      ),
+                      if (!s.khatmah.isPrimary)
+                        OutlinedButton.icon(
+                          onPressed: () => service.setPrimary(s.khatmah.uuid),
+                          icon: const Icon(Icons.star_outline),
+                          label: Text(l.khatmaSetPrimary),
+                        ),
+                      OutlinedButton.icon(
+                        onPressed: () => s.khatmah.isActive
+                            ? service.pause(s.khatmah.uuid)
+                            : service.resume(s.khatmah.uuid),
+                        icon: Icon(
+                          s.khatmah.isActive
+                              ? Icons.pause_circle_outline
+                              : Icons.play_arrow,
+                        ),
+                        label: Text(
+                          s.khatmah.isActive ? l.khatmaPause : l.khatmaResume,
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () =>
+                            _editSettings(context, service, s.khatmah),
+                        icon: const Icon(Icons.settings_outlined),
+                        label: Text(l.khatmaSettings),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => context.push('/khatma/new'),
+                        icon: const Icon(Icons.add),
+                        label: Text(l.khatmaNew),
+                      ),
+                      TextButton.icon(
+                        onPressed: () async {
+                          final ok = await showDialog<bool>(
+                            context: context,
+                            builder: (_) => LookTheme(
+                              child: Builder(
+                                builder: (d) => AlertDialog(
+                                  title: Text(l.khatmaDelete),
+                                  content: Text(l.khatmaDeleteBody),
+                                  actions: [
                                     TextButton(
                                       onPressed: () =>
-                                          service.declinePending(p),
-                                      child: Text(l.askCreditNo),
+                                          Navigator.of(d).pop(false),
+                                      child: Text(l.cancel),
                                     ),
-                                    TextButton(
-                                      onPressed: () => service.acceptPending(p),
-                                      child: Text(l.askCreditCount),
+                                    FilledButton(
+                                      onPressed: () =>
+                                          Navigator.of(d).pop(true),
+                                      child: Text(l.delete),
                                     ),
                                   ],
                                 ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(s.row.title, style: title),
-                            Text(
-                              l.khatmaEditionNote(editionName(l, s.edition)),
-                              style: TextStyle(color: t.muted, fontSize: 13),
-                            ),
-                            const SizedBox(height: 12),
-                            Semantics(
-                              value: '${(s.fraction * 100).round()}%',
-                              child: LinearProgressIndicator(
-                                value: s.fraction,
-                                minHeight: 8,
-                                borderRadius: BorderRadius.circular(4),
                               ),
                             ),
-                            const SizedBox(height: 8),
-                            Text(
-                              l.khatmaProgress(
-                                digits(s.done),
-                                s.total,
-                                digits(s.total),
-                              ),
-                            ),
-                            MetaText(
-                              '${l.khatmaEnds(formatDay(context, s.target))} · '
-                              '${l.khatmaDaysLeft(digits(s.daysLeft))}',
-                              style: TextStyle(color: t.muted, fontSize: 13),
-                            ),
-                          ],
-                        ),
+                          );
+                          if (ok == true) await service.delete(s.row.uuid);
+                        },
+                        icon: const Icon(Icons.delete_outline),
+                        label: Text(l.khatmaDelete),
                       ),
-                    ),
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.notifications_outlined),
-                        title: Text(l.khatmaReminder),
-                        subtitle: Text(
-                          reminder == null
-                              ? l.khatmaReminderOff
-                              : formatMinutes(context, reminder),
-                        ),
-                        // Tapping the row changes the time.
-                        onTap: () => _pickReminder(
-                          context,
-                          service,
-                          reminder,
-                          uuid: s.khatmah.uuid,
-                        ),
-                        trailing: Switch(
-                          value: reminder != null,
-                          onChanged: (on) => on
-                              ? _pickReminder(
-                                  context,
-                                  service,
-                                  null,
-                                  uuid: s.khatmah.uuid,
-                                )
-                              : service.setReminder(null, uuid: s.khatmah.uuid),
-                        ),
-                      ),
-                    ),
-                    if (!s.khatmah.isPrimary)
-                      OutlinedButton.icon(
-                        onPressed: () => service.setPrimary(s.khatmah.uuid),
-                        icon: const Icon(Icons.star_outline),
-                        label: Text(l.khatmaSetPrimary),
-                      ),
-                    OutlinedButton.icon(
-                      onPressed: () => s.khatmah.isActive
-                          ? service.pause(s.khatmah.uuid)
-                          : service.resume(s.khatmah.uuid),
-                      icon: Icon(
-                        s.khatmah.isActive
-                            ? Icons.pause_circle_outline
-                            : Icons.play_arrow,
-                      ),
-                      label: Text(
-                        s.khatmah.isActive ? l.khatmaPause : l.khatmaResume,
-                      ),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: () =>
-                          _editSettings(context, service, s.khatmah),
-                      icon: const Icon(Icons.settings_outlined),
-                      label: Text(l.khatmaSettings),
-                    ),
-                    const SizedBox(height: 8),
-                    OutlinedButton.icon(
-                      onPressed: () => context.push('/khatma/new'),
-                      icon: const Icon(Icons.add),
-                      label: Text(l.khatmaNew),
-                    ),
-                    TextButton.icon(
-                      onPressed: () async {
-                        final ok = await showDialog<bool>(
-                          context: context,
-                          builder: (_) => LookTheme(
-                            child: Builder(
-                              builder: (d) => AlertDialog(
-                                title: Text(l.khatmaDelete),
-                                content: Text(l.khatmaDeleteBody),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.of(d).pop(false),
-                                    child: Text(l.cancel),
-                                  ),
-                                  FilledButton(
-                                    onPressed: () => Navigator.of(d).pop(true),
-                                    child: Text(l.delete),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                        if (ok == true) await service.delete(s.row.uuid);
-                      },
-                      icon: const Icon(Icons.delete_outline),
-                      label: Text(l.khatmaDelete),
-                    ),
-                    _Past(past: past),
-                  ],
+                      if (past.isNotEmpty) _Past(past: past),
+                    ],
+                  ),
                 ),
                 _KhatmaStatsTab(status: s),
               ],
