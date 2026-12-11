@@ -5,10 +5,10 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/app_theme.dart';
 
-/// The same reader's recitation in another riwaya uses that reader's photo:
-/// al-Husary (Warsh, Qalun, al-Duri), Abdul Basit (Warsh) and al-Hudhaifi
-/// (Shu'bah).
-const _photoOf = {101: 2, 111: 2, 121: 2, 106: 3, 131: 112};
+/// Other recordings by the same reader use that reader's photo:
+/// al-Husary (qasr al-munfasil, Warsh, Qalun, al-Duri), Abdul Basit (Warsh)
+/// and al-Hudhaifi (Shu'bah).
+const _photoOf = {17: 2, 101: 2, 111: 2, 121: 2, 106: 3, 131: 112};
 
 /// The asset that holds reciter [id]'s photo, whether or not it exists.
 String reciterPhotoAsset(int id) =>

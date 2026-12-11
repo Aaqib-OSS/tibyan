@@ -52,7 +52,19 @@ void main() {
         .get();
     final inDb = {for (final r in rows) r.read<int>('reciter')};
     expect(inDb, {15, 16});
-    expect(wordTimingSpecs.keys.toSet(), {1, 2, 3, 4, 5, 10, 11, 12, 13, 14});
+    expect(wordTimingSpecs.keys.toSet(), {
+      1,
+      2,
+      3,
+      4,
+      5,
+      10,
+      11,
+      12,
+      13,
+      14,
+      17,
+    });
     for (final MapEntry(:key, :value) in wordTimingSpecs.entries) {
       final bytes = packFile(key).readAsBytesSync();
       expect(bytes.length, value.bytes);

@@ -32,7 +32,7 @@ void main() {
   tearDownAll(() => db.close());
 
   test(
-    'eleven recitations, murattal only, each with a folder of files',
+    'Hafs recitations, murattal only, each with a folder of files',
     () async {
       final all = await repo.reciters();
       final reciters = [
@@ -52,6 +52,7 @@ void main() {
         14,
         15,
         16,
+        17,
       ]);
       // The riwaya recitations (Warsh, Qalun, al-Duri, Shu'bah): ids from
       // 101, each tagged with its riwaya.
@@ -80,6 +81,14 @@ void main() {
         'https://altibyan.app/mirror/sources/recitations/quran/maher_almu3aiqly/year1440/002.mp3',
         'https://download.quranicaudio.com/quran/maher_almu3aiqly/year1440/002.mp3',
       ]);
+      final qasr = reciters.firstWhere((r) => r.id == 17);
+      expect(qasr.nameAr, 'محمود خليل الحصري (قصر المنفصل)');
+      expect(qasr.nameEn, 'Mahmoud Khalil al-Husary (qasr al-munfasil)');
+      expect(
+        surahUrls(qasr, 2).first.toString(),
+        'https://altibyan.app/mirror/sources/recitations/download/'
+        'quran--full---radio-recording---high--quality--by---alhosari---morattal----qsr_8/002.mp3',
+      );
     },
   );
 

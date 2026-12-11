@@ -35,8 +35,8 @@
     {
       "slug": "husary",
       "id": 2,
-      "name_ar": "محمود خليل الحصري",
-      "name_en": "Mahmoud Khalil al-Husary",
+      "name_ar": "محمود خليل الحصري (مد المنفصل)",
+      "name_en": "Mahmoud Khalil al-Husary (madd al-munfasil)",
       "riwaya": "hafs",
       "folder_url": "https://server13.mp3quran.net/husr/",
       "licence": "publishable",
@@ -533,6 +533,28 @@
         "attribution": "Tibyan"
       },
       "note": "Timed 2026-10-14 like reciters 10-14: 6,128 of 6,236 verses with words (76,890 words); 0.00% of words in a pause, 99.5% of verse boundaries in a heard pause. Not exported to data/timing yet (publish: false)."
+    },
+    {
+      "slug": "husary-qasr",
+      "id": 17,
+      "name_ar": "محمود خليل الحصري (قصر المنفصل)",
+      "name_en": "Mahmoud Khalil al-Husary (qasr al-munfasil)",
+      "riwaya": "hafs",
+      "folder_url": "https://archive.org/download/quran--full---radio-recording---high--quality--by---alhosari---morattal----qsr_8/",
+      "licence": "publishable",
+      "publish": true,
+      "recording_source": "Egyptian Radio recording (via archive.org)",
+      "note": "Hafs with qasr al-munfasil. Measured 2026-12-11 on the surah files played (tools/measure_timing.py, docs/TIMING.md); surahs 1-114.",
+      "verse_timing": {
+        "source": "Tibyan: measured by forced alignment on the surah files played (tools/build_aligned_timing.py through tools/measure_timing.py, wav2vec2 Arabic model, Apache-2.0); each boundary at the quietest point of the pause between the verses",
+        "licence": "Tibyan (published here under CC BY 4.0)",
+        "attribution": "Tibyan"
+      },
+      "word_timing": {
+        "source": "Tibyan: measured with the verses (tools/measure_timing.py)",
+        "licence": "Tibyan (published here under CC BY 4.0)",
+        "attribution": "Tibyan"
+      }
     },
     {
       "slug": "warsh-husary-101",
