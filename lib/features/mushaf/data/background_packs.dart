@@ -116,7 +116,16 @@ class BackgroundPacks implements DownloadHandler {
         transferHints: {TransferHint.userInitiated, TransferHint.largeFile},
       );
 
+  /// Pauses a running pack; one still waiting for a free slot (three run
+  /// at once) cannot be paused by the system, so it leaves the queue.
   Future<void> pause(PagePackSpec spec) async {
+    final r = await _dl.database.recordForId(spec.id);
+    if (r?.status == TaskStatus.enqueued ||
+        r?.status == TaskStatus.waitingToRetry) {
+      await _downloads.hold(spec.id);
+      _progress.add((spec.id, const PackProgress(PackPhase.idle)));
+      return;
+    }
     final t = await _dl.taskForId(spec.id);
     if (t is DownloadTask) await _dl.pause(t);
   }

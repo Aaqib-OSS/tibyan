@@ -153,8 +153,19 @@ class PagePackSpec {
     format: PackFormat.semantic,
   );
 
-  /// Every pack the app can download.
-  static const all = [madina1441, madina1405, shamarly, semantic];
+  /// Every pack the app can download. The riwaya packs must be here: the
+  /// background downloader drops progress and never installs a finished
+  /// download whose id is missing from this list.
+  static final all = [
+    madina1441,
+    madina1405,
+    shamarly,
+    warsh,
+    qalun,
+    douri,
+    shubah,
+    semantic,
+  ];
 
   static PagePackSpec of(MushafEdition edition) => switch (edition) {
     MushafEdition.madina1441 => madina1441,

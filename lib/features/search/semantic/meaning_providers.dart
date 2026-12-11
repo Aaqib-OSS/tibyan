@@ -82,7 +82,12 @@ class SemanticDownloadController extends Notifier<PackProgress> {
       return const PackProgress(PackPhase.installed);
     }
     unawaited(
-      packs.stateOf(spec).then((s) => state = s).catchError((_) => state),
+      packs
+          .stateOf(spec)
+          .then((s) {
+            if (ref.mounted) state = s;
+          })
+          .catchError((_) {}),
     );
     return const PackProgress(PackPhase.idle);
   }

@@ -306,7 +306,12 @@ class PageDownloadController extends Notifier<PackProgress> {
     }
     // Pick up a download that was already running or paused.
     unawaited(
-      packs.stateOf(spec).then((s) => state = s).catchError((_) => state),
+      packs
+          .stateOf(spec)
+          .then((s) {
+            if (ref.mounted) state = s;
+          })
+          .catchError((_) {}),
     );
     return const PackProgress(PackPhase.idle);
   }

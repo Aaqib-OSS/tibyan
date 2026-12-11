@@ -216,8 +216,10 @@ class BookDownloads extends Notifier<Map<String, PackProgress>> {
       unawaited(
         packs
             .stateOf(s.pack)
-            .then((p) => state = {...state, s.id: p})
-            .catchError((_) => state),
+            .then((p) {
+              if (ref.mounted) state = {...state, s.id: p};
+            })
+            .catchError((_) {}),
       );
     }
     return const {};

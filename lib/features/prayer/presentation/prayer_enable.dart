@@ -46,22 +46,28 @@ Future<PrayerPlace?> choosePlace(BuildContext context, WidgetRef ref) =>
 Future<void> enablePrayerTimes(BuildContext context, WidgetRef ref) async {
   final l = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.maybeOf(context);
+  // Everything this needs from [ref] is read before the first await: the
+  // calling screen may rebuild or go away meanwhile (the onboarding step
+  // does when the place is saved), and its ref then throws.
   final ctrl = ref.read(prayerSettingsProvider.notifier);
+  final reminders = ref.read(reminderSchedulerProvider);
+  final adhan = ref.read(adhanDownloadsProvider);
+  final native = ref.read(prayerNativeProvider);
+  final askOnClose =
+      ref.read(desktopBackgroundProvider).close == CloseAction.ask;
   var s = ref.read(prayerSettingsProvider);
   if (s.place == null) {
     final place = await choosePlace(context, ref);
     if (place == null || !context.mounted) return;
     await ctrl.update((x) => x.copyWith(place: place));
-    s = ref.read(prayerSettingsProvider);
+    s = s.copyWith(place: place);
   }
-  final reminders = ref.read(reminderSchedulerProvider);
   final granted = await reminders.requestPermission();
   if (!granted && !PrayerDesktop.supported) {
     messenger?.showSnackBar(appToast(content: Text(l.prayerNotifDenied)));
   }
   await ctrl.update((x) => x.copyWith(enabled: true));
   // The default muezzin downloads now; until it is in, the gentle tone.
-  final adhan = ref.read(adhanDownloadsProvider);
   if (!adhan.isInstalled(s.muezzin)) {
     unawaited(
       adhan.download(
@@ -72,7 +78,6 @@ Future<void> enablePrayerTimes(BuildContext context, WidgetRef ref) async {
   }
   if (!context.mounted) return;
   if (Platform.isAndroid) {
-    final native = ref.read(prayerNativeProvider);
     if (!await native.canScheduleExact() && context.mounted) {
       final open = await showDialog<bool>(
         context: context,
@@ -122,7 +127,7 @@ Future<void> enablePrayerTimes(BuildContext context, WidgetRef ref) async {
   // general «البقاء في الخلفية»; asked here once, unless already chosen).
   if (PrayerDesktop.supported &&
       !s.desktopAsked &&
-      ref.read(desktopBackgroundProvider).close == CloseAction.ask &&
+      askOnClose &&
       context.mounted) {
     final yes = await showDialog<bool>(
       context: context,

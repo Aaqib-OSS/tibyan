@@ -82,6 +82,11 @@ final tafsirDownloadItemsProvider = Provider<List<TafsirDownloadItem>>((ref) {
   final english = ref.watch(englishTafsirDownloadsProvider);
   final locale = ref.watch(settingsProvider.select((s) => s.locale));
   final l = lookupAppLocalizations(locale ?? const Locale('ar'));
+  // The rows' buttons outlive this build (it reruns on every progress
+  // tick), so they hold the controllers, never this provider's ref.
+  final libraryCtl = ref.read(tafsirLibraryDownloadsProvider.notifier);
+  final booksCtl = ref.read(bookDownloadsProvider.notifier);
+  final englishCtl = ref.read(englishTafsirDownloadsProvider.notifier);
 
   PackProgress state(PagePackInstaller i, PackProgress? p) => i.isInstalled
       ? const PackProgress(PackPhase.installed)
@@ -116,8 +121,7 @@ final tafsirDownloadItemsProvider = Provider<List<TafsirDownloadItem>>((ref) {
         quranpedia: s.diedAh != null,
         coverage: s.verses ?? opened[s.id]?.verseCount,
         progress: state(i, library[s.id]),
-        start: () =>
-            ref.read(tafsirLibraryDownloadsProvider.notifier).start(s, s.title),
+        start: () => libraryCtl.start(s, s.title),
       ),
     );
   }
@@ -142,7 +146,7 @@ final tafsirDownloadItemsProvider = Provider<List<TafsirDownloadItem>>((ref) {
           pack: b.pack,
           installDir: i.dir,
           progress: state(i, books[b.id]),
-          start: () => ref.read(bookDownloadsProvider.notifier).start(b),
+          start: () => booksCtl.start(b),
         ),
       );
     }
@@ -159,9 +163,7 @@ final tafsirDownloadItemsProvider = Provider<List<TafsirDownloadItem>>((ref) {
         pack: s.pack,
         installDir: i.dir,
         progress: state(i, english[s.id]),
-        start: () => ref
-            .read(englishTafsirDownloadsProvider.notifier)
-            .start(s, l.downloadItem(s.title)),
+        start: () => englishCtl.start(s, l.downloadItem(s.title)),
       ),
     );
   }
@@ -220,6 +222,7 @@ class _TafsirDownloadsSectionState
     )) {
       return;
     }
+    if (!mounted) return;
     // A pack folder is one file and a stamp: removed at once.
     if (item.installDir.existsSync()) {
       item.installDir.deleteSync(recursive: true);
