@@ -82,8 +82,8 @@ void main() {
         'https://download.quranicaudio.com/quran/maher_almu3aiqly/year1440/002.mp3',
       ]);
       final qasr = reciters.firstWhere((r) => r.id == 17);
-      expect(qasr.nameAr, 'الحصري (قصر المنفصل)');
-      expect(qasr.nameEn, 'Al-Husary (qasr al-munfasil)');
+      expect(qasr.nameAr, 'محمود خليل الحصري (قصر المنفصل)');
+      expect(qasr.nameEn, 'Mahmoud Khalil al-Husary (qasr al-munfasil)');
       expect(
         surahUrls(qasr, 2).first.toString(),
         'https://altibyan.app/mirror/sources/recitations/download/'

@@ -632,6 +632,10 @@ void main() {
       'نموذج التعرف على الكلام للتسميع (FastConformer العربي)',
     );
     await tester.scrollUntilVisible(title, 300);
+    // More sources (a new reciter) leave the title at the bottom edge: bring
+    // it fully into view before tapping.
+    await tester.ensureVisible(title);
+    await settle(tester);
     await tester.tap(title);
     await settle(tester);
     expect(find.textContaining('CC BY 4.0'), findsWidgets);

@@ -35,8 +35,8 @@
     {
       "slug": "husary",
       "id": 2,
-      "name_ar": "محمود خليل الحصري",
-      "name_en": "Mahmoud Khalil al-Husary",
+      "name_ar": "محمود خليل الحصري (مد المنفصل)",
+      "name_en": "Mahmoud Khalil al-Husary (madd al-munfasil)",
       "riwaya": "hafs",
       "folder_url": "https://server13.mp3quran.net/husr/",
       "licence": "publishable",
@@ -537,8 +537,8 @@
     {
       "slug": "husary-qasr",
       "id": 17,
-      "name_ar": "الحصري (قصر المنفصل)",
-      "name_en": "Al-Husary (qasr al-munfasil)",
+      "name_ar": "محمود خليل الحصري (قصر المنفصل)",
+      "name_en": "Mahmoud Khalil al-Husary (qasr al-munfasil)",
       "riwaya": "hafs",
       "folder_url": "https://archive.org/download/quran--full---radio-recording---high--quality--by---alhosari---morattal----qsr_8/",
       "licence": "publishable",

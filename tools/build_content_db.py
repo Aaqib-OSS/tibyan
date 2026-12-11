@@ -136,7 +136,7 @@ def read_tanzil_translation(path):
 RECITERS = [
     (1, 'محمد صديق المنشاوي', 'Mohamed Siddiq al-Minshawi', 'murattal',
      'https://server10.mp3quran.net/minsh/', 112),
-    (2, 'محمود خليل الحصري', 'Mahmoud Khalil al-Husary', 'murattal',
+    (2, 'محمود خليل الحصري (مد المنفصل)', 'Mahmoud Khalil al-Husary (madd al-munfasil)', 'murattal',
      'https://server13.mp3quran.net/husr/', 118),
     (3, 'عبد الباسط عبد الصمد', 'Abdul Basit Abdul Samad', 'murattal',
      'https://server7.mp3quran.net/basit/', 53),
