@@ -535,6 +535,18 @@
       "note": "Timed 2026-10-14 like reciters 10-14: 6,128 of 6,236 verses with words (76,890 words); 0.00% of words in a pause, 99.5% of verse boundaries in a heard pause. Not exported to data/timing yet (publish: false)."
     },
     {
+      "slug": "husary-qasr",
+      "id": 17,
+      "name_ar": "الحصري (قصر المنفصل)",
+      "name_en": "Al-Husary (qasr al-munfasil)",
+      "riwaya": "hafs",
+      "folder_url": "https://archive.org/download/quran--full---radio-recording---high--quality--by---alhosari---morattal----qsr_8/",
+      "licence": "publishable",
+      "publish": false,
+      "recording_source": "Egyptian Radio recording (via archive.org)",
+      "note": "Hafs with qasr al-munfasil."
+    },
+    {
       "slug": "warsh-husary-101",
       "id": 101,
       "name_ar": "محمود خليل الحصري",
