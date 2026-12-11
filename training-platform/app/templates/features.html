@@ -10,10 +10,21 @@
   ('مصحف المدينة برواية قالون عن نافع', 'Madina Mushaf: Qalun from Nafi', 'صفحات مصحف المدينة لهذه الرواية من مجمع الملك فهد، بعدّ آياتها وترقيمها.', 'The King Fahd Complex’s Madina pages for this riwaya, with its own verse count and numbering.'),
   ('مصحف المدينة برواية الدوري عن أبي عمرو', 'Madina Mushaf: al-Duri from Abu Amr', 'صفحات مصحف المدينة لهذه الرواية من مجمع الملك فهد، بعدّ آياتها وترقيمها.', 'The King Fahd Complex’s Madina pages for this riwaya, with its own verse count and numbering.'),
 ] %}
-    <section class="install" aria-labelledby="features-title">
-      <h1 id="features-title" class="install-title">{{ 'كل ما في تبيان' if ar else 'Everything in Tibyan' }}</h1>
-      <p class="install-lead">{{ 'مصحف رقمي متكامل، غير ربحي وبلا أي إعلانات، رفيقك اليومي في التلاوة والتدبر والحفظ.' if ar else 'A complete digital mushaf, non-profit and free of ads: a daily companion for reading, reflection and memorization.' }}</p>
+    <section class="feature-intro" aria-labelledby="features-title">
+      <div class="feature-intro-copy">
+        <h1 id="features-title" class="install-title">{{ 'مزايا تبيان' if ar else 'Explore Tibyan' }}</h1>
+        <p class="install-lead">{{ 'اقرأ من طبعتك المفضلة، وتابع التلاوة كلمةً بكلمة، وراجع حفظك على جهازك.' if ar else 'Read your preferred mushaf edition, follow the recitation word by word, and review your memorization on your device.' }}</p>
+      </div>
+      <img class="feature-intro-image" src="/static/screens/desktop-spread.webp?v={{ asset_v }}" width="1400" height="875" alt="{{ 'صفحتان من المصحف في تبيان على الحاسوب' if ar else 'Two facing mushaf pages in Tibyan on desktop' }}" decoding="async">
     </section>
+
+    <nav class="feature-index" aria-label="{{ 'انتقل إلى قسم من المزايا' if ar else 'Jump to a feature category' }}">
+      <a href="#feature-group-0">{{ 'المصحف والتدبّر' if ar else 'Reading and study' }}</a>
+      <a href="#feature-group-1">{{ 'الحفظ والختمة' if ar else 'Memorization and khatma' }}</a>
+      <a href="#feature-group-2">{{ 'الصلاة والذكر' if ar else 'Prayer and remembrance' }}</a>
+      <a href="#feature-group-3">{{ 'الواجهة والأدوات' if ar else 'Interface and tools' }}</a>
+      <a href="#editions">{{ 'طبعات المصحف' if ar else 'Mushaf editions' }}</a>
+    </nav>
 
 {% include "_feature_details.html" %}
 {% include "_feature_screenshot_viewer.html" %}

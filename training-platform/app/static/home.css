@@ -284,10 +284,22 @@
 }
 .x-home .concept-reader { color: var(--ink); }
 
-/* C: the top bar sits on the same dark band (the band reaches up under it) */
+/* Keep the navigation in the opening band’s palette while scrolling. */
+.x-home .x-site-bar { --bar-color: var(--d-night); --bar-glass: rgb(11 29 27 / 77%); }
+.x-home .x-top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--d-gold);
+  opacity: .07;
+  -webkit-mask: var(--pattern-url) 0 0 / 104px 104px repeat;
+          mask: var(--pattern-url) 0 0 / 104px 104px repeat;
+}
 .x-home { background: var(--d-night); }
 .x-home main { background: var(--paper); }
-.x-home > .x-wrap:not(.x-top) { background: var(--paper); box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax); }
+.x-home > .x-wrap { background: var(--paper); box-shadow: 0 0 0 100vmax var(--paper); clip-path: inset(0 -100vmax); }
 .x-home .x-logo span { background: var(--d-paper); }
 .x-home .x-nav a { color: var(--d-paper); }
 .x-home .x-nav a:hover { color: var(--d-gold); }
@@ -312,22 +324,25 @@
 /* ============ the story sections ============ */
 .x-home .x-shot { display: block; position: relative; }
 .x-home .x-shot img { display: block; width: 100%; height: auto; }
-.x-home .x-shot:focus-visible { outline: 3px solid var(--d-gold); outline-offset: 3px; }
 /* device frames: drawn, not images */
 .x-phone { margin: 0; padding: 7px; border-radius: 34px; background: #0d1513; box-shadow: 0 0 0 1px rgb(196 170 118 / 30%), 0 30px 60px -30px rgb(16 42 39 / 65%); }
 .x-phone .x-shot { border-radius: 28px; overflow: hidden; }
 .x-laptop { margin: 0; }
 .x-laptop-screen { padding: 10px 10px 12px; border-radius: 16px 16px 0 0; background: #0d1513; box-shadow: 0 0 0 1px rgb(196 170 118 / 28%); }
 .x-laptop-screen .x-shot { border-radius: 6px; overflow: hidden; }
-.x-laptop-base { height: 14px; margin-inline: -6%; border-radius: 0 0 14px 14px; background: linear-gradient(#cfc7b5, #a79f8d); box-shadow: 0 24px 40px -22px rgb(16 42 39 / 60%); }
+.x-laptop-base { height: 14px; margin-inline: -6%; border-radius: 0 0 14px 14px; background: var(--device-metal); box-shadow: 0 24px 40px -22px rgb(16 42 39 / 60%); }
 
 /* 1 · devices: copy on one side, a layered stage on the other */
 .x-devices { padding: clamp(56px, 8vw, 120px) 0; }
 .x-devices-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
 .x-devices h2, .x-tasmee h2, .x-day h2, .x-hifz h2 { font-size: clamp(1.7rem, 3vw, 2.6rem); line-height: 1.35; color: var(--d-night); }
 .x-devices-copy p, .x-tasmee-copy > p, .x-day-panel p { margin-block: var(--sp-2); color: var(--ink-2); line-height: 1.9; max-width: 44ch; }
-.x-devices-stage { position: relative; padding-block: 2% 8%; padding-inline-end: 14%; }
+.x-devices-stage { --device-metal: linear-gradient(#cfc7b5, #a79f8d); position: relative; padding-block: 2% 8%; padding-inline-end: 14%; }
 .x-laptop { position: relative; z-index: 1; }
+.x-devices-stage :is(.x-laptop-screen, .x-phone-front) {
+  background: var(--device-metal);
+  box-shadow: inset 0 1px 1px #fff8e8cc, inset 0 0 0 1px #857b674d, 0 18px 32px -20px #3e342bb3;
+}
 .x-phone-front { position: absolute; z-index: 2; width: 21%; inset-inline-end: 0; bottom: 0; }
 
 /* 2 · tasmee: a framed demo panel beside the real screen */

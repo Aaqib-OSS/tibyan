@@ -1,9 +1,9 @@
 {# The home after the reader: the app itself, recitation, a day, memorization.
    Every screen is a real Tibyan screenshot (static/screens). #}
-{% macro shot(key, w, h, alt, cls='', lazy=true) -%}
-<a class="x-shot {{ cls }}" data-screenshot href="/static/screens/{{ key }}.webp?v={{ asset_v }}" aria-label="{{ ('كبّر لقطة: ' ~ alt) if ar else ('Enlarge screenshot: ' ~ alt) }}">
-  <img src="/static/screens/{{ key }}.webp?v={{ asset_v }}" width="{{ w }}" height="{{ h }}" alt="{{ alt }}"{% if lazy %} loading="lazy"{% endif %} decoding="async">
-</a>
+{% macro shot(key, w, h, alt) -%}
+<span class="x-shot">
+  <img src="/static/screens/{{ key }}.webp?v={{ asset_v }}" width="{{ w }}" height="{{ h }}" alt="{{ alt }}" loading="lazy" decoding="async">
+</span>
 {%- endmacro %}
 
 {# ---------- 1. the app on every screen: desktop spread with a phone in front ---------- #}
