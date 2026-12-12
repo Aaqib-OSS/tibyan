@@ -962,6 +962,32 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                   ),
                 );
             }
+            final remove = x.onShadeRemove;
+            if (remove != null && x.shaded.isNotEmpty) {
+              final byKey = {for (final v in verses) v.key: v};
+              for (final k in shadeRunStarts([
+                for (final v in verses) v.key,
+              ], x.shaded)) {
+                final r = byKey[k]!.rects.first;
+                // Right-to-left: the run's first line starts at the right.
+                final a = layout.toScreen(
+                  r.topRight,
+                  line: layout._lineOf(r.center.dy),
+                );
+                handles.add(
+                  Positioned(
+                    key: ValueKey('shade-remove-${k.surah}:${k.ayah}'),
+                    left: a.dx - 19,
+                    top: a.dy - 27,
+                    child: ShadeRemoveButton(
+                      color: tokens.colors.accent,
+                      label: l.reflectionRemove,
+                      onTap: () => remove(k),
+                    ),
+                  ),
+                );
+              }
+            }
             final look = x.markerLook;
             final ink = tokens.mode.isLight ? null : tokens.colors.ink;
             // The divine names, grouped by the line each falls on, so a

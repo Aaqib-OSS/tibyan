@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tibyan/features/mushaf/presentation/widgets/page_interaction.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tibyan/features/khatma/data/activity_repository.dart';
 import 'package:tibyan/features/khatma/khatma_providers.dart';
@@ -55,6 +57,67 @@ void main() {
     expect(left, isEmpty);
     // Nothing left: the sheet closes itself.
     expect(find.byKey(const ValueKey('reflection-notes')), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  test('one «×» per run of shaded verses', () {
+    const a = (surah: 2, ayah: 1), b = (surah: 2, ayah: 2);
+    const c = (surah: 2, ayah: 3), d = (surah: 2, ayah: 4);
+    expect(shadeRunStarts([a, a, b, c, d], {b, c}), [b]);
+    expect(shadeRunStarts([a, b, c, d], {a, c, d}), [a, c]);
+    expect(shadeRunStarts([a, b], const {}), isEmpty);
+  });
+
+  testWidgets('the page «×» asks, then deletes the notes; a long press '
+      'reaches the verse menu', (tester) async {
+    final container = await tasmeeContainer(tester, data);
+    final repo = container.read(activityRepositoryProvider);
+    await tester.runAsync(
+      () => repo.addReflection(surah: 1, ayah: 2, text: 'الحمد'),
+    );
+    var menu = 0;
+    await tester.pumpWidget(
+      tasmeeApp(
+        container,
+        Consumer(
+          builder: (context, ref, _) => Scaffold(
+            body: Column(
+              children: [
+                FilledButton(
+                  onPressed: () => showReflectionNotes(
+                    context,
+                    surah: 1,
+                    ayah: 2,
+                    onVerseMenu: () => menu++,
+                  ),
+                  child: const Text('long'),
+                ),
+                FilledButton(
+                  onPressed: () =>
+                      removeReflectionsOn(context, ref, surah: 1, ayah: 2),
+                  child: const Text('x'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        theme: tasmeeTheme(container),
+      ),
+    );
+    await tester.tap(find.text('long'));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('reflection-verse-menu')));
+    await settle(tester);
+    expect(menu, 1);
+    await tester.tap(find.text('x'));
+    await settle(tester);
+    expect(
+      find.byKey(const ValueKey('reflection-remove-confirm')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('احذف'));
+    await settle(tester);
+    expect(await tester.runAsync(() => repo.watchReflections().first), isEmpty);
     await tester.pumpWidget(const SizedBox());
   });
 }

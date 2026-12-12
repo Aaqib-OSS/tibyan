@@ -827,6 +827,28 @@ class _ImageMushafPageState extends ConsumerState<ImageMushafPage> {
                   ),
                 );
             }
+            final remove = x.onShadeRemove;
+            if (remove != null && x.shaded.isNotEmpty) {
+              for (final k in shadeRunStarts([
+                for (final (k, _) in data.pieces) k,
+              ], x.shaded)) {
+                final r = layout.toScreenRect(
+                  data.pieces.firstWhere((p) => p.$1 == k).$2,
+                );
+                handles.add(
+                  Positioned(
+                    key: ValueKey('shade-remove-${k.surah}:${k.ayah}'),
+                    left: r.right - 19,
+                    top: r.top - 27,
+                    child: ShadeRemoveButton(
+                      color: tokens.colors.accent,
+                      label: l.reflectionRemove,
+                      onTap: () => remove(k),
+                    ),
+                  ),
+                );
+              }
+            }
             return Stack(
               clipBehavior: Clip.none,
               children: [

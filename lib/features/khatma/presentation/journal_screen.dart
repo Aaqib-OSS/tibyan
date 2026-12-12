@@ -271,24 +271,67 @@ Future<void> showReflectionSheet(
 
 /// One tap on a shaded verse: its reflection notes, each with an «×» that
 /// deletes the note (after a confirm) and with it the verse's shading.
+/// [onVerseMenu] (a long press): a button that opens the verse's menu.
 Future<void> showReflectionNotes(
   BuildContext context, {
   required int surah,
   required int ayah,
+  VoidCallback? onVerseMenu,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
   builder: (_) => LookTheme(
-    child: _ReflectionNotes(surah: surah, ayah: ayah),
+    child: _ReflectionNotes(surah: surah, ayah: ayah, onVerseMenu: onVerseMenu),
   ),
 );
 
+/// The page's «×» on a shaded verse: asks, then deletes every note on the
+/// verse (their shading goes with them).
+Future<void> removeReflectionsOn(
+  BuildContext context,
+  WidgetRef ref, {
+  required int surah,
+  required int ayah,
+}) async {
+  final l = AppLocalizations.of(context);
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      key: const ValueKey('reflection-remove-confirm'),
+      title: Text(l.reflectionRemoveTitle),
+      content: Text(l.reflectionRemoveBody),
+      actions: [
+        TextButton(
+          autofocus: true,
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l.deleteDownloadOk),
+        ),
+      ],
+    ),
+  );
+  if (ok != true) return;
+  final repo = ref.read(activityRepositoryProvider);
+  final notes = await repo.watchReflectionsOn(surah, ayah).first;
+  for (final n in notes) {
+    await repo.deleteReflection(n.uuid);
+  }
+}
+
 class _ReflectionNotes extends ConsumerWidget {
-  const _ReflectionNotes({required this.surah, required this.ayah});
+  const _ReflectionNotes({
+    required this.surah,
+    required this.ayah,
+    this.onVerseMenu,
+  });
 
   final int surah;
   final int ayah;
+  final VoidCallback? onVerseMenu;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -361,6 +404,18 @@ class _ReflectionNotes extends ConsumerWidget {
             icon: const Icon(Icons.edit_note),
             label: Text(l.journalAdd),
           ),
+          if (onVerseMenu != null) ...[
+            const SizedBox(height: 8),
+            TextButton.icon(
+              key: const ValueKey('reflection-verse-menu'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                onVerseMenu!();
+              },
+              icon: const Icon(Icons.more_horiz),
+              label: Text(l.reflectionVerseMenu),
+            ),
+          ],
         ],
       ),
     );

@@ -5325,5 +5325,6 @@
   "sgReflectRead": "اقرأ الآية",
   "reflectionRemove": "إزالة التظليل والملاحظة",
   "reflectionRemoveTitle": "إزالة الملاحظة؟",
-  "reflectionRemoveBody": "ستُحذف ملاحظة التدبّر ويزول تظليل آياتها."
+  "reflectionRemoveBody": "ستُحذف ملاحظة التدبّر ويزول تظليل آياتها.",
+  "reflectionVerseMenu": "خدمات الآية"
 }

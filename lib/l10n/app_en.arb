@@ -3119,5 +3119,6 @@
   "sgReflectRead": "Read the verse",
   "reflectionRemove": "Remove highlight and note",
   "reflectionRemoveTitle": "Remove the note?",
-  "reflectionRemoveBody": "The reflection note is deleted and its verses are no longer highlighted."
+  "reflectionRemoveBody": "The reflection note is deleted and its verses are no longer highlighted.",
+  "reflectionVerseMenu": "Verse services"
 }

@@ -62,6 +62,7 @@ class PageInteraction {
     this.touchColor,
     this.shaded = const {},
     this.shadeColor,
+    this.onShadeRemove,
     this.onPick,
     this.verseLabel,
     this.verseText,
@@ -139,6 +140,10 @@ class PageInteraction {
   /// note).
   final Set<VerseKey> shaded;
   final Color? shadeColor;
+
+  /// The small «×» drawn at the start of each shaded run: removes the
+  /// shading and its note (the caller confirms first).
+  final ValueChanged<VerseKey>? onShadeRemove;
 
   /// The word being recited (new edition, page units); drawn over the
   /// verse highlight.
@@ -230,6 +235,7 @@ class PageInteraction {
     touchColor: touchColor,
     shaded: shaded,
     shadeColor: shadeColor,
+    onShadeRemove: onShadeRemove,
     onPick: onPick,
     verseLabel: verseLabel,
     verseText: verseText,
@@ -385,6 +391,63 @@ void paintVerseBoxes(
       ..drawRRect(r, fill)
       ..drawRRect(r, edge);
   }
+}
+
+/// The «×» on a shaded verse (a reflection note's highlight).
+class ShadeRemoveButton extends StatelessWidget {
+  const ShadeRemoveButton({
+    super.key,
+    required this.color,
+    required this.label,
+    required this.onTap,
+  });
+
+  final Color color;
+  final String label;
+  final VoidCallback onTap;
+
+  /// Its size on the page; the touch area around it is larger.
+  static const size = 22.0;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            boxShadow: const [
+              BoxShadow(blurRadius: 2, color: Color(0x33000000)),
+            ],
+          ),
+          child: const Icon(Icons.close, size: 14, color: Colors.white),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The verses of [order] that start a run of [shaded] ones: one «×» per
+/// note, not one per verse.
+List<VerseKey> shadeRunStarts(Iterable<VerseKey> order, Set<VerseKey> shaded) {
+  final out = <VerseKey>[];
+  VerseKey? before;
+  for (final k in order) {
+    if (k == before) continue;
+    if (shaded.contains(k) && (before == null || !shaded.contains(before))) {
+      out.add(k);
+    }
+    before = k;
+  }
+  return out;
 }
 
 /// A round drag handle, like a text selection handle.

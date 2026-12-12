@@ -1289,6 +1289,34 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
         marks: marks,
         onTap: _onPageTap,
         onVerseLongPress: (v) {
+          void openMenu() {
+            if (menu) {
+              unawaited(_openFocusMenu(pg, v));
+              return;
+            }
+            _setChrome(false);
+            setState(() {
+              _selA = _selB = v;
+              _pageA = _pageB = pg;
+              _pickWord = false;
+            });
+          }
+
+          // A verse with a reflection note: the note first, the verse's
+          // menu one tap away.
+          if (reflected.contains(v) && !_multi) {
+            HapticFeedback.selectionClick();
+            final h = hafsKeyOf(_riwaya, v);
+            unawaited(
+              showReflectionNotes(
+                context,
+                surah: h.surah,
+                ayah: h.ayah,
+                onVerseMenu: openMenu,
+              ),
+            );
+            return;
+          }
           if (menu) {
             unawaited(_openFocusMenu(pg, v));
             return;
@@ -1349,6 +1377,19 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
         touched: _touchReading ? _touched : null,
         shaded: reflected,
         shadeColor: reflected.isEmpty ? null : reflectionColor,
+        onShadeRemove: _selA != null || _multi
+            ? null
+            : (v) {
+                final h = hafsKeyOf(_riwaya, v);
+                unawaited(
+                  removeReflectionsOn(
+                    context,
+                    ref,
+                    surah: h.surah,
+                    ayah: h.ayah,
+                  ),
+                );
+              },
         touchColor: _touchReading
             ? (context.tokens.mode.isLight
                   ? const Color(0x33D0453B)

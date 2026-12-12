@@ -8119,4 +8119,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get reflectionRemoveBody =>
       'ستُحذف ملاحظة التدبّر ويزول تظليل آياتها.';
+
+  @override
+  String get reflectionVerseMenu => 'خدمات الآية';
 }

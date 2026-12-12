@@ -8054,4 +8054,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reflectionRemoveBody =>
       'The reflection note is deleted and its verses are no longer highlighted.';
+
+  @override
+  String get reflectionVerseMenu => 'Verse services';
 }

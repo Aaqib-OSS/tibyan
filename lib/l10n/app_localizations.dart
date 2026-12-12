@@ -13452,6 +13452,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ستُحذف ملاحظة التدبّر ويزول تظليل آياتها.'**
   String get reflectionRemoveBody;
+
+  /// No description provided for @reflectionVerseMenu.
+  ///
+  /// In ar, this message translates to:
+  /// **'خدمات الآية'**
+  String get reflectionVerseMenu;
 }
 
 class _AppLocalizationsDelegate
