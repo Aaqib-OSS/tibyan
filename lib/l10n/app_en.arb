@@ -2029,6 +2029,8 @@
   "cellularPausedTitle": "Downloads paused: you're on mobile data",
   "cellularPausedBody": "About {size} MB left. They continue on their own once you're on Wi‑Fi.",
   "cellularPausedBodyNoSize": "They continue on their own once you're on Wi‑Fi.",
+  "offlinePausedTitle": "Downloads paused: no internet connection",
+  "offlinePausedBody": "They continue on their own when the connection is back.",
   "cellularContinue": "Continue on mobile data",
   "cellularWait": "Wait for Wi‑Fi",
   "@cellularPausedBody": {

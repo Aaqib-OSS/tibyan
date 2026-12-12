@@ -73,4 +73,27 @@ void main() {
       );
     });
   });
+
+  test('with no connection at all, pending downloads show the offline '
+      'banner (nothing to choose)', () {
+    const none = CellularState(net: NetKind.none);
+    expect(showOfflineBanner(applies: true, state: none, pending: 1), isTrue);
+    expect(showOfflineBanner(applies: true, state: none, pending: 0), isFalse);
+    expect(
+      showOfflineBanner(
+        applies: true,
+        state: none.copyWith(dismissed: true),
+        pending: 1,
+      ),
+      isFalse,
+    );
+    expect(
+      showOfflineBanner(
+        applies: true,
+        state: const CellularState(net: NetKind.wifi),
+        pending: 1,
+      ),
+      isFalse,
+    );
+  });
 }

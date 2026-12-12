@@ -435,4 +435,116 @@ void main() {
     await tester.pump();
     expect(find.byKey(const ValueKey('downloads-reciter-7')), findsNothing);
   });
+
+  test('a download stopped because Wi‑Fi went (mobile data, Wi‑Fi only) '
+      'waits again instead of being dropped', () async {
+    await downloads.start();
+    final seen = <TaskStatus>[];
+    downloads.register(_Spy('packs', seen));
+    var gone = true;
+    downloads.networkGone = () async => gone;
+    final task = DownloadTask(
+      taskId: 'pages-x',
+      url: 'https://h/x.zip',
+      filename: 'x.zip',
+      group: 'packs',
+    );
+    await downloads.enqueue(task);
+    fake.send(TaskStatusUpdate(task, TaskStatus.failed));
+    await Future<void>.delayed(Duration.zero);
+    expect(fake.enqueued, hasLength(2), reason: 'queued again');
+    expect(downloads.tasks.value['pages-x']?.status, TaskStatus.enqueued);
+    expect(seen, [TaskStatus.enqueued]);
+
+    // A failure on a usable network is still a failure.
+    gone = false;
+    fake.send(TaskStatusUpdate(task, TaskStatus.failed));
+    await Future<void>.delayed(Duration.zero);
+    expect(fake.enqueued, hasLength(2));
+    expect(downloads.tasks.value['pages-x']?.status, TaskStatus.failed);
+    expect(seen.last, TaskStatus.failed);
+  });
+
+  test('allowing mobile data queues waiting tasks again (a user-initiated '
+      'job keeps the network it was queued with)', () async {
+    await downloads.start();
+    final seen = <TaskStatus>[];
+    downloads.register(_Spy('packs', seen));
+    final task = DownloadTask(
+      taskId: 'pages-y',
+      url: 'https://h/y.zip',
+      filename: 'y.zip',
+      group: 'packs',
+    );
+    await downloads.enqueue(task);
+    await downloads.requeueWaiting();
+    expect(fake.canceled, ['pages-y']);
+    expect(fake.enqueued, hasLength(2));
+    // The cancellation the system reports is not an end.
+    fake.send(TaskStatusUpdate(task, TaskStatus.canceled));
+    await Future<void>.delayed(Duration.zero);
+    expect(seen, isEmpty);
+    expect(downloads.tasks.value['pages-y']?.status, TaskStatus.enqueued);
+  });
+
+  test('a download the system cancelled as Wi‑Fi went waits again; one the '
+      'reader cancelled ends', () async {
+    await downloads.start();
+    final seen = <TaskStatus>[];
+    downloads.register(_Spy('packs', seen));
+    downloads.networkGone = () async => true;
+    final task = DownloadTask(
+      taskId: 'pages-z',
+      url: 'https://h/z.zip',
+      filename: 'z.zip',
+      group: 'packs',
+    );
+    await downloads.enqueue(task);
+    fake.send(TaskStatusUpdate(task, TaskStatus.canceled));
+    await Future<void>.delayed(Duration.zero);
+    expect(fake.enqueued, hasLength(2));
+    expect(downloads.tasks.value['pages-z']?.status, TaskStatus.enqueued);
+
+    await downloads.cancel(['pages-z']);
+    fake.send(TaskStatusUpdate(task, TaskStatus.canceled));
+    await Future<void>.delayed(Duration.zero);
+    expect(fake.enqueued, hasLength(2));
+    expect(downloads.tasks.value, isNot(contains('pages-z')));
+    expect(seen.last, TaskStatus.canceled);
+  });
+
+  test('a task the downloader forgot (stopped as the network changed) is '
+      'queued again', () async {
+    await downloads.start();
+    downloads.register(_Spy('packs', []));
+    final task = DownloadTask(
+      taskId: 'pages-w',
+      url: 'https://h/w.zip',
+      filename: 'w.zip',
+      group: 'packs',
+    );
+    await downloads.enqueue(task);
+    await downloads.recoverLost();
+    expect(fake.enqueued, hasLength(1), reason: 'still known: left alone');
+    fake.canceled.add('pages-w'); // the downloader no longer knows it
+    await downloads.recoverLost();
+    expect(fake.enqueued, hasLength(2));
+    expect(downloads.tasks.value['pages-w']?.status, TaskStatus.enqueued);
+  });
+}
+
+class _Spy implements DownloadHandler {
+  _Spy(this.group, this.seen);
+  @override
+  final String group;
+  final List<TaskStatus> seen;
+  @override
+  get notifications => null;
+  @override
+  Future<void> onUpdate(TaskUpdate update) async {
+    if (update is TaskStatusUpdate) seen.add(update.status);
+  }
+
+  @override
+  Future<void> onFinishedWhileAway(DownloadTask task) async {}
 }

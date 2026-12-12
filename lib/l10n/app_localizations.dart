@@ -9170,6 +9170,18 @@ abstract class AppLocalizations {
   /// **'تكمل تلقائيًا عند الاتصال بشبكة Wi‑Fi.'**
   String get cellularPausedBodyNoSize;
 
+  /// No description provided for @offlinePausedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحميلات متوقفة: لا اتصال بالإنترنت'**
+  String get offlinePausedTitle;
+
+  /// No description provided for @offlinePausedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكمل تلقائيًا عند عودة الاتصال.'**
+  String get offlinePausedBody;
+
   /// No description provided for @cellularContinue.
   ///
   /// In ar, this message translates to:

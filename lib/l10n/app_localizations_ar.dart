@@ -5465,6 +5465,12 @@ class AppLocalizationsAr extends AppLocalizations {
       'تكمل تلقائيًا عند الاتصال بشبكة Wi‑Fi.';
 
   @override
+  String get offlinePausedTitle => 'التحميلات متوقفة: لا اتصال بالإنترنت';
+
+  @override
+  String get offlinePausedBody => 'تكمل تلقائيًا عند عودة الاتصال.';
+
+  @override
   String get cellularContinue => 'متابعة عبر البيانات';
 
   @override

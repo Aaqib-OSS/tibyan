@@ -5406,6 +5406,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'They continue on their own once you\'re on Wi‑Fi.';
 
   @override
+  String get offlinePausedTitle => 'Downloads paused: no internet connection';
+
+  @override
+  String get offlinePausedBody =>
+      'They continue on their own when the connection is back.';
+
+  @override
   String get cellularContinue => 'Continue on mobile data';
 
   @override
