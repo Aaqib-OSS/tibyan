@@ -1344,15 +1344,19 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
             ? (_, _) => setState(() => _selA = _selB = null)
             : jumps
             ? (v, point) => _listenFrom(v, pg, point)
-            : _touchReading
-            ? (v, _) => _touch(v)
-            : reflected.isNotEmpty
+            : reflected.isNotEmpty || _touchReading
             ? (v, _) {
-                if (!reflected.contains(v)) return _onPageTap();
-                final h = hafsKeyOf(_riwaya, v);
-                unawaited(
-                  showReflectionNotes(context, surah: h.surah, ayah: h.ayah),
-                );
+                // A verse with a reflection note shows it, in touch
+                // reading too.
+                if (reflected.contains(v)) {
+                  final h = hafsKeyOf(_riwaya, v);
+                  unawaited(
+                    showReflectionNotes(context, surah: h.surah, ayah: h.ayah),
+                  );
+                  return;
+                }
+                if (_touchReading) return _touch(v);
+                _onPageTap();
               }
             : null,
         // Screen readers: while listening, the action moves the

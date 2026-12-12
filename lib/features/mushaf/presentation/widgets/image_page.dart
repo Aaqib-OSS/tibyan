@@ -841,7 +841,7 @@ class _ImageMushafPageState extends ConsumerState<ImageMushafPage> {
                     left: r.right - 19,
                     top: r.top - 27,
                     child: ShadeRemoveButton(
-                      color: tokens.colors.accent,
+                      color: tokens.colors.goldText,
                       label: l.reflectionRemove,
                       onTap: () => remove(k),
                     ),
