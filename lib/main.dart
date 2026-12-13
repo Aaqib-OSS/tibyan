@@ -8,7 +8,10 @@ import 'features/suggestions/domain/suggestion_routes.dart'
 import 'features/suggestions/suggestion_runtime.dart';
 import 'features/mushaf/data/credits_service.dart';
 import 'features/content_extras/tafsir_library.dart'
-    show removeStaleTafsirPacks, tafsirLibrarySpecsProvider;
+    show
+        forgetRemovedTafsirPacks,
+        removeStaleTafsirPacks,
+        tafsirLibrarySpecsProvider;
 
 import 'package:audio_session/audio_session.dart';
 
@@ -197,6 +200,11 @@ Future<void> main([List<String> args = const []]) async {
       container.read(packsDirProvider),
       container.read(tafsirLibrarySpecsProvider),
     ).catchError((_) {}),
+  );
+  // Books Quranpedia removed: a choice of one in the chip bar goes too.
+  unawaited(
+    forgetRemovedTafsirPacks(container.read(settingsProvider.notifier))
+        .catchError((_) {}),
   );
 
   // Credit lines updated on our server since this release (at most daily).

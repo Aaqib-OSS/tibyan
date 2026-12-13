@@ -422,6 +422,20 @@ class SettingsController extends Notifier<AppSettings> {
     await _prefs.setString(_kTafsirChoice, key);
   }
 
+  /// Drops [keys] (texts no longer offered) from the chip bar's choice and
+  /// the hidden set.
+  Future<void> forgetTafsirKeys(Set<String> keys) async {
+    if (keys.contains(state.tafsirChoice)) {
+      state = state.copyWith(clearTafsirChoice: true);
+      await _prefs.remove(_kTafsirChoice);
+    }
+    if (state.hiddenBookTafsirs.any(keys.contains)) {
+      final hidden = {...state.hiddenBookTafsirs}..removeAll(keys);
+      state = state.copyWith(hiddenBookTafsirs: hidden);
+      await _prefs.setStringList(_kHiddenBookTafsirs, [...hidden]);
+    }
+  }
+
   /// «قارن» in the tafsir: all shown texts at once.
   Future<void> setTafsirCompare(bool value) async {
     state = state.copyWith(tafsirCompare: value);

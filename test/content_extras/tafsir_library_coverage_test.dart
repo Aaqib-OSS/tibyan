@@ -13,7 +13,7 @@ void main() {
     }
     final ids = tafsirLibraryPacks.map((s) => s.id).toSet();
     expect(ids, containsAll(lowCoverageAllowed));
-    expect(ids, containsAll(['tafsir-qp-347', 'tafsir-qp-520']));
+    expect(ids, containsAll(['tafsir-qp-72', 'tafsir-qp-520']));
     // Dropped: Sufyan al-Thawri, Mujahid, al-Farra, Ibn Abi Hatim.
     for (final gone in [
       'tafsir-qp-27758',

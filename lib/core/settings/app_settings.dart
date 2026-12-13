@@ -471,6 +471,7 @@ class AppSettings {
     bool? englishTafsirVisibilityOverride,
     bool? tafsirKashida,
     String? tafsirChoice,
+    bool clearTafsirChoice = false,
     bool? tafsirCompare,
     int? reciterId,
     Map<Riwaya, int>? riwayaReciters,
@@ -537,7 +538,7 @@ class AppSettings {
     englishTafsirVisibilityOverride:
         englishTafsirVisibilityOverride ?? this.englishTafsirVisibilityOverride,
     tafsirKashida: tafsirKashida ?? this.tafsirKashida,
-    tafsirChoice: tafsirChoice ?? this.tafsirChoice,
+    tafsirChoice: clearTafsirChoice ? null : tafsirChoice ?? this.tafsirChoice,
     tafsirCompare: tafsirCompare ?? this.tafsirCompare,
     reciterId: reciterId ?? this.reciterId,
     riwayaReciters: riwayaReciters ?? this.riwayaReciters,
