@@ -20,7 +20,7 @@ String dateLine(AppLocalizations l, DateTime day, int hijriOffset) {
   return '$greg · ${digits(h.hDay)} ${h.longMonthName} ${digits(h.hYear)}';
 }
 
-/// «بعد ١ ساعة و ١٢ دقيقة».
+/// «بعد ساعة و١٢ دقيقة», «بعد ٣ ساعات و٥ دقائق».
 String untilLine(AppLocalizations l, Duration d) {
   final digits = NumberFormatter(Locale(l.localeName));
   final mins = d.inMinutes + (d.inSeconds % 60 > 0 ? 1 : 0);
@@ -28,8 +28,8 @@ String untilLine(AppLocalizations l, Duration d) {
   final m = mins % 60;
   return l.prayerIn(
     h > 0
-        ? l.prayerHoursMinutes(digits(h), digits(m))
-        : l.prayerMinutesOnly(digits(m)),
+        ? l.prayerHoursMinutes(h, digits(h), m, digits(m))
+        : l.prayerMinutesOnly(m, digits(m)),
   );
 }
 

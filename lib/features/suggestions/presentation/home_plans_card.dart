@@ -292,7 +292,7 @@ class HomePlansCard extends ConsumerWidget {
                           digits(ramadan.readingDays),
                         )
                       : l.rmBefore(
-                          l.sgDays(ramadan.days, digits(ramadan.days)),
+                          l.sgDaysObl(ramadan.days, digits(ramadan.days)),
                         ),
                   route: ramadanRoute,
                 ),

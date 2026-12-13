@@ -239,7 +239,9 @@ class RamadanPlanView extends StatelessWidget {
               Text(
                 p.during
                     ? l.rmDaysLeft(p.readingDays, digits(p.readingDays))
-                    : l.rmBefore(l.sgDays(p.daysBefore, digits(p.daysBefore))),
+                    : l.rmBefore(
+                        l.sgDaysObl(p.daysBefore, digits(p.daysBefore)),
+                      ),
                 style: TextStyle(fontSize: 12, color: look.accent),
               ),
               const SizedBox(height: 6),
@@ -255,7 +257,7 @@ class RamadanPlanView extends StatelessWidget {
               Text(
                 l.rmBody(
                   minutes(p.minutesPerPage),
-                  pages(p.pagesPerDay),
+                  l.sgPagesObl(p.pagesPerDay, digits(p.pagesPerDay)),
                   pages(p.perPrayer),
                   minutes(p.minutesEach),
                 ),

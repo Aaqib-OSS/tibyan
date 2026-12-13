@@ -71,6 +71,12 @@ class Counts {
 
   String days(int n) => l.sgDays(n, digits(n));
   String pages(int n) => l.sgPages(n, digits(n));
+
+  /// Pages as an object or after a preposition («متأخر صفحتين»).
+  String pagesObl(int n) => l.sgPagesObl(n, digits(n));
+
+  /// Days after a preposition («منذ يومين», «في يومين»).
+  String daysObl(int n) => l.sgDaysObl(n, digits(n));
   String words(int n) => l.sgWords(n, digits(n));
   String sessions(int n) => l.sgSessions(n, digits(n));
   String notes(int n) => l.sgNotes(n, digits(n));
@@ -113,7 +119,7 @@ SuggestionText suggestionTextOf(
         ReasonId.srsDue =>
           (r.args['days'] as int? ?? 0) <= 0
               ? l.sgRsSrsToday
-              : l.sgRsSrsDue(c.days(r.args['days']! as int)),
+              : l.sgRsSrsDue(c.daysObl(r.args['days']! as int)),
         ReasonId.recentMistakes => l.sgRsMistakes(
           surah(r.args['surah']! as int),
           c.words(r.args['words']! as int),
@@ -125,13 +131,15 @@ SuggestionText suggestionTextOf(
           c.pages(r.args['pages']! as int),
           c.minutes(r.args['minutes']! as int),
         ),
-        ReasonId.khatmaLate => l.sgRsLate(c.days(r.args['days']! as int)),
+        ReasonId.khatmaLate => l.sgRsLate(c.daysObl(r.args['days']! as int)),
         ReasonId.afterAdhan => l.sgRsAdhan,
         ReasonId.latestNote => l.sgRsLatestNote(
           verse(r.args['surah']! as int, r.args['ayah']! as int),
         ),
         ReasonId.meaningSearch => l.sgRsMeaning,
-        ReasonId.noReading => l.sgRsNoReading(c.days(r.args['days']! as int)),
+        ReasonId.noReading => l.sgRsNoReading(
+          c.daysObl(r.args['days']! as int),
+        ),
         ReasonId.friday => l.sgRsFriday,
         ReasonId.notesOnSurah => l.sgRsNotes(
           c.notes(r.args['notes']! as int),
@@ -158,7 +166,7 @@ SuggestionText suggestionTextOf(
       l.sgMemoryTitle(surah(n('surah'))),
       s.args.containsKey('words')
           ? l.sgMemorySlipsBody(c.words(n('words')))
-          : l.sgMemoryDueBody(c.days(n('days'))),
+          : l.sgMemoryDueBody(c.daysObl(n('days'))),
       l.sgTasmeeNow,
       null,
     ),
@@ -180,8 +188,8 @@ SuggestionText suggestionTextOf(
       null,
     ),
     SuggestionKind.khatmaSchedule => (
-      l.sgLateTitle(c.days(n('days'))),
-      l.sgLateBody(c.pages(n('pages'))),
+      l.sgLateTitle(c.daysObl(n('days'))),
+      l.sgLateBody(c.pagesObl(n('pages'))),
       l.sgLateAction,
       null,
     ),
@@ -199,7 +207,7 @@ SuggestionText suggestionTextOf(
     ),
     SuggestionKind.afterLapse => (
       l.sgLapseTitle,
-      l.sgLapseBody(c.pages(n('pages')), c.pages(n('usual'))),
+      l.sgLapseBody(c.pages(n('pages')), c.pagesObl(n('usual'))),
       l.sgStart,
       null,
     ),
@@ -208,7 +216,7 @@ SuggestionText suggestionTextOf(
       [
         l.sgWeekBody(
           c.pages(n('pages')),
-          c.days(n('days')),
+          c.daysObl(n('days')),
           c.surahs(n('surahs')),
         ),
         if (n('weakest') > 0) l.sgWeekWeakest(surah(n('weakest'))),
