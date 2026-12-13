@@ -7749,6 +7749,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rmPreviewNote => 'Preview with a test date.';
 
   @override
+  String rmDaysLeft(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0 left in Ramadan';
+  }
+
+  @override
   String get rmCardTitle => 'Your Ramadan plan is ready';
 
   @override

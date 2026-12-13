@@ -20,36 +20,34 @@ import '../data/signals_reader.dart';
 import '../domain/ramadan_plan.dart';
 import '../suggestion_providers.dart';
 
-/// 1 Ramadan within the next two weeks, by the app's Hijri engine; with
-/// [preview], the next Ramadan whenever it is, seen from two weeks before.
-final ramadanAheadProvider =
-    FutureProvider.family<({int days, DateTime start, int year})?, bool>((
-      ref,
-      preview,
-    ) async {
-      final s = ref.watch(prayerSettingsProvider);
-      final offset = chipOffsetNow(s, ref.watch(hijriChipOffsetProvider));
-      ({int month, int day, int year}) h(DateTime d) {
-        final x = hijriOf(d, offset);
-        return (month: x.hMonth, day: x.hDay, year: x.hYear);
-      }
+/// The plan's window (two weeks before Ramadan, or during it), by the app's
+/// Hijri engine; with [preview], the current window if there is one, else
+/// the next Ramadan seen from two weeks before.
+final ramadanAheadProvider = FutureProvider.family<RamadanWindow?, bool>((
+  ref,
+  preview,
+) async {
+  final s = ref.watch(prayerSettingsProvider);
+  final offset = chipOffsetNow(s, ref.watch(hijriChipOffsetProvider));
+  ({int month, int day, int year}) h(DateTime d) {
+    final x = hijriOf(d, offset);
+    return (month: x.hMonth, day: x.hDay, year: x.hYear);
+  }
 
-      final now = ref.watch(suggestionClockProvider)();
-      if (!preview) return ramadanAhead(now, h);
-      // The preview: the next 1 Ramadan in a year, seen 14 days before.
-      final d0 = DateTime(now.year, now.month, now.day);
-      for (var d = 1; d < 400; d++) {
-        final day = d0.add(Duration(days: d));
-        final x = h(day);
-        if (x.month == 9 && x.day == 1) {
-          return ramadanAhead(
-            day.subtract(const Duration(days: ramadanLead)),
-            h,
-          );
-        }
-      }
-      return null;
-    });
+  final now = ref.watch(suggestionClockProvider)();
+  final real = ramadanAhead(now, h);
+  if (!preview || real != null) return real;
+  // The preview: the next 1 Ramadan in a year, seen 14 days before.
+  final d0 = DateTime(now.year, now.month, now.day);
+  for (var d = 1; d < 400; d++) {
+    final day = d0.add(Duration(days: d));
+    final x = h(day);
+    if (x.month == 9 && x.day == 1) {
+      return ramadanAhead(day.subtract(const Duration(days: ramadanLead)), h);
+    }
+  }
+  return null;
+});
 
 final _speedProvider = FutureProvider<double?>((ref) async {
   final reader = await ref.watch(signalsReaderProvider.future);
@@ -91,6 +89,7 @@ class _RamadanPlanScreenState extends ConsumerState<RamadanPlanScreen> {
       hijriYear: at.year,
       minutesPerPage: speed,
       pages: edition.pageCount,
+      readingDays: at.readingDays,
     );
     // Two when the day's reading stays near two hours at the reader's pace.
     final k =
@@ -151,7 +150,7 @@ class _RamadanPlanScreenState extends ConsumerState<RamadanPlanScreen> {
           minutes = isha.hour * 60 + isha.minute + 20;
         } catch (_) {}
       }
-      final per = ramadanReadingDays ~/ p.khatmas;
+      final per = p.readingDays ~/ p.khatmas;
       for (var i = 0; i < p.khatmas; i++) {
         final from = p.start.add(Duration(days: i * per));
         final to = from.add(Duration(days: per - 1));
@@ -237,7 +236,9 @@ class RamadanPlanView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                l.rmBefore(l.sgDays(p.daysBefore, digits(p.daysBefore))),
+                p.during
+                    ? l.rmDaysLeft(p.readingDays, digits(p.readingDays))
+                    : l.rmBefore(l.sgDays(p.daysBefore, digits(p.daysBefore))),
                 style: TextStyle(fontSize: 12, color: look.accent),
               ),
               const SizedBox(height: 6),
@@ -287,8 +288,10 @@ class RamadanPlanView extends StatelessWidget {
                 l.rmAfterMaghribIsha,
                 pages(p.pagesAt(RamadanSlot.maghribIsha)),
               ),
-              Divider(color: look.line, height: 1),
-              row(l.rmLastTen, l.rmLastTenValue),
+              if (!p.during) ...[
+                Divider(color: look.line, height: 1),
+                row(l.rmLastTen, l.rmLastTenValue),
+              ],
             ],
           ),
         ),

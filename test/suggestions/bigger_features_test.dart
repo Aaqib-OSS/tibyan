@@ -119,22 +119,55 @@ void main() {
   });
 
   group('Ramadan plan', () {
-    test('two weeks before, from the Hijri engine', () {
-      // A fake calendar: 1 Ramadan is 1 March.
-      ({int month, int day, int year}) h(DateTime d) {
-        final start = DateTime(2027, 3, 1);
-        final diff = d.difference(start).inDays;
-        return diff >= 0
-            ? (month: 9, day: diff + 1, year: 1448)
-            : (month: 8, day: 30 + diff, year: 1448);
-      }
+    // A fake calendar: 1 Ramadan is 1 March, 30 days, then Shawwal.
+    ({int month, int day, int year}) h(DateTime d) {
+      final diff = d.difference(DateTime(2027, 3, 1)).inDays;
+      if (diff < 0) return (month: 8, day: 30 + diff, year: 1448);
+      if (diff < 30) return (month: 9, day: diff + 1, year: 1448);
+      return (month: 10, day: diff - 29, year: 1448);
+    }
 
+    test('two weeks before, from the Hijri engine', () {
       expect(ramadanAhead(DateTime(2027, 2, 10), h), isNull);
       final a = ramadanAhead(DateTime(2027, 2, 15), h)!;
       expect(a.days, 14);
       expect(a.start, DateTime(2027, 3, 1));
       expect(a.year, 1448);
-      expect(ramadanAhead(DateTime(2027, 3, 2), h), isNull);
+      expect(a.readingDays, ramadanReadingDays);
+    });
+
+    test('on 1 Ramadan: the whole month left', () {
+      final a = ramadanAhead(DateTime(2027, 3, 1, 15), h)!;
+      expect(a.days, 0);
+      expect(a.start, DateTime(2027, 3, 1));
+      expect(a.readingDays, 30);
+    });
+
+    test('mid-Ramadan: spread over the days left', () {
+      final a = ramadanAhead(DateTime(2027, 3, 16), h)!;
+      expect(a.days, 0);
+      expect(a.readingDays, 15);
+      final p = buildRamadanPlan(
+        khatmas: 1,
+        start: a.start,
+        daysBefore: a.days,
+        hijriYear: a.year,
+        readingDays: a.readingDays,
+      );
+      expect(p.during, isTrue);
+      expect(p.pagesPerDay, 41);
+      expect(p.readingEnd, DateTime(2027, 3, 30));
+    });
+
+    test('three days left still shows; fewer hides', () {
+      expect(ramadanAhead(DateTime(2027, 3, 28), h)!.readingDays, 3);
+      expect(ramadanAhead(DateTime(2027, 3, 29), h), isNull);
+      expect(ramadanAhead(DateTime(2027, 3, 30), h), isNull);
+    });
+
+    test('never after Ramadan: Shawwal and later', () {
+      expect(ramadanAhead(DateTime(2027, 3, 31), h), isNull);
+      expect(ramadanAhead(DateTime(2027, 4, 10), h), isNull);
     });
 
     test('pages a day from the speed; the last ten for review', () {

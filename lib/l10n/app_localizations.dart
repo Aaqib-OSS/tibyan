@@ -12922,7 +12922,7 @@ abstract class AppLocalizations {
   /// No description provided for @rmNotYet.
   ///
   /// In ar, this message translates to:
-  /// **'تظهر خطة رمضان قبل رمضان بأسبوعين.'**
+  /// **'تظهر خطة رمضان قبل رمضان بأسبوعين وفي أثنائه.'**
   String get rmNotYet;
 
   /// No description provided for @rmTimesNote.
@@ -12936,6 +12936,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'معاينة بتاريخ تجريبي.'**
   String get rmPreviewNote;
+
+  /// No description provided for @rmDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {n, plural, =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}} من رمضان'**
+  String rmDaysLeft(int n, String count);
 
   /// No description provided for @rmCardTitle.
   ///
@@ -13156,7 +13162,7 @@ abstract class AppLocalizations {
   /// No description provided for @sgRamadanPreviewNote.
   ///
   /// In ar, this message translates to:
-  /// **'تظهر الخطة قبل رمضان بأسبوعين؛ هذه معاينة لها الآن.'**
+  /// **'تظهر الخطة قبل رمضان بأسبوعين وفي أثنائه؛ هذه معاينة لها الآن.'**
   String get sgRamadanPreviewNote;
 
   /// No description provided for @deleteDownloadOk.

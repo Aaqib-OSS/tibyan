@@ -90,7 +90,8 @@ final homePlansProvider = FutureProvider.family<HomePlans, int>((
 
 /// «الخطة والخريطة والرحلة»: a home card like «مسيرة الحفظ», with the
 /// hifz plan, the mushaf map and the surah's journey, each with its state
-/// now; «خطة رمضان» joins them in the two weeks before Ramadan.
+/// now; «خطة رمضان» joins them in the two weeks before Ramadan and
+/// during it (never after).
 class HomePlansCard extends ConsumerWidget {
   const HomePlansCard({
     super.key,
@@ -285,9 +286,14 @@ class HomePlansCard extends ConsumerWidget {
                   key: const ValueKey('home-ramadan'),
                   icon: Icons.nightlight_outlined,
                   title: l.rmCardTitle,
-                  line: l.rmBefore(
-                    l.sgDays(ramadan.days, digits(ramadan.days)),
-                  ),
+                  line: ramadan.days == 0
+                      ? l.rmDaysLeft(
+                          ramadan.readingDays,
+                          digits(ramadan.readingDays),
+                        )
+                      : l.rmBefore(
+                          l.sgDays(ramadan.days, digits(ramadan.days)),
+                        ),
                   route: ramadanRoute,
                 ),
               ],

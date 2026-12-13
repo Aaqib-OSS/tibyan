@@ -3017,6 +3017,8 @@
   "rmNotYet": "The Ramadan plan appears two weeks before Ramadan.",
   "rmTimesNote": "Times come from your city's prayer times.",
   "rmPreviewNote": "Preview with a test date.",
+  "rmDaysLeft": "{n, plural, =1{{count} day} other{{count} days}} left in Ramadan",
+  "@rmDaysLeft": {"placeholders": {"n": {"type": "int"}, "count": {"type": "String"}}},
   "rmCardTitle": "Your Ramadan plan is ready",
   "sgHomeMore": "Plan, map and journey",
   "sgKindAdhanHealth": "Adhan",

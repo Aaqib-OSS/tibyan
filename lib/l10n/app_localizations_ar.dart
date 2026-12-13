@@ -7811,13 +7811,27 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get rmNotYet => 'تظهر خطة رمضان قبل رمضان بأسبوعين.';
+  String get rmNotYet => 'تظهر خطة رمضان قبل رمضان بأسبوعين وفي أثنائه.';
 
   @override
   String get rmTimesNote => 'المواعيد من مواقيت الصلاة في مدينتك.';
 
   @override
   String get rmPreviewNote => 'معاينة بتاريخ تجريبي.';
+
+  @override
+  String rmDaysLeft(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return 'باقي $_temp0 من رمضان';
+  }
 
   @override
   String get rmCardTitle => 'خطة رمضان جاهزة';
@@ -7955,7 +7969,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sgRamadanPreviewNote =>
-      'تظهر الخطة قبل رمضان بأسبوعين؛ هذه معاينة لها الآن.';
+      'تظهر الخطة قبل رمضان بأسبوعين وفي أثنائه؛ هذه معاينة لها الآن.';
 
   @override
   String get deleteDownloadOk => 'احذف';
