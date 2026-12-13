@@ -44,10 +44,14 @@ class SuggestionStore {
   Future<void> _write(
     String key,
     String kind,
-    SuggestionStatesCompanion Function(SuggestionStateRow? old) change,
-  ) => db.transaction(() async {
+    SuggestionStatesCompanion Function(SuggestionStateRow? old) change, {
+    bool passive = false,
+  }) => db.transaction(() async {
     final old = await _row(key);
-    final now = _clock();
+    // A passive change (the card showed) keeps the row's time, or the
+    // oldest one for a new row, so it never beats what the reader chose
+    // on another device («لاحقًا», a hidden kind) in sync.
+    final now = passive ? (old?.updatedAt ?? _never) : _clock();
     final c = change(old).copyWith(
       suggestionKey: Value(key),
       kind: Value(kind),
@@ -75,6 +79,7 @@ class SuggestionStore {
           ? const Value(true)
           : const Value.absent(),
     ),
+    passive: true,
   );
 
   /// Its button was used.
@@ -179,3 +184,6 @@ class SuggestionStore {
     }
   });
 }
+
+/// The time of a row nothing chose yet: older than any real change.
+final _never = DateTime.fromMillisecondsSinceEpoch(0);

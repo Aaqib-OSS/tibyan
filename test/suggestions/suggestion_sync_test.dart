@@ -70,6 +70,40 @@ void main() {
     expect((await b.store.features())['tasmee']!.uses, 1);
   });
 
+  test(
+    'the card showing on one device never undoes a snooze from the other',
+    () async {
+      // B showed the card earlier; A snoozes; B shows it again before syncing.
+      await b.store.shown(s);
+      await b.engine.sync();
+      a.later();
+      b.later();
+      await a.engine.sync();
+      await a.store.snooze(s);
+      await a.engine.sync();
+      b.later();
+      await b.store.shown(s);
+      await b.engine.sync();
+      expect((await b.store.learned())[s.key]!.snoozes, 1);
+      // And A keeps it after the next round.
+      a.later();
+      await a.engine.sync();
+      expect((await a.store.learned())[s.key]!.snoozes, 1);
+    },
+  );
+
+  test(
+    'a first showing after the other device snoozed keeps the snooze',
+    () async {
+      await a.store.snooze(s);
+      await a.engine.sync();
+      b.later();
+      await b.store.shown(s);
+      await b.engine.sync();
+      expect((await b.store.learned())[s.key]!.snoozes, 1);
+    },
+  );
+
   test('«امسح ما تعلّمه التطبيق» clears the other device too', () async {
     await a.store.shown(s);
     await a.store.noteFeature('qibla');
