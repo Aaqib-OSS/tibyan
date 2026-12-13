@@ -148,7 +148,9 @@ class _PlaceCard extends ConsumerWidget {
               place.row.name,
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            subtitle: Text(l.qiblaRooms(digits(place.spots.length))),
+            subtitle: Text(
+              l.qiblaRooms(place.spots.length, digits(place.spots.length)),
+            ),
             trailing: _Menu(
               key: ValueKey('qibla-place-menu-${place.uuid}'),
               onSelected: act,

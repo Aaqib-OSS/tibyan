@@ -317,8 +317,9 @@ void main() {
         WidgetTester tester, {
         Future<void> Function(QiblaPlacesRepository)? seed,
         bool supported = true,
+        ({double lat, double lon, double? accuracy}) at = fix,
       }) async {
-        final native = _Native(fix);
+        final native = _Native(at);
         final c = StreamController<CompassReading>();
         addTearDown(c.close);
         late QiblaPlacesRepository repo;
@@ -350,7 +351,7 @@ void main() {
       }
 
       testWidgets('facing the qibla somewhere new offers to save it; «احفظ» '
-          'asks for a precise fix, then the room', (tester) async {
+          'uses the precise live fix at once, then the room', (tester) async {
         final (native, repo, c) = await open(tester);
         expect(native.calls.first, (ask: false, precise: true));
         expect(find.byKey(const ValueKey('qibla-places-card')), findsOneWidget);
@@ -360,7 +361,8 @@ void main() {
         await tester.pump();
         await tester.tap(find.byKey(const ValueKey('qibla-save')));
         await settle(tester);
-        expect(native.calls.last, (ask: true, precise: true));
+        // The live fix is within 100 m: no new wait for GPS.
+        expect(native.calls, isNot(contains((ask: true, precise: true))));
         await tester.tap(find.byKey(const ValueKey('qibla-kind-office')));
         await settle(tester);
         await tester.tap(find.byKey(const ValueKey('qibla-text-save')));
@@ -375,6 +377,19 @@ void main() {
           closeTo(qiblaBearing(fix.lat, fix.lon), 1e-9),
         );
         expect(place.spots.single.accuracy, 10);
+      });
+
+      testWidgets('an approximate live fix: «احفظ» asks for a precise one', (
+        tester,
+      ) async {
+        final (native, _, c) = await open(
+          tester,
+          at: (lat: 30.0444, lon: 31.2357, accuracy: 2000.0),
+        );
+        await face(tester, c);
+        await tester.tap(find.byKey(const ValueKey('qibla-save')));
+        await settle(tester);
+        expect(native.calls.last, (ask: true, precise: true));
       });
 
       testWidgets('«ليس الآن» puts it off here', (tester) async {

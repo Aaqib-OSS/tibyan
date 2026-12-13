@@ -234,7 +234,33 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
       _suggest = false;
       _suggestDone = true;
     });
-    final located = await ref.read(prayerNativeProvider).locate(precise: true);
+    // The live fix is often already fine; asking again waits for GPS (up
+    // to 20 s indoors), so only when it is not, with a toast meanwhile.
+    final live = _fix;
+    final ({double lat, double lon, double? accuracy})? located;
+    if (live != null && fixPreciseEnough(live.accuracy)) {
+      located = live;
+    } else {
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      messenger?.showSnackBar(
+        appToast(
+          key: const ValueKey('qibla-locating'),
+          duration: const Duration(seconds: 30),
+          content: Row(
+            children: [
+              const SizedBox.square(
+                dimension: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              const SizedBox(width: 12),
+              Expanded(child: Text(l.qiblaLocating)),
+            ],
+          ),
+        ),
+      );
+      located = await ref.read(prayerNativeProvider).locate(precise: true);
+      messenger?.hideCurrentSnackBar();
+    }
     if (located == null && mounted) {
       // No location given: how to allow it in the settings.
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
