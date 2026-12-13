@@ -8143,4 +8143,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sgSettingsPlansCard => 'كارت «الخطة والخريطة والرحلة» في الرئيسية';
+
+  @override
+  String get sgAdhanAudioTitle => 'صوت الأذان غير محمَّل';
+
+  @override
+  String get sgAdhanAudioBody =>
+      'ستسمع نغمة قصيرة بدلًا من الأذان حتى يُحمَّل صوت المؤذن.';
+
+  @override
+  String get sgAdhanAudioAction => 'حمِّل';
 }

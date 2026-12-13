@@ -5333,5 +5333,8 @@
   "khatmDuaSource": "دعاء مأثور مما يُطبع في آخر المصاحف المصرية",
   "khatmDuaEndTitle": "بلغتَ آخر المصحف",
   "khatmDuaSwipeHint": "اسحب بعد الصفحة الأخيرة لدعاء ختم القرآن",
-  "sgSettingsPlansCard": "كارت «الخطة والخريطة والرحلة» في الرئيسية"
+  "sgSettingsPlansCard": "كارت «الخطة والخريطة والرحلة» في الرئيسية",
+  "sgAdhanAudioTitle": "صوت الأذان غير محمَّل",
+  "sgAdhanAudioBody": "ستسمع نغمة قصيرة بدلًا من الأذان حتى يُحمَّل صوت المؤذن.",
+  "sgAdhanAudioAction": "حمِّل"
 }

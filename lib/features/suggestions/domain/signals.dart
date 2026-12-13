@@ -158,6 +158,7 @@ class AdhanHealth {
     this.exact = true,
     this.fullScreen = true,
     this.battery = true,
+    this.audio = true,
   });
 
   final bool notifications;
@@ -168,6 +169,10 @@ class AdhanHealth {
   /// A soft warning only: never raises the card by itself.
   final bool battery;
 
+  /// The selected muezzin's recording is on the device; without it an
+  /// alert plays only a short tone.
+  final bool audio;
+
   /// The first problem that stops the adhan, in the order they are fixed.
   AdhanProblem? get blocking => !notifications
       ? AdhanProblem.notifications
@@ -177,6 +182,8 @@ class AdhanHealth {
       ? AdhanProblem.channel
       : !fullScreen
       ? AdhanProblem.fullScreen
+      : !audio
+      ? AdhanProblem.audio
       : null;
 
   /// [blocking], or the battery warning.
@@ -184,7 +191,7 @@ class AdhanHealth {
       blocking ?? (battery ? null : AdhanProblem.battery);
 }
 
-enum AdhanProblem { notifications, exact, channel, fullScreen, battery }
+enum AdhanProblem { notifications, exact, channel, fullScreen, audio, battery }
 
 class SuggestionSignals {
   const SuggestionSignals({

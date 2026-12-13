@@ -76,6 +76,13 @@ void main() {
       AdhanProblem.channel,
     );
     expect(const AdhanHealth(battery: false).first, AdhanProblem.battery);
+    // A missing recording blocks (a tone instead of the adhan), after
+    // the system checks.
+    expect(const AdhanHealth(audio: false).blocking, AdhanProblem.audio);
+    expect(
+      const AdhanHealth(fullScreen: false, audio: false).blocking,
+      AdhanProblem.fullScreen,
+    );
   });
 
   test('each fix button calls its own channel method', () async {
@@ -90,9 +97,12 @@ void main() {
     PrayerNative.androidForTest = true;
     addTearDown(() => PrayerNative.androidForTest = null);
     final native = PrayerNative(nativeForTest: true);
+    var downloads = 0;
     for (final p in AdhanProblem.values) {
-      await fixAdhanProblem(native, p);
+      await fixAdhanProblem(native, p, download: () async => downloads++);
     }
+    // «حمِّل»: the recording, no system page.
+    expect(downloads, 1);
     expect(calls, [
       'openNotificationSettings',
       'requestExact',

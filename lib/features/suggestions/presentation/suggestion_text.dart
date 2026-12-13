@@ -304,6 +304,11 @@ SuggestionText suggestionTextOf(
     body: l.sgAdhanFullBody,
     action: l.sgAdhanFullAction,
   ),
+  AdhanProblem.audio => (
+    title: l.sgAdhanAudioTitle,
+    body: l.sgAdhanAudioBody,
+    action: l.sgAdhanAudioAction,
+  ),
   AdhanProblem.battery => (
     title: l.sgAdhanBatteryTitle,
     body: l.sgAdhanBatteryBody,

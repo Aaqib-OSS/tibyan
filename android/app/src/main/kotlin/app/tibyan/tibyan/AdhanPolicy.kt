@@ -8,6 +8,14 @@ import org.json.JSONObject
  * fired, and how long a stop holds.
  */
 object AdhanPolicy {
+    /**
+     * How the app hears that the sound stopped: "tone" when only the
+     * fallback tone played (the muezzin's file was missing), so the scene
+     * stays on screen until the reader closes it; true/false otherwise.
+     */
+    fun endedEvent(playing: Boolean, endedOnTone: Boolean): Any =
+        if (!playing && endedOnTone) "tone" else playing
+
     /** How an adhan alert plays. */
     enum class Playback {
         /** The adhan as chosen (full or short, then the dua). */

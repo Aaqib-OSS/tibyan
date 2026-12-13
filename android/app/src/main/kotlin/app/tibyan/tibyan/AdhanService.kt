@@ -165,6 +165,7 @@ class AdhanService : Service() {
         startSession(title)
         listenScreenOff()
         playCurrent()
+        endedOnTone = false
         playing = true
         onPlaying?.invoke(true)
         return START_NOT_STICKY
@@ -373,6 +374,8 @@ class AdhanService : Service() {
                 p.setDataSource(src)
             }
             p.setOnCompletionListener {
+                // The tone alone ended: the scene stays (the app is told).
+                if (isTone) endedOnTone = true
                 index++
                 releasePlayer()
                 if (!isTone && index < queue.size) playCurrent() else finish()
@@ -486,6 +489,10 @@ class AdhanService : Service() {
 
         /** Told when the adhan ends (closes the full-screen adhan). */
         var onFinished: (() -> Unit)? = null
+
+        /** The last sound was the fallback tone, played to its end. */
+        @Volatile
+        var endedOnTone = false
 
         fun start(
             ctx: Context,

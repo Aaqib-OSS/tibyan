@@ -14,6 +14,7 @@ import '../content_extras/tafsir_library.dart'
 import '../khatma/khatma_providers.dart';
 import '../khatma/services/home_widget_sync.dart' show homeWidgetsSupported;
 import '../mushaf/mushaf_providers.dart';
+import '../prayer/data/adhan_downloads.dart' show adhanDownloadsProvider;
 import '../prayer/data/qibla_places_repository.dart' show qiblaPlacesProvider;
 import '../prayer/domain/prayer_calc.dart' show computeDay;
 import '../prayer/domain/prayer_settings.dart';
@@ -264,8 +265,19 @@ final adhanHealthProvider = FutureProvider<AdhanHealth?>((ref) async {
     exact: m['exact'] ?? true,
     fullScreen: m['fullScreen'] ?? true,
     battery: m['battery'] ?? true,
+    audio: await adhanAudioReady(ref),
   );
 });
+
+/// Every muezzin an alert can play is on the device.
+Future<bool> adhanAudioReady(Ref ref) async {
+  final adhan = ref.read(adhanDownloadsProvider);
+  await adhan.refresh();
+  return ref
+      .read(prayerSettingsProvider)
+      .adhanMuezzins
+      .every(adhan.isInstalled);
+}
 
 /// The suggestions due now, best first (the card shows up to three).
 final suggestionsProvider = FutureProvider<List<Suggestion>>((ref) async {

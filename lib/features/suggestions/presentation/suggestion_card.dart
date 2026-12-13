@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../prayer/services/prayer_runtime.dart' show prayerNativeProvider;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,7 +11,6 @@ import '../../../core/theme/interface_style.dart';
 import '../../../core/ui/look_kit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../mushaf/mushaf_providers.dart' show surahsProvider;
-import '../../prayer/services/prayer_runtime.dart' show prayerNativeProvider;
 import '../domain/signals.dart' show AdhanProblem;
 import '../domain/suggestion.dart';
 import 'adhan_fix.dart';
@@ -152,6 +153,7 @@ Future<void> openSuggestion(
     await fixAdhanProblem(
       ref.read(prayerNativeProvider),
       AdhanProblem.values.byName(s.args['problem']! as String),
+      download: () => downloadSelectedAdhan(ref),
     );
     return;
   }

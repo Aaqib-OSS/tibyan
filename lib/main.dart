@@ -30,6 +30,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'features/prayer/data/adhan_downloads.dart';
+import 'features/prayer/prayer_providers.dart' show prayerSettingsProvider;
 import 'features/adhkar/presentation/adhkar_screen.dart' show adhkarLocation;
 import 'features/prayer/presentation/prayer_times_screen.dart'
     show prayerTimesLocation;
@@ -205,6 +206,19 @@ Future<void> main([List<String> args = const []]) async {
   unawaited(
     forgetRemovedTafsirPacks(container.read(settingsProvider.notifier))
         .catchError((_) {}),
+  );
+
+  // The adhan that will be heard is always downloaded (quietly, retried):
+  // without it an alert plays only a short tone.
+  container.listen<Set<String>>(
+    prayerSettingsProvider.select((s) => s.adhanMuezzins),
+    (_, slugs) {
+      final adhan = container.read(adhanDownloadsProvider);
+      for (final slug in slugs) {
+        unawaited(adhan.ensure(slug).catchError((_) {}));
+      }
+    },
+    fireImmediately: true,
   );
 
   // Credit lines updated on our server since this release (at most daily).

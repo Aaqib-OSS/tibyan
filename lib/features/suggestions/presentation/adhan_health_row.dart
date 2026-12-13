@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+
+import '../../prayer/services/prayer_runtime.dart' show prayerNativeProvider;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../prayer/services/prayer_runtime.dart' show prayerNativeProvider;
 import '../suggestion_providers.dart';
 import 'adhan_fix.dart';
 import 'suggestion_text.dart';
@@ -52,8 +54,11 @@ class AdhanHealthRow extends ConsumerWidget {
                 children: [
                   FilledButton(
                     key: const ValueKey('adhan-health-fix'),
-                    onPressed: () =>
-                        fixAdhanProblem(ref.read(prayerNativeProvider), p),
+                    onPressed: () => fixAdhanProblem(
+                      ref.read(prayerNativeProvider),
+                      p,
+                      download: () => downloadSelectedAdhan(ref),
+                    ),
                     child: Text(text.action),
                   ),
                   AdhanGuideButton(problem: p),

@@ -121,7 +121,12 @@ class AdhanSession {
 class PrayerNative {
   PrayerNative({@visibleForTesting this.nativeForTest}) {
     _ch.setMethodCallHandler((call) async {
-      if (call.method == 'playing') playing.value = call.arguments == true;
+      if (call.method == 'playing') {
+        // "tone": only the fallback tone played, to its end.
+        if (call.arguments == true) toneEnded.value = false;
+        if (call.arguments == 'tone') toneEnded.value = true;
+        playing.value = call.arguments == true;
+      }
     });
   }
 
@@ -132,6 +137,10 @@ class PrayerNative {
 
   /// Whether the adhan is playing (any player).
   final playing = ValueNotifier<bool>(false);
+
+  /// The last alert played only the short tone (its muezzin's recording
+  /// was missing): the adhan scene then stays until the reader closes it.
+  final toneEnded = ValueNotifier<bool>(false);
 
   /// What the app last started (null after a stop).
   final session = ValueNotifier<AdhanSession?>(null);

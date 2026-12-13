@@ -291,6 +291,51 @@ class AdhanDownloads implements DownloadHandler {
     return true;
   }
 
+  /// Retry delays for [ensure]: a failed or lost download of the adhan
+  /// that will be heard is tried again, quietly, after these.
+  static const ensureRetries = [
+    Duration(seconds: 30),
+    Duration(minutes: 2),
+    Duration(minutes: 10),
+    Duration(minutes: 30),
+    Duration(hours: 2),
+  ];
+
+  final _ensureTimers = <String, Timer>{};
+  final _ensureTries = <String, int>{};
+
+  /// Makes sure the recording of [slug] (the selected or default muezzin)
+  /// gets onto the device: quiet (no notification), queued when missing
+  /// and not already downloading, and tried again with [ensureRetries]
+  /// while it is still missing (offline, a lost task after a network
+  /// change, a bad file). Without it an alert falls back to a short tone.
+  Future<void> ensure(String slug, {String? label}) async {
+    _ensureTimers.remove(slug)?.cancel();
+    if (_installed.isEmpty) await refresh();
+    if (isInstalled(slug)) {
+      _ensureTries.remove(slug);
+      return;
+    }
+    final phase = stateOf(slug).phase;
+    if (phase != AdhanPhase.downloading && phase != AdhanPhase.paused) {
+      await download(slug, label: label, quiet: true);
+    } else if (phase == AdhanPhase.paused) {
+      await resume(slug);
+    }
+    if (isInstalled(slug)) return;
+    final n = _ensureTries[slug] ?? 0;
+    if (n >= ensureRetries.length) return;
+    _ensureTries[slug] = n + 1;
+    _ensureTimers[slug] = Timer(
+      ensureRetries[n],
+      () => unawaited(ensure(slug, label: label).catchError((_) {})),
+    );
+  }
+
+  /// Retries [ensure] has scheduled (tests).
+  @visibleForTesting
+  int ensureTriesOf(String slug) => _ensureTries[slug] ?? 0;
+
   Future<void> pause(String slug) async {
     for (final r in _records(slug).toList()) {
       await _downloads.pause(r.taskId);

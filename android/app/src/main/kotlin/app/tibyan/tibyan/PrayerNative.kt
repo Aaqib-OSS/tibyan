@@ -166,7 +166,9 @@ class PrayerNative(
             }
         }
         AdhanService.onPlaying = { playing ->
-            activity.runOnUiThread { channel.invokeMethod("playing", playing) }
+            val event = AdhanPolicy.endedEvent(playing, AdhanService.endedOnTone)
+            if (playing) AdhanService.endedOnTone = false
+            activity.runOnUiThread { channel.invokeMethod("playing", event) }
         }
     }
 

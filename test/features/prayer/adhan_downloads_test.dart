@@ -119,6 +119,41 @@ void main() {
     expect(a.stateOf('refaat').phase, AdhanPhase.installed);
   });
 
+  test('ensure: the selected muezzin downloads quietly, retried', () async {
+    offline = true;
+    final a = make();
+    await downloads.start();
+    await a.ensure('refaat');
+    // Offline: nothing queued yet, a retry is scheduled.
+    expect(fake.enqueued, isEmpty);
+    expect(a.ensureTriesOf('refaat'), 1);
+    offline = false;
+    await a.ensure('refaat');
+    expect(fake.enqueued, isNotEmpty);
+    expect(
+      fake.enqueued.every((t) => t.group == AdhanDownloads.kQuietGroup),
+      isTrue,
+    );
+    // Already downloading: not queued twice.
+    final n = fake.enqueued.length;
+    await a.ensure('refaat');
+    expect(fake.enqueued.length, n);
+  });
+
+  test('ensure: nothing to do once the recording is in', () async {
+    final a = make();
+    await downloads.start();
+    for (final f in ['full.m4a', 'short.m4a', 'photo.jpg']) {
+      final file = await a.fileOf('refaat', f);
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes(server['refaat/$f']!);
+    }
+    await a.refresh();
+    await a.ensure('refaat');
+    expect(fake.enqueued, isEmpty);
+    expect(a.ensureTriesOf('refaat'), 0);
+  });
+
   test('offline: nothing queued, the state says failed', () async {
     offline = true;
     final a = make();

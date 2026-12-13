@@ -3127,5 +3127,8 @@
   "khatmDuaSource": "A traditional supplication printed at the end of Egyptian mushafs",
   "khatmDuaEndTitle": "You reached the end of the mushaf",
   "khatmDuaSwipeHint": "Swipe past the last page for the khatm dua",
-  "sgSettingsPlansCard": "«Plan, map and journey» card on home"
+  "sgSettingsPlansCard": "«Plan, map and journey» card on home",
+  "sgAdhanAudioTitle": "The adhan audio is not downloaded",
+  "sgAdhanAudioBody": "You will hear a short tone instead of the adhan until the muezzin's recording is downloaded.",
+  "sgAdhanAudioAction": "Download"
 }

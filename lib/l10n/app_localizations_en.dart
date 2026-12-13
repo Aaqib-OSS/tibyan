@@ -8080,4 +8080,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sgSettingsPlansCard => '«Plan, map and journey» card on home';
+
+  @override
+  String get sgAdhanAudioTitle => 'The adhan audio is not downloaded';
+
+  @override
+  String get sgAdhanAudioBody =>
+      'You will hear a short tone instead of the adhan until the muezzin\'s recording is downloaded.';
+
+  @override
+  String get sgAdhanAudioAction => 'Download';
 }

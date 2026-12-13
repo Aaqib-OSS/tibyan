@@ -78,6 +78,7 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
   /// always did. With a follow-up, nothing is cut: the scene stays until
   /// all of it ends ([_onPlaying]), with a cap only for a stuck player.
   void _onLimit() {
+    if (ref.read(prayerNativeProvider).toneEnded.value) return;
     if (!_followUp || !ref.read(prayerNativeProvider).playing.value) {
       unawaited(_close());
       return;
@@ -101,7 +102,10 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
   void _onPlaying() {
     final playing = _playing!.value;
     if (playing) _heard = true;
-    if (!playing && _heard) unawaited(_close());
+    // Only the fallback tone played: the scene stays until it is closed.
+    if (!playing && _heard && !ref.read(prayerNativeProvider).toneEnded.value) {
+      unawaited(_close());
+    }
   }
 
   /// Stops the adhan (if any) and leaves, as «إيقاف الأذان» does.

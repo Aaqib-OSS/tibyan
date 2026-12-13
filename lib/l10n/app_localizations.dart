@@ -13500,6 +13500,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كارت «الخطة والخريطة والرحلة» في الرئيسية'**
   String get sgSettingsPlansCard;
+
+  /// No description provided for @sgAdhanAudioTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت الأذان غير محمَّل'**
+  String get sgAdhanAudioTitle;
+
+  /// No description provided for @sgAdhanAudioBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستسمع نغمة قصيرة بدلًا من الأذان حتى يُحمَّل صوت المؤذن.'**
+  String get sgAdhanAudioBody;
+
+  /// No description provided for @sgAdhanAudioAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حمِّل'**
+  String get sgAdhanAudioAction;
 }
 
 class _AppLocalizationsDelegate
