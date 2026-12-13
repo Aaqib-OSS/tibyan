@@ -60,6 +60,36 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a note on two verses names both in its sheet', (tester) async {
+    final container = await tasmeeContainer(tester, data);
+    await tester.pumpWidget(
+      tasmeeApp(
+        container,
+        Builder(
+          builder: (context) => Scaffold(
+            body: FilledButton(
+              onPressed: () => showReflectionSheet(
+                context,
+                surah: 1,
+                ayah: 2,
+                additionalVerses: const [(1, 3)],
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+        theme: tasmeeTheme(container),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await settle(tester);
+    final label = tester.widget<Text>(
+      find.byKey(const ValueKey('reflection-sheet-verses')),
+    );
+    expect(label.data, contains('الآيات ٢–٣'));
+    await tester.pumpWidget(const SizedBox());
+  });
+
   test('one «×» per run of shaded verses', () {
     const a = (surah: 2, ayah: 1), b = (surah: 2, ayah: 2);
     const c = (surah: 2, ayah: 3), d = (surah: 2, ayah: 4);

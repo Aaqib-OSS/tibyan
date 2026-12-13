@@ -41,6 +41,33 @@ String verseLabel(BuildContext context, WidgetRef ref, int surah, int ayah) {
   );
 }
 
+/// A note's verses: one verse as [verseLabel]; several in one surah as
+/// «سورة الفاتحة | الآيات ٢–٣».
+String noteVersesLabel(
+  BuildContext context,
+  WidgetRef ref,
+  int surah,
+  int ayah,
+  List<(int, int)> more,
+) {
+  final same = [
+    for (final (s, a) in more)
+      if (s == surah) a,
+  ];
+  if (same.isEmpty || same.length != more.length) {
+    return verseLabel(context, ref, surah, ayah);
+  }
+  final l = AppLocalizations.of(context);
+  final surahs = ref.watch(surahsProvider).value;
+  final digits = NumberFormatter(Localizations.localeOf(context));
+  final all = [ayah, ...same]..sort();
+  return l.journalVersesRef(
+    surahs == null ? '$surah' : surahName(context, surahs[surah - 1]),
+    digits(all.first),
+    digits(all.last),
+  );
+}
+
 /// The reader's notes on verses: newest first, searchable; each opens
 /// its verse.
 class JournalScreen extends ConsumerStatefulWidget {
@@ -469,7 +496,14 @@ class _ReflectionSheetState extends ConsumerState<_ReflectionSheet> {
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
           ),
           Text(
-            verseLabel(context, ref, widget.surah, widget.ayah),
+            noteVersesLabel(
+              context,
+              ref,
+              widget.surah,
+              widget.ayah,
+              widget.additionalVerses,
+            ),
+            key: const ValueKey('reflection-sheet-verses'),
             style: TextStyle(color: t.muted, fontSize: 13),
           ),
           const SizedBox(height: 10),
