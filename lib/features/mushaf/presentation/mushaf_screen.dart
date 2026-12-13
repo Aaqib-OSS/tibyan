@@ -3331,6 +3331,17 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     final memo = _memo;
     if (memo == null) return;
     unawaited(HapticFeedback.selectionClick());
+    final db = ref.read(userDatabaseProvider);
+    final hafs = hafsKeyOf(_riwaya, v);
+    if (memo.results[v] == r) {
+      // The chosen judgment tapped again: taken back.
+      setState(() => memo.ungrade(v));
+      await restoreVerseStrength(db, hafs, memo.strengthBefore.remove(v));
+      return;
+    }
+    if (!memo.strengthBefore.containsKey(v)) {
+      memo.strengthBefore[v] = await verseStrengthOf(db, hafs);
+    }
     setState(() {
       memo.grade(v, r);
       // On to the next verse in scope, if any.
@@ -3338,9 +3349,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       final i = order.indexOf(v);
       memo.current = i >= 0 && i + 1 < order.length ? order[i + 1] : v;
     });
-    await saveVerseResults(ref.read(userDatabaseProvider), {
-      hafsKeyOf(_riwaya, v): r,
-    });
+    await saveVerseResults(db, {hafs: r});
   }
 
   /// Puts the verses judged in the recitation record, once, as a touch

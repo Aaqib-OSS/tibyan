@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/app_toast.dart';
 import '../../../core/ui/look_kit.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +12,7 @@ import '../../mushaf/mushaf_providers.dart';
 import '../../mushaf/presentation/widgets/illuminated_frame.dart'
     show NumberFormatter;
 import '../data/hifz_repository.dart';
+import '../data/hifz_store.dart';
 import '../domain/recitation_record.dart';
 import '../domain/strength.dart';
 import '../hifz_providers.dart';
@@ -113,6 +115,47 @@ class _HifzMapScreenState extends ConsumerState<HifzMapScreen> {
         fromRef: unit.fromRef,
         toRef: unit.toRef,
       );
+    }
+
+    /// Long press: «امسح حفظ هذه الآيات» for the cell's memorized verses,
+    /// after a confirmation.
+    Future<void> clear(int n, String where) async {
+      final refs = [
+        for (final e in byVerse.entries)
+          if (e.value.contains(n) && strengths.containsKey(e.key)) e.key,
+      ];
+      final messenger = ScaffoldMessenger.of(context);
+      if (refs.isEmpty) {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(appToast(content: Text(l.hifzClearNone)));
+        return;
+      }
+      final yes = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l.hifzClear),
+          content: Text(
+            l.hifzClearBody(refs.length, digits(refs.length), where),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(l.cancel),
+            ),
+            FilledButton(
+              key: const ValueKey('hifz-clear-confirm'),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l.hifzClear),
+            ),
+          ],
+        ),
+      );
+      if (yes != true) return;
+      await ref.read(userDatabaseProvider).clearVerseStrengths(refs);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(appToast(content: Text(l.hifzClearDone)));
     }
 
     return LookScaffold(
@@ -255,6 +298,7 @@ class _HifzMapScreenState extends ConsumerState<HifzMapScreen> {
                                   : strengthLabel(l, s),
                             ),
                             onTap: () => open(n),
+                            onLongPress: () => clear(n, spoken),
                           );
                         },
                       ),
@@ -305,6 +349,7 @@ class _Cell extends StatelessWidget {
     required this.size,
     required this.semantics,
     required this.onTap,
+    this.onLongPress,
     this.state,
   });
 
@@ -316,6 +361,7 @@ class _Cell extends StatelessWidget {
   final double size;
   final String semantics;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -327,6 +373,7 @@ class _Cell extends StatelessWidget {
     return Semantics(
       button: true,
       label: semantics,
+      onLongPressHint: AppLocalizations.of(context).hifzClear,
       excludeSemantics: true,
       child: Material(
         color: st != null
@@ -339,6 +386,7 @@ class _Cell extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           child: Padding(
             padding: const EdgeInsets.all(2),
             child: Column(

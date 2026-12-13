@@ -2714,6 +2714,12 @@ abstract class AppLocalizations {
   /// **'افتح الآية'**
   String get journalOpenVerse;
 
+  /// No description provided for @journalVersesRef.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {surah} | الآيات {from}–{to}'**
+  String journalVersesRef(String surah, String from, String to);
+
   /// No description provided for @journalVerseRef.
   ///
   /// In ar, this message translates to:
@@ -2971,6 +2977,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابدأ تسميعا'**
   String get hifzStartTest;
+
+  /// No description provided for @hifzClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح حفظ هذه الآيات'**
+  String get hifzClear;
+
+  /// No description provided for @hifzClearBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{تعود آية واحدة في {where} إلى «لم يُحفظ».} =2{تعود آيتان في {where} إلى «لم يُحفظ».} few{تعود {count} آيات في {where} إلى «لم يُحفظ».} other{تعود {count} آية في {where} إلى «لم يُحفظ».}} ويُمسح ذلك من أجهزتك الأخرى عند المزامنة.'**
+  String hifzClearBody(int n, String count, String where);
+
+  /// No description provided for @hifzClearDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مُسح الحفظ'**
+  String get hifzClearDone;
+
+  /// No description provided for @hifzClearNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا آيات محفوظة هنا'**
+  String get hifzClearNone;
 
   /// No description provided for @hifzMap.
   ///
@@ -9329,14 +9359,14 @@ abstract class AppLocalizations {
   /// No description provided for @prayerHoursMinutes.
   ///
   /// In ar, this message translates to:
-  /// **'{h} ساعة و {m} دقيقة'**
-  String prayerHoursMinutes(String h, String m);
+  /// **'{hc, plural, =1{ساعة} =2{ساعتين} few{{h} ساعات} many{{h} ساعة} other{{h} ساعة}}{mc, plural, =0{} =1{ ودقيقة} =2{ ودقيقتين} few{ و{m} دقائق} many{ و{m} دقيقة} other{ و{m} دقيقة}}'**
+  String prayerHoursMinutes(int hc, String h, int mc, String m);
 
   /// No description provided for @prayerMinutesOnly.
   ///
   /// In ar, this message translates to:
-  /// **'{m} دقيقة'**
-  String prayerMinutesOnly(String m);
+  /// **'{mc, plural, =1{دقيقة} =2{دقيقتين} few{{m} دقائق} many{{m} دقيقة} other{{m} دقيقة}}'**
+  String prayerMinutesOnly(int mc, String m);
 
   /// No description provided for @prayerChangePlace.
   ///
@@ -11047,6 +11077,12 @@ abstract class AppLocalizations {
   /// **'لم تصل الصورة بعد من جهازك الآخر.'**
   String get qiblaPhotoMissing;
 
+  /// No description provided for @qiblaLocating.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحديد موقعك بدقة…'**
+  String get qiblaLocating;
+
   /// No description provided for @qiblaPhotoSaved.
   ///
   /// In ar, this message translates to:
@@ -11062,8 +11098,8 @@ abstract class AppLocalizations {
   /// No description provided for @qiblaRooms.
   ///
   /// In ar, this message translates to:
-  /// **'{n} من الغرف'**
-  String qiblaRooms(String n);
+  /// **'{count, plural, =0{لا غرف بعد} =1{غرفة واحدة} =2{غرفتان} few{{n} غرف} many{{n} غرفة} other{{n} غرفة}}'**
+  String qiblaRooms(int count, String n);
 
   /// No description provided for @qiblaKindHome.
   ///
@@ -11916,6 +11952,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{n, plural, =1{صفحة واحدة} =2{صفحتان} few{{count} صفحات} many{{count} صفحة} other{{count} صفحة}}'**
   String sgPages(int n, String count);
+
+  /// Pages in the accusative/genitive case (object, after a preposition).
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{صفحة واحدة} =2{صفحتين} few{{count} صفحات} many{{count} صفحة} other{{count} صفحة}}'**
+  String sgPagesObl(int n, String count);
+
+  /// Days in the accusative/genitive case (after a preposition).
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{يوم واحد} =2{يومين} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
+  String sgDaysObl(int n, String count);
 
   /// No description provided for @sgWords.
   ///

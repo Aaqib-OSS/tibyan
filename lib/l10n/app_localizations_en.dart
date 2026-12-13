@@ -1601,6 +1601,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalOpenVerse => 'Open the verse';
 
   @override
+  String journalVersesRef(String surah, String from, String to) {
+    return '$surah | verses $from–$to';
+  }
+
+  @override
   String journalVerseRef(String surah, String ayah) {
     return '$surah | verse $ayah';
   }
@@ -1770,6 +1775,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hifzStartTest => 'Start a test';
+
+  @override
+  String get hifzClear => 'Clear memorization of these verses';
+
+  @override
+  String hifzClearBody(int n, String count, String where) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count verses in $where go back to «not memorized».',
+      one: '$count verse in $where goes back to «not memorized».',
+    );
+    return '$_temp0 It is cleared on your other devices at the next sync.';
+  }
+
+  @override
+  String get hifzClearDone => 'Memorization cleared';
+
+  @override
+  String get hifzClearNone => 'No memorized verses here';
 
   @override
   String get hifzMap => 'Hifz map';
@@ -5518,13 +5543,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String prayerHoursMinutes(String h, String m) {
-    return '$h h $m min';
+  String prayerHoursMinutes(int hc, String h, int mc, String m) {
+    String _temp0 = intl.Intl.pluralLogic(
+      mc,
+      locale: localeName,
+      other: ' $m min',
+      zero: '',
+    );
+    return '$h h$_temp0';
   }
 
   @override
-  String prayerMinutesOnly(String m) {
-    return '$m min';
+  String prayerMinutesOnly(int mc, String m) {
+    String _temp0 = intl.Intl.pluralLogic(
+      mc,
+      locale: localeName,
+      other: '$m min',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6528,14 +6564,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'The photo hasn\'t arrived from your other device yet.';
 
   @override
+  String get qiblaLocating => 'Finding your precise location…';
+
+  @override
   String get qiblaPhotoSaved => 'Photo saved';
 
   @override
   String get qiblaPhotoInstruction => 'The qibla is where the arrow points';
 
   @override
-  String qiblaRooms(String n) {
-    return '$n rooms';
+  String qiblaRooms(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n rooms',
+      one: '1 room',
+      zero: 'No rooms yet',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7080,6 +7126,28 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count pages',
       one: '$count page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sgPagesObl(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count pages',
+      one: '$count page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sgDaysObl(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
     );
     return '$_temp0';
   }

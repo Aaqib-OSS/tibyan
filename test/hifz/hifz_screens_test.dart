@@ -174,6 +174,38 @@ void main() {
     await finish(tester);
   });
 
+  testWidgets('a long press clears a cell\'s memorization after a confirm', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => user.setVerseStrengths({'2:1': 4, '2:2': 4, '1:1': 3}),
+    );
+    await tester.pumpWidget(app(const HifzMapScreen()));
+    await settle(tester);
+    await tester.longPress(find.bySemanticsLabel('الصفحة ٢: متقن'));
+    await settle(tester);
+    expect(find.textContaining('تعود آيتان في الصفحة ٢'), findsOneWidget);
+    // Cancel keeps it.
+    await tester.tap(find.text('إلغاء'));
+    await settle(tester);
+    expect(find.bySemanticsLabel('الصفحة ٢: متقن'), findsOneWidget);
+    await tester.longPress(find.bySemanticsLabel('الصفحة ٢: متقن'));
+    await settle(tester);
+    await tester.tap(find.byKey(const ValueKey('hifz-clear-confirm')));
+    await settle(tester);
+    expect(find.bySemanticsLabel('الصفحة ٢: لم يُحفظ'), findsOneWidget);
+    expect(find.bySemanticsLabel('الصفحة ١: جيد'), findsOneWidget);
+    expect(
+      await tester.runAsync(() => user.verseStrengths(['2:1', '2:2'])),
+      isEmpty,
+    );
+    // A cell with nothing memorized says so.
+    await tester.longPress(find.bySemanticsLabel('الصفحة ٤: لم يُحفظ'));
+    await settle(tester);
+    expect(find.text('لا آيات محفوظة هنا'), findsOneWidget);
+    await finish(tester);
+  });
+
   testWidgets('similar verses show the verses themselves and the credit', (
     tester,
   ) async {

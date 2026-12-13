@@ -10,6 +10,7 @@ import 'package:tibyan/features/hifz/data/recitation_service.dart';
 import 'package:tibyan/features/hifz/data/recitation_store.dart';
 import 'package:tibyan/features/hifz/domain/fsrs.dart';
 import 'package:tibyan/features/hifz/domain/hifz_goal.dart';
+import 'package:tibyan/features/hifz/hifz_providers.dart';
 import 'package:tibyan/features/hifz/domain/hifz_progress.dart';
 import 'package:tibyan/features/hifz/domain/recitation_record.dart';
 import 'package:tibyan/features/hifz/domain/strength.dart';
@@ -347,5 +348,52 @@ void main() {
     expect(p.surahs.first.lastRecited, DateTime(2026, 10, 2));
     expect(p.accuracy30, closeTo(0.775, 1e-9));
     expect(p.juzMemorized, 0);
+  });
+
+  test('«امسح حفظ هذه الآيات» clears verses, syncs, and drops their earlier recitations', () async {
+    final db = UserDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await db.setVerseStrengths({'112:1': 4, '112:2': 3});
+    await db.clearVerseStrengths(['112:1']);
+    expect(await db.verseStrengths(['112:1', '112:2']), {'112:2': 3});
+    final cleared = await db.watchClearedVerses().first;
+    expect(cleared.keys, ['112:1']);
+    final outbox = await db.select(db.outbox).get();
+    final sent = outbox.where((e) => e.entity == 'memorization');
+    expect(
+      sent.any(
+        (e) =>
+            e.payload.contains('"deletedAt"') &&
+            !e.payload.contains('"deletedAt":null'),
+      ),
+      isTrue,
+    );
+    // A mastered recitation before the clear no longer counts.
+    final id = index.idOf(112, 1);
+    final before = cleared['112:1']!.subtract(const Duration(minutes: 1));
+    final p = HifzProgress.of(
+      index,
+      {},
+      {id: (accuracy: 1.0, at: before)},
+      [],
+      cleared: cleared,
+    );
+    expect(p.states[id], isNull);
+    // Memorized again later: it comes back.
+    await db.setVerseStrengths({'112:1': 2});
+    expect(await db.watchClearedVerses().first, isEmpty);
+  });
+
+  test('taking back a judgment restores the strength before it', () async {
+    final db = UserDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    const v = (surah: 112, ayah: 1);
+    await saveVerseResults(db, {v: VerseResult.remembered});
+    await restoreVerseStrength(db, v, null);
+    expect(await verseStrengthOf(db, v), isNull);
+    await db.setVerseStrengths({'112:1': 2});
+    await saveVerseResults(db, {v: VerseResult.remembered});
+    await restoreVerseStrength(db, v, 2);
+    expect(await verseStrengthOf(db, v), 2);
   });
 }

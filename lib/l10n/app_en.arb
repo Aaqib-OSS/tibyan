@@ -830,6 +830,8 @@
   "journalHint": "Write your note on the verse",
   "journalEdit": "Edit",
   "journalOpenVerse": "Open the verse",
+  "journalVersesRef": "{surah} | verses {from}–{to}",
+  "@journalVersesRef": {"placeholders": {"surah": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}}},
   "journalVerseRef": "{surah} | verse {ayah}",
   "journalSaved": "Note saved",
   "journalEarlier": "Your notes on this verse",
@@ -873,6 +875,11 @@
   "hifzNothingDue": "Nothing is due today.",
   "hifzNothingDueHint": "Recite a page, a quarter or a surah and grade it; it then joins spaced review.",
   "hifzStartTest": "Start a test",
+  "hifzClear": "Clear memorization of these verses",
+  "hifzClearBody": "{n, plural, =1{{count} verse in {where} goes back to «not memorized».} other{{count} verses in {where} go back to «not memorized».}} It is cleared on your other devices at the next sync.",
+  "@hifzClearBody": {"placeholders": {"n": {"type": "int"}, "count": {"type": "String"}, "where": {"type": "String"}}},
+  "hifzClearDone": "Memorization cleared",
+  "hifzClearNone": "No memorized verses here",
   "hifzMap": "Hifz map",
   "hifzMapHint": "Each page is coloured by how firmly it is memorized, with a mark that reads without colour.",
   "hifzAllUnits": "All review units",
@@ -2062,8 +2069,8 @@
   "prayerChannel": "Adhan and prayer times",
   "prayerReminderChannel": "Reminders before prayers",
   "prayerIn": "In {time}",
-  "prayerHoursMinutes": "{h} h {m} min",
-  "prayerMinutesOnly": "{m} min",
+  "prayerHoursMinutes": "{h} h{mc, plural, =0{} other{ {m} min}}",
+  "prayerMinutesOnly": "{mc, plural, other{{m} min}}",
   "prayerChangePlace": "Change",
   "prayerEnableTitle": "Turn on prayer times",
   "prayerEnableBody": "Times are calculated on your device, offline, and you are alerted at each prayer.",
@@ -2567,11 +2574,15 @@
     }
   },
   "qiblaPhotoMissing": "The photo hasn't arrived from your other device yet.",
+  "qiblaLocating": "Finding your precise location…",
   "qiblaPhotoSaved": "Photo saved",
   "qiblaPhotoInstruction": "The qibla is where the arrow points",
-  "qiblaRooms": "{n} rooms",
+  "qiblaRooms": "{count, plural, =0{No rooms yet} =1{1 room} other{{n} rooms}}",
   "@qiblaRooms": {
     "placeholders": {
+      "count": {
+        "type": "int"
+      },
       "n": {
         "type": "String"
       }
@@ -2847,6 +2858,10 @@
   "homeListenHint": "Recitations and reciters",
   "sgDays": "{n, plural, =1{{count} day} other{{count} days}}",
   "sgPages": "{n, plural, =1{{count} page} other{{count} pages}}",
+  "sgPagesObl": "{n, plural, =1{{count} page} other{{count} pages}}",
+  "@sgPagesObl": {"placeholders": {"n": {"type": "int"}, "count": {"type": "String"}}},
+  "sgDaysObl": "{n, plural, =1{{count} day} other{{count} days}}",
+  "@sgDaysObl": {"placeholders": {"n": {"type": "int"}, "count": {"type": "String"}}},
   "sgWords": "{n, plural, =1{{count} word} other{{count} words}}",
   "sgSessions": "{n, plural, =1{{count} session} other{{count} sessions}}",
   "sgNotes": "{n, plural, =1{{count} note} other{{count} notes}}",

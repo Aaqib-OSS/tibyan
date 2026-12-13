@@ -1636,6 +1636,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get journalOpenVerse => 'افتح الآية';
 
   @override
+  String journalVersesRef(String surah, String from, String to) {
+    return 'سورة $surah | الآيات $from–$to';
+  }
+
+  @override
   String journalVerseRef(String surah, String ayah) {
     return 'سورة $surah | آية $ayah';
   }
@@ -1809,6 +1814,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get hifzStartTest => 'ابدأ تسميعا';
+
+  @override
+  String get hifzClear => 'امسح حفظ هذه الآيات';
+
+  @override
+  String hifzClearBody(int n, String count, String where) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'تعود $count آية في $where إلى «لم يُحفظ».',
+      few: 'تعود $count آيات في $where إلى «لم يُحفظ».',
+      two: 'تعود آيتان في $where إلى «لم يُحفظ».',
+      one: 'تعود آية واحدة في $where إلى «لم يُحفظ».',
+    );
+    return '$_temp0 ويُمسح ذلك من أجهزتك الأخرى عند المزامنة.';
+  }
+
+  @override
+  String get hifzClearDone => 'مُسح الحفظ';
+
+  @override
+  String get hifzClearNone => 'لا آيات محفوظة هنا';
 
   @override
   String get hifzMap => 'خريطة الحفظ';
@@ -5582,13 +5609,41 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String prayerHoursMinutes(String h, String m) {
-    return '$h ساعة و $m دقيقة';
+  String prayerHoursMinutes(int hc, String h, int mc, String m) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hc,
+      locale: localeName,
+      other: '$h ساعة',
+      many: '$h ساعة',
+      few: '$h ساعات',
+      two: 'ساعتين',
+      one: 'ساعة',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      mc,
+      locale: localeName,
+      other: ' و$m دقيقة',
+      many: ' و$m دقيقة',
+      few: ' و$m دقائق',
+      two: ' ودقيقتين',
+      one: ' ودقيقة',
+      zero: '',
+    );
+    return '$_temp0$_temp1';
   }
 
   @override
-  String prayerMinutesOnly(String m) {
-    return '$m دقيقة';
+  String prayerMinutesOnly(int mc, String m) {
+    String _temp0 = intl.Intl.pluralLogic(
+      mc,
+      locale: localeName,
+      other: '$m دقيقة',
+      many: '$m دقيقة',
+      few: '$m دقائق',
+      two: 'دقيقتين',
+      one: 'دقيقة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6585,14 +6640,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get qiblaPhotoMissing => 'لم تصل الصورة بعد من جهازك الآخر.';
 
   @override
+  String get qiblaLocating => 'جارٍ تحديد موقعك بدقة…';
+
+  @override
   String get qiblaPhotoSaved => 'حُفظت الصورة';
 
   @override
   String get qiblaPhotoInstruction => 'القبلة في اتجاه السهم';
 
   @override
-  String qiblaRooms(String n) {
-    return '$n من الغرف';
+  String qiblaRooms(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n غرفة',
+      many: '$n غرفة',
+      few: '$n غرف',
+      two: 'غرفتان',
+      one: 'غرفة واحدة',
+      zero: 'لا غرف بعد',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7142,6 +7210,34 @@ class AppLocalizationsAr extends AppLocalizations {
       few: '$count صفحات',
       two: 'صفحتان',
       one: 'صفحة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sgPagesObl(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count صفحة',
+      many: '$count صفحة',
+      few: '$count صفحات',
+      two: 'صفحتين',
+      one: 'صفحة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sgDaysObl(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count يوم',
+      many: '$count يومًا',
+      few: '$count أيام',
+      two: 'يومين',
+      one: 'يوم واحد',
     );
     return '$_temp0';
   }

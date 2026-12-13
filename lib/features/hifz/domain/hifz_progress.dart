@@ -57,13 +57,16 @@ class HifzProgress {
   );
 
   /// [strengths] by `surah:ayah` (memorized by hand or by test); [latest]
-  /// by `ayah.id`; [recent] the verse accuracies of the last 30 days.
+  /// by `ayah.id`; [recent] the verse accuracies of the last 30 days;
+  /// [cleared] when verses were taken off by «امسح حفظ هذه الآيات», by
+  /// `surah:ayah`: their earlier recitations no longer count.
   factory HifzProgress.of(
     QuranIndex index,
     Map<String, int> strengths,
     Map<int, LatestRecitation> latest,
-    Iterable<double> recent,
-  ) {
+    Iterable<double> recent, {
+    Map<String, DateTime> cleared = const {},
+  }) {
     final states = <int, VerseState>{};
     final overall = ProgressPart(0, index.ayahCount);
     final surahs = [
@@ -81,11 +84,13 @@ class HifzProgress {
     var unrecited = 0;
     for (var id = 1; id <= index.ayahCount; id++) {
       final f = index.facts(id);
-      final r = latest[id];
-      final s = verseState(
-        strength: strengths[verseRef(f.surah, f.ayah)],
-        lastAccuracy: r?.accuracy,
-      );
+      final ref = verseRef(f.surah, f.ayah);
+      final off = cleared[ref];
+      final last = latest[id];
+      final r = last != null && off != null && !last.at.isAfter(off)
+          ? null
+          : last;
+      final s = verseState(strength: strengths[ref], lastAccuracy: r?.accuracy);
       if (s != VerseState.none) states[id] = s;
       if (s == VerseState.memorized) unrecited++;
       overall._add(s, r);

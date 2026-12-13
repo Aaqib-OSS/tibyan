@@ -1140,6 +1140,8 @@
   "journalHint": "اكتب ملاحظتك على الآية",
   "journalEdit": "تعديل",
   "journalOpenVerse": "افتح الآية",
+  "journalVersesRef": "سورة {surah} | الآيات {from}–{to}",
+  "@journalVersesRef": {"placeholders": {"surah": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}}},
   "journalVerseRef": "سورة {surah} | آية {ayah}",
   "@journalVerseRef": {
     "placeholders": {
@@ -1303,6 +1305,11 @@
   "hifzNothingDue": "لا مراجعة مستحقة اليوم.",
   "hifzNothingDueHint": "سمّع صفحة أو ربعا أو سورة ثم قيّم تسميعك، فتدخل المراجعة المتباعدة.",
   "hifzStartTest": "ابدأ تسميعا",
+  "hifzClear": "امسح حفظ هذه الآيات",
+  "hifzClearBody": "{n, plural, =1{تعود آية واحدة في {where} إلى «لم يُحفظ».} =2{تعود آيتان في {where} إلى «لم يُحفظ».} few{تعود {count} آيات في {where} إلى «لم يُحفظ».} other{تعود {count} آية في {where} إلى «لم يُحفظ».}} ويُمسح ذلك من أجهزتك الأخرى عند المزامنة.",
+  "@hifzClearBody": {"placeholders": {"n": {"type": "int"}, "count": {"type": "String"}, "where": {"type": "String"}}},
+  "hifzClearDone": "مُسح الحفظ",
+  "hifzClearNone": "لا آيات محفوظة هنا",
   "hifzMap": "خريطة الحفظ",
   "hifzMapHint": "كل صفحة ملوّنة بقوة حفظها، ومعها علامة تقرأ دون ألوان.",
   "hifzAllUnits": "كل وحدات المراجعة",
@@ -3836,20 +3843,29 @@
       }
     }
   },
-  "prayerHoursMinutes": "{h} ساعة و {m} دقيقة",
+  "prayerHoursMinutes": "{hc, plural, =1{ساعة} =2{ساعتين} few{{h} ساعات} many{{h} ساعة} other{{h} ساعة}}{mc, plural, =0{} =1{ ودقيقة} =2{ ودقيقتين} few{ و{m} دقائق} many{ و{m} دقيقة} other{ و{m} دقيقة}}",
   "@prayerHoursMinutes": {
     "placeholders": {
+      "hc": {
+        "type": "int"
+      },
       "h": {
         "type": "String"
+      },
+      "mc": {
+        "type": "int"
       },
       "m": {
         "type": "String"
       }
     }
   },
-  "prayerMinutesOnly": "{m} دقيقة",
+  "prayerMinutesOnly": "{mc, plural, =1{دقيقة} =2{دقيقتين} few{{m} دقائق} many{{m} دقيقة} other{{m} دقيقة}}",
   "@prayerMinutesOnly": {
     "placeholders": {
+      "mc": {
+        "type": "int"
+      },
       "m": {
         "type": "String"
       }
@@ -4505,11 +4521,15 @@
     }
   },
   "qiblaPhotoMissing": "لم تصل الصورة بعد من جهازك الآخر.",
+  "qiblaLocating": "جارٍ تحديد موقعك بدقة…",
   "qiblaPhotoSaved": "حُفظت الصورة",
   "qiblaPhotoInstruction": "القبلة في اتجاه السهم",
-  "qiblaRooms": "{n} من الغرف",
+  "qiblaRooms": "{count, plural, =0{لا غرف بعد} =1{غرفة واحدة} =2{غرفتان} few{{n} غرف} many{{n} غرفة} other{{n} غرفة}}",
   "@qiblaRooms": {
     "placeholders": {
+      "count": {
+        "type": "int"
+      },
       "n": {
         "type": "String"
       }
@@ -5005,6 +5025,10 @@
   "@sgDays": {"placeholders": {"n": {"type": "int"}, "count": {"type": "String"}}},
   "sgPages": "{n, plural, =1{صفحة واحدة} =2{صفحتان} few{{count} صفحات} many{{count} صفحة} other{{count} صفحة}}",
   "@sgPages": {"placeholders": {"n": {"type": "int"}, "count": {"type": "String"}}},
+  "sgPagesObl": "{n, plural, =1{صفحة واحدة} =2{صفحتين} few{{count} صفحات} many{{count} صفحة} other{{count} صفحة}}",
+  "@sgPagesObl": {"description": "Pages in the accusative/genitive case (object, after a preposition).", "placeholders": {"n": {"type": "int"}, "count": {"type": "String"}}},
+  "sgDaysObl": "{n, plural, =1{يوم واحد} =2{يومين} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
+  "@sgDaysObl": {"description": "Days in the accusative/genitive case (after a preposition).", "placeholders": {"n": {"type": "int"}, "count": {"type": "String"}}},
   "sgWords": "{n, plural, =1{كلمة واحدة} =2{كلمتان} few{{count} كلمات} many{{count} كلمة} other{{count} كلمة}}",
   "@sgWords": {"placeholders": {"n": {"type": "int"}, "count": {"type": "String"}}},
   "sgSessions": "{n, plural, =1{جلسة واحدة} =2{جلستان} few{{count} جلسات} many{{count} جلسة} other{{count} جلسة}}",
