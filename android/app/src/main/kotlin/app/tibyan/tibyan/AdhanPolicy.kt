@@ -62,6 +62,16 @@ object AdhanPolicy {
         }
     }
 
+    /**
+     * Whether the adhan still sounds when audio focus was refused. From
+     * Android 15 ([sdk] 35) the system's «audio hardening» refuses focus to
+     * an app its alarm woke with the screen off, though nothing else plays:
+     * the adhan then sounds anyway, as an alarm clock does (a call was
+     * checked before). Earlier, a refusal means another app holds the
+     * sound, so the adhan stays a silent notice.
+     */
+    fun soundsWithoutFocus(sdk: Int): Boolean = sdk >= 35
+
     /** How late a salawat cue may start (as in the app: later, it would run into the adhan). */
     const val QUIET_LATE_MS = 2 * 1000L
 

@@ -153,7 +153,7 @@ class AdhanService : Service() {
             if (!preview) alert?.let { AdhanGate.postNotice(this, it, silent = true) }
             return START_NOT_STICKY
         }
-        if (!requestFocus()) {
+        if (!requestFocus() && !AdhanPolicy.soundsWithoutFocus(Build.VERSION.SDK_INT)) {
             finish()
             if (!preview) alert?.let { AdhanGate.postNotice(this, it, silent = true) }
             return START_NOT_STICKY

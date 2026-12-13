@@ -85,4 +85,12 @@ class AdhanPolicyTest {
         assertFalse(log.has(500L))
         assertFalse(AdhanPolicy.FiredLog("not json").has(1L))
     }
+
+    @Test
+    fun aRefusedFocusStillSoundsFromAndroid15() {
+        // Android 15+ refuses focus to an alarm-woken app with the screen off.
+        assertTrue(AdhanPolicy.soundsWithoutFocus(35))
+        assertTrue(AdhanPolicy.soundsWithoutFocus(36))
+        assertFalse(AdhanPolicy.soundsWithoutFocus(34))
+    }
 }
