@@ -247,7 +247,7 @@ class MainActivity : AudioServiceActivity() {
     }
 
     companion object {
-        private const val SAVE_REQUEST = 7301
+        const val SAVE_REQUEST = 7301
         const val EXTRA_LOCK_SCREEN = "app.tibyan.ADHAN_LOCK_SCREEN"
     }
 }

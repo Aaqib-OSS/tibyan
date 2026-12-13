@@ -106,6 +106,8 @@ internal class StudyVoice(private val activity: Activity, messenger: BinaryMesse
     }
 
     companion object {
-        private const val REQUEST = 7302
+        // Its own code: 7302 is the location request, and sharing it ate
+        // «حدّد موقعي»'s answer.
+        const val REQUEST = 7303
     }
 }
