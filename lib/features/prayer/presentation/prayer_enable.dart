@@ -86,13 +86,16 @@ Future<void> enablePrayerTimes(BuildContext context, WidgetRef ref) async {
     );
   }
   await ctrl.update((x) => x.copyWith(enabled: true));
-  // The default muezzin downloads now; until it is in, the gentle tone.
+  // The default muezzin downloads now, quietly (no notification, no
+  // toast); until it is in, the gentle tone.
   if (!adhan.isInstalled(s.muezzin)) {
     unawaited(
-      adhan.download(
-        s.muezzin,
-        label: muezzinOf(s.muezzin).name(l.localeName == 'ar'),
-      ),
+      adhan
+          .ensure(
+            s.muezzin,
+            label: muezzinOf(s.muezzin).name(l.localeName == 'ar'),
+          )
+          .catchError((_) {}),
     );
   }
   if (!context.mounted) return;

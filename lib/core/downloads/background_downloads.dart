@@ -122,7 +122,7 @@ class BackgroundDownloads {
           r.status == TaskStatus.complete &&
           r.task is DownloadTask) {
         await h.onFinishedWhileAway(r.task as DownloadTask);
-        away.add(r.task.displayName);
+        if (h.notifications != null) away.add(r.task.displayName);
       }
     }
     // One summary toast for all of them.
@@ -354,6 +354,9 @@ class BackgroundDownloads {
         }
     }
     await h.onUpdate(update);
+    // A quiet kind (no notification, as the adhan fetched on its own)
+    // raises no toast either.
+    if (h.notifications == null) return;
     if (update is TaskStatusUpdate && task is DownloadTask) {
       final status = update.status;
       if (status == TaskStatus.complete) {

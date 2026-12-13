@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:tibyan/core/db/content_database.dart';
 import 'package:tibyan/core/downloads/background_downloads.dart';
+import 'package:tibyan/core/downloads/download_notices.dart';
 import 'package:tibyan/core/theme/app_theme.dart';
 import 'package:tibyan/core/theme/theme_registry.dart';
 import 'package:tibyan/core/theme/theme_tokens.dart';
@@ -530,6 +531,28 @@ void main() {
     await downloads.recoverLost();
     expect(fake.enqueued, hasLength(2));
     expect(downloads.tasks.value['pages-w']?.status, TaskStatus.enqueued);
+  });
+  test('a quiet kind (the adhan fetched on its own) raises no toast', () async {
+    final notices = DownloadNotices(
+      window: Duration.zero,
+      maxWait: Duration.zero,
+    );
+    final shown = <DownloadNotice>[];
+    notices.attach(shown.add);
+    final quiet = BackgroundDownloads(downloader: fake, notices: notices);
+    await quiet.start();
+    quiet.register(_Spy('adhan-preview', []));
+    final task = DownloadTask(
+      taskId: 'adhan-refaat',
+      url: 'https://h/refaat.mp3',
+      filename: 'refaat.mp3',
+      group: 'adhan-preview',
+      displayName: 'refaat',
+    );
+    await quiet.enqueue(task);
+    fake.send(TaskStatusUpdate(task, TaskStatus.complete));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(shown, isEmpty);
   });
 }
 
