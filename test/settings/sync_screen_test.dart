@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tibyan/core/db/user_database.dart';
 import 'package:tibyan/core/settings/settings_controller.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:tibyan/core/sync/cloud/cloud_store.dart';
+import 'package:tibyan/core/sync/cloud/google_drive_store.dart';
 import 'package:tibyan/features/mushaf/mushaf_providers.dart';
 import 'package:tibyan/features/sync/sync_controller.dart';
 
@@ -95,4 +97,54 @@ void main() {
     expect(c.read(cloudSyncProvider).phase, SyncPhase.failed);
     expect(c.read(cloudSyncProvider).unavailable, CloudUnavailable.noAccount);
   });
+
+  testWidgets('a sign-in that did not finish is thrown to the screen', (
+    tester,
+  ) async {
+    final store = _FailingConnect(kind: 'gdrive');
+    final (c, _) = (await tester.runAsync(() => setUpContainer(store)))!;
+    Object? error;
+    await tester.runAsync(() async {
+      try {
+        await c.read(cloudSyncProvider.notifier).enable();
+      } on Object catch (e) {
+        error = e;
+      }
+    });
+    expect(error, isA<CloudConnectException>());
+    expect((error! as CloudConnectException).detail, 'Account reauth failed.');
+    expect(c.read(cloudSyncProvider).enabled, isFalse);
+  });
+
+  test('Google sign-in errors keep their reason', () {
+    final closed = cloudConnectError(
+      const GoogleSignInException(code: GoogleSignInExceptionCode.canceled),
+    );
+    expect(closed.cancelled, isTrue);
+    expect(closed.detail, isNull);
+    final failed = cloudConnectError(
+      const GoogleSignInException(
+        code: GoogleSignInExceptionCode.canceled,
+        description: '[16] Account reauth failed.',
+      ),
+    );
+    expect(failed.detail, '[16] Account reauth failed.');
+    final config = cloudConnectError(
+      const GoogleSignInException(
+        code: GoogleSignInExceptionCode.clientConfigurationError,
+      ),
+    );
+    expect(config.cancelled, isFalse);
+    expect(config.detail, 'clientConfigurationError');
+  });
+}
+
+class _FailingConnect extends MemoryCloudStore {
+  _FailingConnect({super.kind});
+
+  @override
+  Future<bool> connect() async => throw const CloudConnectException(
+    cancelled: true,
+    detail: 'Account reauth failed.',
+  );
 }

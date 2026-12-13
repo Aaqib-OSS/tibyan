@@ -1874,6 +1874,8 @@
   "syncDeleteConfirmBody": "Sync stops and what your devices uploaded is deleted from the cloud. Your data on this device stays as it is. A device that still has sync on will upload its data again.",
   "syncDeleted": "Sync data deleted from the cloud.",
   "syncDeleteFailed": "Could not reach the cloud, so nothing was deleted.",
+  "syncSignInCancelled": "Google sign-in was not completed, so sync is still off.",
+  "syncSignInFailed": "Couldn't sign in to Google, so sync is still off. Reason: {reason}",
   "shareVerseVideo": "Share as video",
   "shareVideoTitle": "Recitation video",
   "shareVideoFrom": "From verse",

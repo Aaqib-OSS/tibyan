@@ -4935,6 +4935,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not reach the cloud, so nothing was deleted.';
 
   @override
+  String get syncSignInCancelled =>
+      'Google sign-in was not completed, so sync is still off.';
+
+  @override
+  String syncSignInFailed(String reason) {
+    return 'Couldn\'t sign in to Google, so sync is still off. Reason: $reason';
+  }
+
+  @override
   String get shareVerseVideo => 'Share as video';
 
   @override

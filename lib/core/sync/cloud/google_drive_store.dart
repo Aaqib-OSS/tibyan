@@ -83,7 +83,11 @@ class GoogleDriveStore implements CloudStore {
   @override
   Future<bool> connect() async {
     if (!configured || await _noServices()) return false;
-    return await token(interactive: true) != null;
+    try {
+      return await token(interactive: true) != null;
+    } on GoogleSignInException catch (e) {
+      throw cloudConnectError(e);
+    }
   }
 
   /// Sends a request with the token, once more with a fresh one when the
@@ -301,4 +305,18 @@ class _GoogleAuth {
     await _ready();
     await GoogleSignIn.instance.disconnect();
   }
+}
+
+/// What the sync screen tells the reader when Google sign-in did not
+/// finish: closed by the reader, or failed with Google's reason.
+@visibleForTesting
+CloudConnectException cloudConnectError(GoogleSignInException e) {
+  final cancelled = e.code == GoogleSignInExceptionCode.canceled;
+  final why = e.description?.trim();
+  return CloudConnectException(
+    cancelled: cancelled,
+    detail: why != null && why.isNotEmpty
+        ? why
+        : (cancelled ? null : e.code.name),
+  );
 }

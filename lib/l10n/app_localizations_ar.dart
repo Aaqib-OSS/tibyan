@@ -4999,6 +4999,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get syncDeleteFailed => 'تعذر الوصول إلى السحابة، فلم يُحذف شيء.';
 
   @override
+  String get syncSignInCancelled =>
+      'لم يكتمل تسجيل الدخول إلى Google، فبقيت المزامنة متوقفة.';
+
+  @override
+  String syncSignInFailed(String reason) {
+    return 'تعذّر تسجيل الدخول إلى Google، فبقيت المزامنة متوقفة. السبب: $reason';
+  }
+
+  @override
   String get shareVerseVideo => 'مشاركة كمقطع فيديو';
 
   @override

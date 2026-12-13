@@ -8366,6 +8366,18 @@ abstract class AppLocalizations {
   /// **'تعذر الوصول إلى السحابة، فلم يُحذف شيء.'**
   String get syncDeleteFailed;
 
+  /// No description provided for @syncSignInCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يكتمل تسجيل الدخول إلى Google، فبقيت المزامنة متوقفة.'**
+  String get syncSignInCancelled;
+
+  /// No description provided for @syncSignInFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تسجيل الدخول إلى Google، فبقيت المزامنة متوقفة. السبب: {reason}'**
+  String syncSignInFailed(String reason);
+
   /// No description provided for @shareVerseVideo.
   ///
   /// In ar, this message translates to:

@@ -155,14 +155,21 @@ class CloudSyncController extends Notifier<CloudSyncState> {
   );
 
   /// Switches sync on, asking the reader to sign in when the store needs
-  /// it. Returns whether it is on.
+  /// it. Returns whether it is on. Throws [CloudConnectException] when the
+  /// sign-in did not finish, so the screen can say why.
   Future<bool> enable() async {
     final store = _store;
     if (store == null) return false;
-    final ok = await store.connect().catchError((Object e) {
+    bool ok;
+    try {
+      ok = await store.connect();
+    } on CloudConnectException {
+      await refresh();
+      rethrow;
+    } on Object catch (e) {
       debugPrint('sync connect: $e');
-      return false;
-    });
+      ok = false;
+    }
     if (!ok) {
       await refresh();
       return false;
