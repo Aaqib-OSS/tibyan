@@ -320,6 +320,15 @@ final goalStatusesProvider = FutureProvider<List<(HifzGoalRow, GoalStatus)>>((
 typedef Journey = ({int memorized, int mastered});
 
 final journeyProvider = Provider<Journey>((ref) {
+  // Counted as «خريطة الحفظ» counts them once it is ready: a recited verse
+  // is memorized, and a cleared verse's older recitations no longer count.
+  final progress = ref.watch(hifzProgressProvider).value;
+  if (progress != null) {
+    return (
+      memorized: progress.overall.memorized,
+      mastered: progress.overall.mastered,
+    );
+  }
   final strengths = ref.watch(verseStrengthsProvider).value ?? const {};
   final latest = ref.watch(verseLatestProvider).value ?? const {};
   return (
@@ -360,6 +369,15 @@ JuzLadder juzLadder(
 }
 
 final juzLadderProvider = Provider<JuzLadder>((ref) {
+  // As «خريطة الحفظ» counts, once it is ready (a cleared verse's older
+  // recitations no longer count as mastered).
+  final progress = ref.watch(hifzProgressProvider).value;
+  if (progress != null) {
+    return (
+      memorized: [for (final j in progress.juzs) j.memorizedShare],
+      mastered: [for (final j in progress.juzs) j.masteredShare],
+    );
+  }
   final strengths = ref.watch(verseStrengthsProvider).value ?? const {};
   final latest = ref.watch(verseLatestProvider).value ?? const {};
   // Nothing memorized or recited: an empty ladder, without reading the

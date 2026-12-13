@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tibyan/core/backup/backup.dart';
 import 'package:tibyan/core/db/user_database.dart';
@@ -17,6 +18,8 @@ import 'package:tibyan/features/hifz/domain/strength.dart';
 import 'package:tibyan/features/khatma/domain/day.dart';
 import 'package:tibyan/features/khatma/domain/khatmah.dart';
 import 'package:tibyan/features/khatma/domain/quran_index.dart';
+import 'package:tibyan/features/khatma/khatma_providers.dart';
+import 'package:tibyan/features/mushaf/mushaf_providers.dart';
 
 import '../khatma/support.dart';
 
@@ -396,4 +399,47 @@ void main() {
     await restoreVerseStrength(db, v, 2);
     expect(await verseStrengthOf(db, v), 2);
   });
+
+  // The home card read «محفوظ ٦ آيات، منها ٧ متقنة»: it counted
+  // strengths for memorized and recitations for mastered.
+  test(
+    'the journey counts as the hifz map: never more mastered than memorized',
+    () async {
+      final db = UserDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final id1 = index.idOf(112, 1);
+      final id2 = index.idOf(112, 2);
+      await recordRecitation(db, index, _record({id1: 1.0, id2: 1.0}));
+      await db.setVerseStrengths({'112:1': 4});
+      final c = ProviderContainer(
+        overrides: [
+          userDatabaseProvider.overrideWithValue(db),
+          quranIndexProvider.overrideWith((ref) async => index),
+        ],
+      );
+      addTearDown(c.dispose);
+      final sub = c.listen(journeyProvider, (_, _) {});
+      addTearDown(sub.close);
+      await c.read(hifzProgressProvider.future);
+      final j = c.read(journeyProvider);
+      expect(j.mastered, lessThanOrEqualTo(j.memorized));
+      expect(j, (memorized: 2, mastered: 2));
+      // A cleared verse's earlier recitation counts in neither.
+      await db.clearVerseStrengths(['112:1', '112:2']);
+      final c2 = ProviderContainer(
+        overrides: [
+          userDatabaseProvider.overrideWithValue(db),
+          quranIndexProvider.overrideWith((ref) async => index),
+        ],
+      );
+      addTearDown(c2.dispose);
+      final s1 = c2.listen(journeyProvider, (_, _) {});
+      final s2 = c2.listen(juzLadderProvider, (_, _) {});
+      addTearDown(s1.close);
+      addTearDown(s2.close);
+      await c2.read(hifzProgressProvider.future);
+      expect(c2.read(journeyProvider), (memorized: 0, mastered: 0));
+      expect(c2.read(juzLadderProvider).mastered[29], 0);
+    },
+  );
 }
