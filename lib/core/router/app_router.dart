@@ -103,6 +103,16 @@ final launchTargetProvider = Provider<ValueNotifier<bool>>((ref) {
 /// shortcut): always on top of home, so the screen has a back button and
 /// back returns to home instead of closing the app.
 Future<void> openOverHome(GoRouter router, String location) async {
+  // A cold start hands the same link over twice (the launch intent and
+  // the link stream): it opens once, so one back press goes home.
+  final now = DateTime.now();
+  final last = _lastOverHome;
+  if (last != null &&
+      last.location == location &&
+      now.difference(last.at) < const Duration(seconds: 3)) {
+    return;
+  }
+  _lastOverHome = (location: location, at: now);
   final path = Uri.parse(location).path;
   if (path == '/' || path.isEmpty) return router.go('/');
   router.go('/');
@@ -110,6 +120,8 @@ Future<void> openOverHome(GoRouter router, String location) async {
   await WidgetsBinding.instance.endOfFrame;
   unawaited(router.push(location));
 }
+
+({String location, DateTime at})? _lastOverHome;
 
 void markAppRouterReady(Completer<void> ready) {
   if (!ready.isCompleted) ready.complete();
