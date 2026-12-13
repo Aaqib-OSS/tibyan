@@ -943,6 +943,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
   bool _onPagerScroll(ScrollNotification n) {
     if (n.depth != 0) return false;
     if (n is ScrollStartNotification) {
+      if (n.dragDetails != null) _userTurn = true;
       _barHold ??= _indexOf(_page);
     } else if (n is ScrollEndNotification) {
       final settled = _pendingIndex;
@@ -980,6 +981,10 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
 
   /// The congratulation sheet was shown in this reading.
   bool _khatmCongratsShown = false;
+
+  /// The reader turned the page (a swipe, a key, the wheel), not a jump
+  /// from the index or a link.
+  bool _userTurn = false;
 
   Future<void> _showPage(int page) async {
     final before = _page;
@@ -1031,7 +1036,9 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
   /// congratulation sheet, with the khatm dua, once per reading.
   void _maybeKhatmCongrats(int before, int page) {
     final last = ref.read(editionProvider).pageCount;
-    if (_khatmCongratsShown || _testing || page == before) return;
+    final turned = _userTurn;
+    _userTurn = false;
+    if (!turned || _khatmCongratsShown || _testing || page == before) return;
     if (!_pagesAt(_indexOf(page)).contains(last)) return;
     if (before >= page || before < last - 3) return;
     _khatmCongratsShown = true;
@@ -2574,6 +2581,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
   void _turn(int by) {
     final c = _controller;
     if (c == null || _autoScroll) return;
+    _userTurn = true;
     c.animateToPage(
       (c.page?.round() ?? 0) + by,
       duration: const Duration(milliseconds: 250),
