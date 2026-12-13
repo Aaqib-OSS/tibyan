@@ -17,5 +17,6 @@
   "meaning_search": true,
   "accounts_sync": true,
   "group_khatma": true,
-  "tasmee_hint": true
+  "tasmee_hint": true,
+  "khatm_dua_audio": false
 }

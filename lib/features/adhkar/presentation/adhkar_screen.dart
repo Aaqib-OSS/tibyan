@@ -9,6 +9,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/look_kit.dart';
 import '../../../core/ui/responsive.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../khatm_dua/khatm_dua.dart' show khatmDuaLocation;
 import '../../mushaf/presentation/widgets/illuminated_frame.dart'
     show NumberFormatter;
 import '../adhkar_providers.dart';
@@ -76,6 +77,14 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen>
                   icon: const Icon(Icons.tune),
                 ),
               ],
+            ),
+            // «دعاء ختم القرآن» sits with the adhkar.
+            ListTile(
+              key: const ValueKey('adhkar-khatm-dua'),
+              leading: const Icon(Icons.menu_book_outlined),
+              title: Text(l.khatmDuaTitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(khatmDuaLocation),
             ),
             TabBar(
               controller: _tabs,

@@ -12,6 +12,7 @@ import '../../features/assistant/help_topics.dart';
 import '../../features/settings/report/report_screen.dart';
 import '../../features/assistant/tajweed_marks_screen.dart';
 import '../../features/hifz/presentation/hifz_map_screen.dart';
+import '../../features/khatm_dua/khatm_dua.dart';
 import '../../features/khatma/domain/khatmah.dart' show EntryPoint, enumNamed;
 import '../../features/hifz/presentation/hifz_screen.dart';
 import '../../features/hifz/presentation/progress_tabs.dart'
@@ -431,6 +432,11 @@ final appRouterProvider = Provider<GoRouter>(
             path: 'settings',
             builder: (context, state) =>
                 const LookTheme(child: AdhkarSettingsScreen()),
+          ),
+          GoRoute(
+            path: 'khatm-dua',
+            builder: (context, state) =>
+                const LookTheme(child: KhatmDuaScreen()),
           ),
         ],
       ),

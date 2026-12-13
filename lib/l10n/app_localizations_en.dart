@@ -8064,4 +8064,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reflectionVerseMenu => 'Verse services';
+
+  @override
+  String get khatmDuaTitle => 'Dua for completing the Quran';
+
+  @override
+  String get khatmDuaSource =>
+      'A traditional supplication printed at the end of Egyptian mushafs';
+
+  @override
+  String get khatmDuaEndTitle => 'You reached the end of the mushaf';
+
+  @override
+  String get khatmDuaSwipeHint => 'Swipe past the last page for the khatm dua';
 }

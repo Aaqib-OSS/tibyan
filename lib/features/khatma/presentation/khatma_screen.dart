@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/db/user_database.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../khatm_dua/khatm_dua.dart' show khatmDuaLocation;
 import '../../../l10n/app_localizations.dart';
 import '../../mushaf/mushaf_providers.dart';
 import '../../mushaf/presentation/widgets/illuminated_frame.dart'
@@ -166,6 +167,15 @@ class _KhatmaScreenState extends ConsumerState<KhatmaScreen> {
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(false),
                 child: Text(l.cancel),
+              ),
+              // A khatma at 100%: the khatm dua is one tap away.
+              TextButton(
+                key: const ValueKey('khatma-complete-dua'),
+                onPressed: () {
+                  Navigator.of(dialogContext).pop(false);
+                  context.push(khatmDuaLocation);
+                },
+                child: Text(l.khatmDuaTitle),
               ),
               FilledButton(
                 onPressed: () => Navigator.of(dialogContext).pop(true),

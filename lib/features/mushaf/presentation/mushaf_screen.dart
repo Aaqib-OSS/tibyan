@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 
+import '../../khatm_dua/khatm_dua.dart';
 import '../../../core/review/review_prompt.dart';
 import '../../../core/ui/app_toast.dart';
 import '../../../core/ui/meta_separator.dart';
@@ -964,6 +965,12 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
   /// position wait for the turn to finish, so the animation keeps the
   /// frame budget.
   Future<void> _onPageChanged(int index) async {
+    // The khatm dua after the last page: the reading place stays on the
+    // last page.
+    if (index >= _spreads.count) {
+      _pendingIndex = null;
+      return;
+    }
     if (_barHold != null) {
       _pendingIndex = index;
       return;
@@ -971,7 +978,11 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     await _showPage(_pagesAt(index).first);
   }
 
+  /// The congratulation sheet was shown in this reading.
+  bool _khatmCongratsShown = false;
+
   Future<void> _showPage(int page) async {
+    final before = _page;
     setState(() {
       _page = page;
       // Turning the page while selecting keeps the selection, so it can be
@@ -986,6 +997,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     _trackPage();
     _scheduleSnapshot();
     unawaited(_memoPageTurned());
+    _maybeKhatmCongrats(before, page);
     if (_page < 1) return;
     final ayahs = await ref.read(pageAyahsProvider(_page).future);
     if (ayahs.isEmpty) return;
@@ -1013,6 +1025,18 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
           ayah: hafs.ayah,
           page: _page,
         );
+  }
+
+  /// Turning onto the last page (al-Nas) from the page before it: the
+  /// congratulation sheet, with the khatm dua, once per reading.
+  void _maybeKhatmCongrats(int before, int page) {
+    final last = ref.read(editionProvider).pageCount;
+    if (_khatmCongratsShown || _testing || page == before) return;
+    if (!_pagesAt(_indexOf(page)).contains(last)) return;
+    if (before >= page || before < last - 3) return;
+    _khatmCongratsShown = true;
+    final l = AppLocalizations.of(context);
+    unawaited(showKhatmCongrats(context, title: l.khatmDuaEndTitle));
   }
 
   /// The riwaya data of the edition being read, once loaded; null in the
@@ -1597,7 +1621,9 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       );
     }
 
-    Widget pageAt(int i) => pageOf(i + _first);
+    // Past the last page: the khatm dua, in every edition.
+    Widget pageAt(int i) =>
+        i + _first > pageCount ? const KhatmDuaPage() : pageOf(i + _first);
 
     bool isCover(int pg) =>
         pg == 0 || (edition == MushafEdition.shamarly && pg == 1);
@@ -1724,7 +1750,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
                                             return ListView.builder(
                                               controller: _vertical,
                                               itemExtent: box.maxHeight,
-                                              itemCount: pageCount + 1 - _first,
+                                              itemCount: pageCount + 2 - _first,
                                               itemBuilder: (context, i) =>
                                                   pageAt(i),
                                             );
@@ -1806,8 +1832,10 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
                                                                             ),
                                                                             controller:
                                                                                 _controller,
+                                                                            // One more index after the last page: the khatm dua.
                                                                             itemCount:
-                                                                                _spreads.count,
+                                                                                _spreads.count +
+                                                                                1,
                                                                             // The pages either side are built and their images
                                                                             // decoded before they are turned to, so a page turn
                                                                             // does not stop on a spinner.
@@ -1823,6 +1851,9 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
                                                                                 j,
                                                                               ) => _spread && j >= 0 && j < _spreads.count && _pagesAt(j).length == 2,
                                                                               child: () {
+                                                                                if (i >= _spreads.count) {
+                                                                                  return const KhatmDuaPage();
+                                                                                }
                                                                                 final pages = _pagesAt(i);
                                                                                 if (pages.length == 1) {
                                                                                   final one = pageOf(pages.single);

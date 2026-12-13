@@ -24,7 +24,10 @@ enum Feature {
   groupKhatma('group_khatma'),
 
   /// Audio tasmee: the hint button that shows the next word.
-  tasmeeHint('tasmee_hint');
+  tasmeeHint('tasmee_hint'),
+
+  /// The khatm dua's play button: hidden until the reciter's permission.
+  khatmDuaAudio('khatm_dua_audio');
 
   const Feature([this._key]);
   final String? _key;

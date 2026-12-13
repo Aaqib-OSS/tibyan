@@ -5328,5 +5328,9 @@
   "reflectionRemove": "إزالة التظليل والملاحظة",
   "reflectionRemoveTitle": "إزالة الملاحظة؟",
   "reflectionRemoveBody": "ستُحذف ملاحظة التدبّر ويزول تظليل آياتها.",
-  "reflectionVerseMenu": "خدمات الآية"
+  "reflectionVerseMenu": "خدمات الآية",
+  "khatmDuaTitle": "دعاء ختم القرآن",
+  "khatmDuaSource": "دعاء مأثور مما يُطبع في آخر المصاحف المصرية",
+  "khatmDuaEndTitle": "بلغتَ آخر المصحف",
+  "khatmDuaSwipeHint": "اسحب بعد الصفحة الأخيرة لدعاء ختم القرآن"
 }

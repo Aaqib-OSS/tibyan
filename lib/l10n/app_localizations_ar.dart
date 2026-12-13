@@ -8128,4 +8128,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reflectionVerseMenu => 'خدمات الآية';
+
+  @override
+  String get khatmDuaTitle => 'دعاء ختم القرآن';
+
+  @override
+  String get khatmDuaSource => 'دعاء مأثور مما يُطبع في آخر المصاحف المصرية';
+
+  @override
+  String get khatmDuaEndTitle => 'بلغتَ آخر المصحف';
+
+  @override
+  String get khatmDuaSwipeHint => 'اسحب بعد الصفحة الأخيرة لدعاء ختم القرآن';
 }

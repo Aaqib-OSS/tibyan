@@ -3122,5 +3122,9 @@
   "reflectionRemove": "Remove highlight and note",
   "reflectionRemoveTitle": "Remove the note?",
   "reflectionRemoveBody": "The reflection note is deleted and its verses are no longer highlighted.",
-  "reflectionVerseMenu": "Verse services"
+  "reflectionVerseMenu": "Verse services",
+  "khatmDuaTitle": "Dua for completing the Quran",
+  "khatmDuaSource": "A traditional supplication printed at the end of Egyptian mushafs",
+  "khatmDuaEndTitle": "You reached the end of the mushaf",
+  "khatmDuaSwipeHint": "Swipe past the last page for the khatm dua"
 }

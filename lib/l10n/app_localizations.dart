@@ -13470,6 +13470,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'خدمات الآية'**
   String get reflectionVerseMenu;
+
+  /// No description provided for @khatmDuaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعاء ختم القرآن'**
+  String get khatmDuaTitle;
+
+  /// No description provided for @khatmDuaSource.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعاء مأثور مما يُطبع في آخر المصاحف المصرية'**
+  String get khatmDuaSource;
+
+  /// No description provided for @khatmDuaEndTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلغتَ آخر المصحف'**
+  String get khatmDuaEndTitle;
+
+  /// No description provided for @khatmDuaSwipeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب بعد الصفحة الأخيرة لدعاء ختم القرآن'**
+  String get khatmDuaSwipeHint;
 }
 
 class _AppLocalizationsDelegate
