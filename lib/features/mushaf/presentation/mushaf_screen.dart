@@ -732,7 +732,9 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     final name = row == null ? '$s' : surahName(context, row);
     final action = await showStudyPreview(
       context,
-      reference: '$name · ${studyText(context, 'الآية', 'Verse')} $a',
+      reference:
+          '$name · ${studyText(context, 'الآية', 'Verse')} '
+          '${NumberFormatter(Localizations.localeOf(context))(a)}',
     );
     if (!mounted || action == null) return;
     switch (action) {
@@ -2294,7 +2296,8 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       final name = surah == null
           ? studyText(context, 'السورة', 'Surah')
           : surahName(context, surah);
-      return '$name · ${studyText(context, 'الآية', 'Verse')} ${verse.ayah}';
+      final n = NumberFormatter(Localizations.localeOf(context))(verse.ayah);
+      return '$name · ${studyText(context, 'الآية', 'Verse')} $n';
     }
 
     void openTafsir({bool compare = false}) {
