@@ -6,6 +6,10 @@ import 'prayer_settings.dart';
 const prayedAskIdBase = 9700;
 const prayedAskIdLimit = prayedAskIdBase + prayerDaysAhead * 5;
 
+/// How far back the asks are planned from: the longest iqama + its five
+/// minutes, so a prayer whose adhan has passed keeps its ask.
+const prayedAskLookBack = Duration(minutes: maxIqama + 6);
+
 /// The action of «نعم، صليت».
 const prayedAskAction = 'prayed';
 

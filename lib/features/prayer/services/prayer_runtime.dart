@@ -15,6 +15,7 @@ import '../data/adhan_catalog.dart';
 import '../data/adhan_downloads.dart';
 import '../domain/prayer_calc.dart' show hijriOf, placeToday;
 import '../domain/prayer_plan.dart';
+import '../domain/prayed_ask.dart' show prayedAskLookBack;
 import '../domain/prayer_settings.dart';
 import '../domain/salawat_cues.dart';
 import '../prayer_providers.dart';
@@ -177,11 +178,19 @@ class PrayerRuntime {
       } catch (e) {
         debugPrint('prayer alerts: $e');
       }
-      // «هل صليت؟» five minutes after each iqama.
+      // «هل صليت؟» five minutes after each iqama. Planned from prayers that
+      // began up to [prayedAskLookBack] ago too: the app opened between a
+      // prayer's adhan and its ask must keep that ask.
       try {
+        final now = DateTime.now();
+        final askPlan = planAlerts(
+          settings: _c.read(prayerSettingsProvider),
+          now: now.subtract(prayedAskLookBack),
+          adhanReady: true,
+        );
         await _c
             .read(prayedAsksProvider)
-            .sync(_plan, _c.read(iqamaProvider), _l);
+            .sync(askPlan, _c.read(iqamaProvider), _l, now: now);
       } catch (e) {
         debugPrint('prayer alerts: $e');
       }
