@@ -35,6 +35,7 @@ import 'settings_widgets.dart';
 import 'windows_update_tile.dart';
 import '../../core/update/windows_updater.dart' show WindowsUpdater;
 import 'system_accessibility.dart';
+import '../../core/ui/app_toast.dart';
 
 /// The tiles of the settings grid, each opening its own screen.
 enum SettingsSection {
@@ -654,7 +655,7 @@ final Map<SettingsSection, List<SettingsGroup>> settingsCatalog = {
                     final text = AppLocalizations.of(c)
                         .systemSettingsUnavailable;
                     if (!await openSystemAccessibility()) {
-                      messenger?.showSnackBar(SnackBar(content: Text(text)));
+                      messenger?.showSnackBar(appToast(content: Text(text)));
                     }
                   },
                 )

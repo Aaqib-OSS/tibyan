@@ -16,6 +16,7 @@ import '../domain/suggestion.dart';
 import 'adhan_fix.dart';
 import '../suggestion_providers.dart';
 import 'suggestion_text.dart';
+import '../../../core/ui/app_toast.dart';
 
 /// Home's «الاقتراحات» card, under «متابعة القراءة»: the best suggestion,
 /// with dots to the next two. Nothing when the card is off or nothing is
@@ -363,7 +364,7 @@ class WhySheet extends ConsumerWidget {
                       .setKindEnabled(suggestion.kind, false);
                   ref.read(suggestionsRefreshProvider.notifier).bump();
                   if (context.mounted) Navigator.of(context).pop();
-                  messenger?.showSnackBar(SnackBar(content: Text(done)));
+                  messenger?.showSnackBar(appToast(content: Text(done)));
                 },
                 child: Text(l.sgKindOff),
               ),

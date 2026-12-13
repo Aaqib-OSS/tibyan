@@ -19,6 +19,7 @@ import '../../prayer/prayer_providers.dart';
 import '../data/signals_reader.dart';
 import '../domain/ramadan_plan.dart';
 import '../suggestion_providers.dart';
+import '../../../core/ui/app_toast.dart';
 
 /// The plan's window (two weeks before Ramadan, or during it), by the app's
 /// Hijri engine; with [preview], the current window if there is one, else
@@ -173,7 +174,7 @@ class _RamadanPlanScreenState extends ConsumerState<RamadanPlanScreen> {
           await make(null);
         }
       }
-      messenger?.showSnackBar(SnackBar(content: Text(l.rmAdopted)));
+      messenger?.showSnackBar(appToast(content: Text(l.rmAdopted)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

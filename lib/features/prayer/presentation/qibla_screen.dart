@@ -299,7 +299,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
     );
     overlay.dispose();
     await repo.setPhoto(id, jpeg);
-    messenger?.showSnackBar(SnackBar(content: Text(l.qiblaPhotoSaved)));
+    messenger?.showSnackBar(appToast(content: Text(l.qiblaPhotoSaved)));
     if (mounted) Navigator.of(context).pop();
   }
 

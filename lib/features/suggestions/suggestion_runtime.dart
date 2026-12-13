@@ -23,6 +23,7 @@ import 'domain/suggestion_routes.dart';
 import 'presentation/suggestion_text.dart';
 import 'suggestion_merge.dart';
 import 'suggestion_providers.dart';
+import '../../core/ui/app_toast.dart';
 
 /// The one suggestion notification's id.
 const suggestionNoticeId = 7800;
@@ -77,7 +78,7 @@ class SuggestionRuntime {
           container.read(settingsProvider).resolvedLocale,
         );
         appMessengerKey.currentState?.showSnackBar(
-          SnackBar(content: Text(l.sgAdhanFixed)),
+          appToast(content: Text(l.sgAdhanFixed)),
         );
       }
       if (blocked != _adhanBlocked) {

@@ -14,6 +14,7 @@ import '../domain/suggestion.dart';
 import '../domain/suggestion_routes.dart';
 import '../suggestion_providers.dart';
 import 'suggestion_text.dart';
+import '../../../core/ui/app_toast.dart';
 
 /// Settings › «الاقتراحات»: the card, the notification, each kind, and
 /// «امسح ما تعلّمه التطبيق».
@@ -198,7 +199,7 @@ class SuggestionsSettingsScreen extends ConsumerWidget {
     ref.read(suggestionsRefreshProvider.notifier).bump();
     if (!context.mounted) return;
     ScaffoldMessenger.maybeOf(context)
-        ?.showSnackBar(SnackBar(content: Text(l.sgClearDone)));
+        ?.showSnackBar(appToast(content: Text(l.sgClearDone)));
     unawaited(Future.value());
   }
 }

@@ -14,11 +14,13 @@ const kToastActionDuration = Duration(seconds: 6);
 ///
 /// [duration] may shorten a quick notice; it never makes a toast persist.
 SnackBar appToast({
+  Key? key,
   required Widget content,
   SnackBarAction? action,
   Duration? duration,
   SnackBarBehavior? behavior,
 }) => SnackBar(
+  key: key,
   content: content,
   action: action,
   behavior: behavior,
