@@ -45,6 +45,25 @@ void main() {
     }
   });
 
+  // With exact alarms off the adhan falls back to a notification, so no
+  // native alarm was kept and an update never posted «الأذان يحتاج إذنًا».
+  test('the adhan counts as on whether or not alarms can be exact', () {
+    expect(
+      plansAdhan(planAlerts(settings: on, now: now, adhanReady: true)),
+      isTrue,
+    );
+    expect(
+      plansAdhan(
+        planAlerts(
+          settings: const PrayerSettings(),
+          now: now,
+          adhanReady: true,
+        ),
+      ),
+      isFalse,
+    );
+  });
+
   test('ids are unique and inside the prayer range', () {
     final plan = planAlerts(
       settings: on.copyWith(

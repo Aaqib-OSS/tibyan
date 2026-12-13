@@ -281,11 +281,16 @@ class PrayerNative {
     }
   }
 
-  /// Android: replaces every scheduled adhan alarm with [alerts].
-  Future<void> scheduleAdhans(List<NativeAdhan> alerts) async {
+  /// Android: replaces every scheduled adhan alarm with [alerts];
+  /// [adhanOn] when the reader has the adhan on, alarms or not.
+  Future<void> scheduleAdhans(
+    List<NativeAdhan> alerts, {
+    bool adhanOn = false,
+  }) async {
     if (!Platform.isAndroid) return;
     await _call<void>('schedule', {
       'alerts': [for (final a in alerts) a.toMap()],
+      'adhanOn': adhanOn,
     });
   }
 

@@ -115,6 +115,7 @@ class PrayerNative(
                 "schedule" -> {
                     val alerts = call.argument<List<Map<String, Any?>>>("alerts") ?: emptyList()
                     AdhanAlarms.replace(ctx, alerts)
+                    AdhanAlarms.setAdhanOn(ctx, call.argument<Boolean>("adhanOn") ?: false)
                     result.success(null)
                 }
                 "test" -> {
@@ -304,11 +305,22 @@ object AdhanAlarms {
     private const val PREFS = "tibyan_adhan_alarms"
     private const val KEY = "alerts"
 
-    /** Whether the reader has the adhan on (alarms were scheduled). */
-    fun hasAlerts(ctx: Context): Boolean =
-        JSONArray(
-            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "[]"),
-        ).length() > 0
+    private const val ON = "adhanOn"
+
+    /**
+     * Whether the reader has the adhan on: alarms were scheduled, or the
+     * adhan fell back to a notification because exact alarms are off.
+     */
+    fun hasAlerts(ctx: Context): Boolean {
+        val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return prefs.getBoolean(ON, false) ||
+            JSONArray(prefs.getString(KEY, "[]")).length() > 0
+    }
+
+    fun setAdhanOn(ctx: Context, on: Boolean) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putBoolean(ON, on).apply()
+    }
 
     fun canExact(ctx: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true

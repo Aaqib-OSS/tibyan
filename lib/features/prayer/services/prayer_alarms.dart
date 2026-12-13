@@ -411,7 +411,10 @@ class PrayerAlarms {
     if (salawat != null && cues.isNotEmpty) {
       await _salawatCues(cues, s, l, salawat, fln, exact, natives);
     }
-    await native.scheduleAdhans([...natives, ...await _extras()]);
+    await native.scheduleAdhans([
+      ...natives,
+      ...await _extras(),
+    ], adhanOn: plansAdhan(plan));
     return plan;
   }
 
