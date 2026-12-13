@@ -517,10 +517,9 @@ class PlayerOptions extends ConsumerWidget {
                       enabled: false,
                       value: r.id,
                       title: MetaText(reciterLabel(context, r)),
+                      // The name already reads «رواية ورش عن نافع».
                       subtitle: Text(
-                        l.reciterOfRiwaya(
-                          riwayaName(l, Riwaya.values.byName(r.riwaya)),
-                        ),
+                        riwayaName(l, Riwaya.values.byName(r.riwaya)),
                       ),
                       secondary: ReciterAvatar(
                         id: r.id,
