@@ -8077,4 +8077,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get khatmDuaSwipeHint => 'Swipe past the last page for the khatm dua';
+
+  @override
+  String get sgSettingsPlansCard => '«Plan, map and journey» card on home';
 }

@@ -110,7 +110,7 @@ class HomePlansCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(suggestionsCardProvider)) return const SizedBox.shrink();
+    if (!ref.watch(homePlansCardProvider)) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     final look = context.look;
     final k = scale;

@@ -8140,4 +8140,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get khatmDuaSwipeHint => 'اسحب بعد الصفحة الأخيرة لدعاء ختم القرآن';
+
+  @override
+  String get sgSettingsPlansCard => 'كارت «الخطة والخريطة والرحلة» في الرئيسية';
 }

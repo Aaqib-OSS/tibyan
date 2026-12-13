@@ -90,10 +90,31 @@ Color cellColor(BuildContext context, CellState s) {
   final look = context.look;
   return switch (s) {
     CellState.unread => look.line,
-    CellState.read => look.accent.withValues(alpha: .35),
+    CellState.read => readCellColor(
+      look.accent,
+      look.line,
+      dark: Theme.of(context).brightness == Brightness.dark,
+    ),
     CellState.memorized => look.accent,
     CellState.review => look.gold,
   };
+}
+
+/// A read page: a light wash of [accent] in the day. At night the same
+/// wash over a dark ground came out darker than an unread cell ([line]);
+/// there it is the accent lifted until it stands out brighter than
+/// [line], so read still reads as «more lit» than unread.
+Color readCellColor(Color accent, Color line, {required bool dark}) {
+  if (!dark) return accent.withValues(alpha: .35);
+  var c = Color.lerp(line, accent, .6)!;
+  for (
+    var i = 0;
+    i < 6 && c.computeLuminance() <= line.computeLuminance() * 1.4;
+    i++
+  ) {
+    c = Color.lerp(c, Colors.white, .2)!;
+  }
+  return c;
 }
 
 class MushafMapView extends StatelessWidget {

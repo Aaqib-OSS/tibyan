@@ -31,6 +31,10 @@ import 'domain/suggestion.dart';
 /// The card on home («الاقتراحات في الرئيسية»): on by default.
 const suggestionsCardKey = 'suggestions.card';
 
+/// «الخطة والخريطة والرحلة» on home: its own switch, on by default (not
+/// hidden with the suggestions card).
+const homePlansCardKey = 'home.plansCard';
+
 /// The daily notification: off by default.
 const suggestionsNotifyKey = 'suggestions.notify';
 
@@ -80,6 +84,10 @@ class SuggestionToggle extends Notifier<bool> {
 
 final suggestionsCardProvider = NotifierProvider<SuggestionToggle, bool>(
   () => SuggestionToggle(suggestionsCardKey, true),
+);
+
+final homePlansCardProvider = NotifierProvider<SuggestionToggle, bool>(
+  () => SuggestionToggle(homePlansCardKey, true),
 );
 
 final suggestionsNotifyProvider = NotifierProvider<SuggestionToggle, bool>(

@@ -27,6 +27,7 @@ class SuggestionsSettingsScreen extends ConsumerWidget {
     final learned = ref.watch(learnedStateProvider).value ?? const {};
     final card = ref.watch(suggestionsCardProvider);
     final notify = ref.watch(suggestionsNotifyProvider);
+    final plans = ref.watch(homePlansCardProvider);
 
     Widget group(String title, List<Widget> children) => Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -75,6 +76,13 @@ class SuggestionsSettingsScreen extends ConsumerWidget {
                       value: card,
                       onChanged: (v) =>
                           ref.read(suggestionsCardProvider.notifier).set(v),
+                    ),
+                    SwitchListTile(
+                      key: const ValueKey('sg-plans-card'),
+                      title: Text(l.sgSettingsPlansCard),
+                      value: plans,
+                      onChanged: (v) =>
+                          ref.read(homePlansCardProvider.notifier).set(v),
                     ),
                     SwitchListTile(
                       key: const ValueKey('sg-notify'),

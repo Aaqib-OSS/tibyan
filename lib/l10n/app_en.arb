@@ -3126,5 +3126,6 @@
   "khatmDuaTitle": "Dua for completing the Quran",
   "khatmDuaSource": "A traditional supplication printed at the end of Egyptian mushafs",
   "khatmDuaEndTitle": "You reached the end of the mushaf",
-  "khatmDuaSwipeHint": "Swipe past the last page for the khatm dua"
+  "khatmDuaSwipeHint": "Swipe past the last page for the khatm dua",
+  "sgSettingsPlansCard": "«Plan, map and journey» card on home"
 }

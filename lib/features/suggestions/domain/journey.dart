@@ -54,7 +54,7 @@ class SurahJourney {
 
 /// Builds the journey of [surah] from what the records hold.
 ///
-/// [readSessions]: reading sessions that touched the surah; [readShare]:
+/// [readSessions]: whole readings of the surah ([wholeReadings]); [readShare]:
 /// the share of its verses ever read (0…1); [listened] and [tafsirOpened]:
 /// from `feature_usage`; [notes]: reflection notes on it; [memorized]:
 /// its verses memorized; [recited]: tasmee sessions over it.
@@ -74,7 +74,7 @@ SurahJourney buildJourney({
   steps: [
     JourneyStepState(
       JourneyStep.read,
-      done: readShare >= 0.9,
+      done: readSessions > 0 || readShare >= 0.9,
       count: readSessions,
     ),
     JourneyStepState(JourneyStep.listen, done: listened > 0, count: listened),
@@ -92,3 +92,9 @@ SurahJourney buildJourney({
     JourneyStepState(JourneyStep.tasmee, done: recited > 0, count: recited),
   ],
 );
+
+/// Whole readings of a surah (verse ids [first]..[last]): the reading
+/// sessions, each given as the verse ids it read, that reached the surah's
+/// last verse. Opening the surah without reaching its end is not a reading.
+int wholeReadings(Iterable<Set<int>> sessions, int first, int last) =>
+    sessions.where((v) => v.contains(last) && v.any((x) => x >= first)).length;

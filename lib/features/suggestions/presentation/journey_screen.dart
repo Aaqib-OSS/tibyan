@@ -27,15 +27,18 @@ final surahJourneyProvider = FutureProvider.family<SurahJourney, int>((
   final first = verses.idOf(surah, 1);
   final last = first + ayahs - 1;
   final sessions = await reader.sessionsSince(DateTime(2000));
-  var touched = 0;
   final read = <int>{};
+  final inSurah = <Set<int>>[];
   for (final s in sessions) {
     final v = SignalsReader.versesRead([s])
-        .where((v) => v >= first && v <= last);
+        .where((v) => v >= first && v <= last)
+        .toSet();
     if (v.isEmpty) continue;
-    touched++;
+    inSurah.add(v);
     read.addAll(v);
   }
+  // A reading counts once it reaches the surah's last verse in one session.
+  final touched = wholeReadings(inSurah, first, last);
   final features = await ref.watch(suggestionStoreProvider).features();
   final strengths = await ref.watch(verseStrengthsProvider.future);
   final recs = await reader.recitations();

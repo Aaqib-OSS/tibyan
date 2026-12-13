@@ -26,7 +26,9 @@ void main() {
       route: '/tasmee?fs=67&fa=1&ts=67&ta=30',
       score: 1,
       args: {'surah': 67, 'days': 9},
-      reasons: [SuggestionReason(ReasonId.srsDue, {'days': 9})],
+      reasons: [
+        SuggestionReason(ReasonId.srsDue, {'days': 9}),
+      ],
     ),
     Suggestion(
       kind: SuggestionKind.reflectVerses,

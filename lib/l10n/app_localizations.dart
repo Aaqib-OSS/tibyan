@@ -13494,6 +13494,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اسحب بعد الصفحة الأخيرة لدعاء ختم القرآن'**
   String get khatmDuaSwipeHint;
+
+  /// No description provided for @sgSettingsPlansCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارت «الخطة والخريطة والرحلة» في الرئيسية'**
+  String get sgSettingsPlansCard;
 }
 
 class _AppLocalizationsDelegate
