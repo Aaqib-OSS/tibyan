@@ -7196,7 +7196,7 @@ class AppLocalizationsAr extends AppLocalizations {
       other: '$count دقيقة',
       many: '$count دقيقة',
       few: '$count دقائق',
-      two: 'دقيقتان',
+      two: 'دقيقتين',
       one: 'دقيقة واحدة',
     );
     return '$_temp0';

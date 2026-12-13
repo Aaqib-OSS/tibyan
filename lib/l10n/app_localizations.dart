@@ -11938,7 +11938,7 @@ abstract class AppLocalizations {
   /// No description provided for @sgMinutes.
   ///
   /// In ar, this message translates to:
-  /// **'{n, plural, =1{دقيقة واحدة} =2{دقيقتان} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}'**
+  /// **'{n, plural, =1{دقيقة واحدة} =2{دقيقتين} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}'**
   String sgMinutes(int n, String count);
 
   /// No description provided for @sgTimes.

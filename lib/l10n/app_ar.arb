@@ -5011,7 +5011,7 @@
   "@sgSessions": {"placeholders": {"n": {"type": "int"}, "count": {"type": "String"}}},
   "sgNotes": "{n, plural, =1{ملاحظة واحدة} =2{ملاحظتان} few{{count} ملاحظات} many{{count} ملاحظة} other{{count} ملاحظة}}",
   "@sgNotes": {"placeholders": {"n": {"type": "int"}, "count": {"type": "String"}}},
-  "sgMinutes": "{n, plural, =1{دقيقة واحدة} =2{دقيقتان} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}",
+  "sgMinutes": "{n, plural, =1{دقيقة واحدة} =2{دقيقتين} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}",
   "@sgMinutes": {"placeholders": {"n": {"type": "int"}, "count": {"type": "String"}}},
   "sgTimes": "{n, plural, =1{مرة واحدة} =2{مرتان} few{{count} مرات} many{{count} مرة} other{{count} مرة}}",
   "@sgTimes": {"placeholders": {"n": {"type": "int"}, "count": {"type": "String"}}},
