@@ -18,6 +18,8 @@ import '../khatma/khatma_providers.dart';
 import '../prayer/data/qibla_photo_sync.dart';
 import '../prayer/data/qibla_places_repository.dart';
 import '../mushaf/mushaf_providers.dart';
+import '../suggestions/suggestion_providers.dart'
+    show suggestionsRefreshProvider;
 
 /// The reader's own cloud on this platform: iCloud on Apple devices,
 /// Google Drive on Android; none elsewhere.
@@ -249,6 +251,12 @@ class CloudSyncController extends Notifier<CloudSyncState> {
 
   /// What shows the synced records is worked out again, without a restart.
   Future<void> _afterApply(Set<String> changed) async {
+    // A snooze, a hidden kind or a clear from another device: the home
+    // card follows at once.
+    if (changed.contains('suggestion_state') ||
+        changed.contains('feature_usage')) {
+      ref.read(suggestionsRefreshProvider.notifier).bump();
+    }
     if (changed.contains(prefEntity)) {
       ref
         ..invalidate(settingsProvider)

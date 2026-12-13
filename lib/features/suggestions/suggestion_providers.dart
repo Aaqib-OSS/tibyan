@@ -257,15 +257,30 @@ final suggestionSignalsProvider = FutureProvider<SuggestionSignals>((
 /// invalidates it). Null when the adhan is off or nothing can be checked.
 final adhanHealthProvider = FutureProvider<AdhanHealth?>((ref) async {
   if (!ref.watch(prayerSettingsProvider).enabled) return null;
+  // A muezzin's download ending (the quiet one after first setup too)
+  // reads the checks again, so «صوت الأذان غير محمَّل» goes by itself.
+  final adhan = ref.watch(adhanDownloadsProvider);
+  bool? audioNow;
+  void onChange() {
+    final ready = ref
+        .read(prayerSettingsProvider)
+        .adhanMuezzins
+        .every(adhan.isInstalled);
+    if (audioNow != null && ready != audioNow) ref.invalidateSelf();
+  }
+
+  adhan.changes.addListener(onChange);
+  ref.onDispose(() => adhan.changes.removeListener(onChange));
   final m = await ref.watch(prayerNativeProvider).adhanHealth();
   if (m == null) return null;
+  audioNow = await adhanAudioReady(ref);
   return AdhanHealth(
     notifications: m['notifications'] ?? true,
     channel: m['channel'] ?? true,
     exact: m['exact'] ?? true,
     fullScreen: m['fullScreen'] ?? true,
     battery: m['battery'] ?? true,
-    audio: await adhanAudioReady(ref),
+    audio: audioNow,
   );
 });
 

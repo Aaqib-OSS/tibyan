@@ -9,6 +9,12 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:tibyan/core/sync/cloud/cloud_store.dart';
 import 'package:tibyan/core/sync/cloud/google_drive_store.dart';
 import 'package:tibyan/features/mushaf/mushaf_providers.dart';
+import 'package:tibyan/core/sync/cloud/cloud_sync_engine.dart';
+import 'package:tibyan/core/sync/cloud/sync_records.dart';
+import 'package:tibyan/features/suggestions/data/suggestion_store.dart';
+import 'package:tibyan/features/suggestions/domain/suggestion.dart';
+import 'package:tibyan/features/suggestions/suggestion_providers.dart'
+    show suggestionsRefreshProvider;
 import 'package:tibyan/features/sync/sync_controller.dart';
 
 void main() {
@@ -64,6 +70,38 @@ void main() {
     expect(c.read(cloudSyncProvider).enabled, isFalse);
     final rows = await tester.runAsync(() => db.select(db.bookmarkSets).get());
     expect(rows, hasLength(1));
+  });
+
+  // A «لاحقًا» from the other device reached the database but the home
+  // card kept showing until the app was opened again.
+  testWidgets('a synced snooze refreshes the suggestions at once', (
+    tester,
+  ) async {
+    final store = MemoryCloudStore(kind: 'gdrive');
+    final (c, _) = (await tester.runAsync(() => setUpContainer(store)))!;
+    final other = UserDatabase(NativeDatabase.memory());
+    addTearDown(other.close);
+    await tester.runAsync(() async {
+      expect(await c.read(cloudSyncProvider.notifier).enable(), isTrue);
+      await c.read(cloudSyncProvider.notifier).syncNow();
+      await SuggestionStore(other).snooze(
+        const Suggestion(
+          kind: SuggestionKind.tafsir,
+          subject: '2:255',
+          route: '/tafsir',
+          score: 1,
+        ),
+      );
+      await CloudSyncEngine(
+        db: other,
+        prefs: MapSyncPrefs(),
+        store: store,
+        deviceId: 'other-device',
+      ).sync();
+    });
+    final before = c.read(suggestionsRefreshProvider);
+    await tester.runAsync(() => c.read(cloudSyncProvider.notifier).syncNow());
+    expect(c.read(suggestionsRefreshProvider), greaterThan(before));
   });
 
   testWidgets('a build without the capability cannot switch on', (

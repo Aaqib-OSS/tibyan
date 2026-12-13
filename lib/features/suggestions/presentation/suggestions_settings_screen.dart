@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../sync/sync_controller.dart' show cloudSyncProvider;
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/interface_style.dart';
@@ -195,7 +197,13 @@ class SuggestionsSettingsScreen extends ConsumerWidget {
       ),
     );
     if (ok != true) return;
+    // What the other devices learned since the last sync is fetched first,
+    // so the clear reaches it too; then the clear goes out.
+    final sync = ref.read(cloudSyncProvider.notifier);
+    final synced = ref.read(cloudSyncProvider).enabled;
+    if (synced) await sync.syncNow();
     await ref.read(suggestionStoreProvider).clearAll();
+    if (synced) unawaited(sync.syncNow());
     ref.read(suggestionsRefreshProvider.notifier).bump();
     if (!context.mounted) return;
     ScaffoldMessenger.maybeOf(context)
