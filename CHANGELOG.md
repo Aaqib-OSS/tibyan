@@ -656,7 +656,9 @@ Phase 0: foundation. No Quran or religious text appears in this release.
 4. Switch the language to English and back to Arabic; the layout should flip direction.
 5. Close and reopen the app: every choice should be kept.
 
-[Unreleased]: https://github.com/helalrules7/tibyan/compare/v1.0.6...HEAD
+[Unreleased]: https://github.com/helalrules7/tibyan/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/helalrules7/tibyan/compare/v1.0.7...v2.0.0
+[1.0.7]: https://github.com/helalrules7/tibyan/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/helalrules7/tibyan/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/helalrules7/tibyan/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/helalrules7/tibyan/compare/v1.0.3...v1.0.4
