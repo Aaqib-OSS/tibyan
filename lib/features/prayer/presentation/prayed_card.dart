@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/settings/settings_controller.dart';
 import '../../../core/theme/interface_style.dart' show UiLookX;
-import '../../../core/ui/app_toast.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/ui/swipe_pager.dart';
 import '../../../l10n/app_localizations.dart';
@@ -197,6 +196,8 @@ class PrayedAskCard extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           l.prayedAfterIqama(prayer),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 12.5,
                             color: Colors.white.withValues(alpha: .92),
@@ -204,15 +205,30 @@ class PrayedAskCard extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      IconButton(
-                        key: const ValueKey('prayed-card-close'),
-                        tooltip: l.prayedClose,
-                        onPressed: () => closeAsk(ref, ask),
-                        icon: const Icon(Icons.close, color: Colors.white),
-                        style: IconButton.styleFrom(
-                          backgroundColor: Colors.black.withValues(alpha: .18),
-                          minimumSize: const Size(30, 30),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      const SizedBox(width: 6),
+                      // The mockup's small translucent ×, not a button with
+                      // a large tap halo over the sky.
+                      Semantics(
+                        button: true,
+                        label: l.prayedClose,
+                        child: InkResponse(
+                          key: const ValueKey('prayed-card-close'),
+                          onTap: () => closeAsk(ref, ask),
+                          radius: 20,
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: .22),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.close,
+                              size: 18,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -407,18 +423,20 @@ class PrayedAskHost extends StatelessWidget {
       valueListenable: router.routeInformationProvider,
       builder: (context, info, _) {
         final path = info.uri.path;
-        final bar = path.startsWith('/mushaf')
-            ? const SizedBox.shrink()
-            : const PrayedAskBar();
-        return Stack(
+        // Home carries the card itself: never both at once. The mushaf is
+        // left alone too — the reader is reading.
+        if (path == '/' || path.isEmpty || path.startsWith('/mushaf')) {
+          return child;
+        }
+        // It takes its own room at the top instead of covering the screen's
+        // own bar, so nothing is hidden behind it.
+        return Column(
           children: [
-            child,
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: SafeArea(bottom: false, child: bar),
+            Material(
+              color: Theme.of(context).colorScheme.surface,
+              child: SafeArea(bottom: false, child: const PrayedAskBar()),
             ),
+            Expanded(child: child),
           ],
         );
       },
@@ -504,12 +522,10 @@ class PrayedAskBar extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 2),
                         child: TextButton(
                           key: ValueKey('prayed-bar-${how.name}'),
-                          onPressed: () {
-                            unawaited(answerAsk(ref, ask, how));
-                            ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-                              appToast(content: Text(l.prayedSaved(prayer))),
-                            );
-                          },
+                          // Answering takes the ask away at once; a toast on
+                          // top of that only covers the screen the reader
+                          // just came back to.
+                          onPressed: () => unawaited(answerAsk(ref, ask, how)),
                           style: TextButton.styleFrom(
                             foregroundColor: look.accent,
                             padding: EdgeInsets.zero,
@@ -517,8 +533,7 @@ class PrayedAskBar extends ConsumerWidget {
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
                           child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
+                            fit: BoxFit.scaleDown,                            child: Text(
                               label,
                               maxLines: 1,
                               style: const TextStyle(fontSize: 12),
