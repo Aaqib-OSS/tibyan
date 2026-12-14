@@ -125,11 +125,9 @@ class SuggestionRuntime {
         }
         return;
       }
-      // «الأذان» has its own native notice.
-      final list = [
-        for (final s in await container.read(suggestionsProvider.future))
-          if (s.kind != SuggestionKind.adhanHealth) s,
-      ];
+      final list = noticeCandidates(
+        await container.read(suggestionsProvider.future),
+      );
       final now = container.read(suggestionClockProvider)();
       final reader = await container.read(signalsReaderProvider.future);
       final month = await reader.sessionsSince(
@@ -184,6 +182,16 @@ class SuggestionRuntime {
     }
   }
 }
+
+/// The suggestions the day's notification may carry: not «الأذان» (it has
+/// its own native notice), nor «بين الأذان والإقامة», true only for the
+/// minutes after an adhan, never at the reading time hours later.
+List<Suggestion> noticeCandidates(List<Suggestion> all) => [
+  for (final s in all)
+    if (s.kind != SuggestionKind.adhanHealth &&
+        s.kind != SuggestionKind.adhanIqama)
+      s,
+];
 
 /// The location on top: a pushed screen's own, not the one under it
 /// (`RouteMatchList.uri` stays on the last `go`, so pushed screens such as
