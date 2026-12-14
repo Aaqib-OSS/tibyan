@@ -213,6 +213,19 @@ void main() {
       expect(c.secondaryRoute, '/khatma/reports/weekly');
     });
 
+    test('an empty week has no summary («٠ صفحة في ٠ يوم»)', () {
+      expect(
+        only(
+          SuggestionSignals(
+            now: DateTime(2026, 12, 25, 20),
+            week: const WeekSignal(pages: 0, days: 0, surahsRecited: 0),
+          ),
+          SuggestionKind.weeklySummary,
+        ),
+        isNull,
+      );
+    });
+
     test('reflection notes on the surah of today\'s wird', () {
       final c = only(
         SuggestionSignals(now: now, wird: wird, notesOnWirdSurah: 4),

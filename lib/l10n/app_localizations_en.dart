@@ -7326,8 +7326,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String sgMemoryDueBody(String days) {
-    return 'Last reviewed $days ago; it is due now.';
+    return 'Its review has been due for $days.';
   }
+
+  @override
+  String get sgMemoryDueToday => 'Its review is due today.';
 
   @override
   String sgMemorySlipsBody(String words) {
@@ -7415,6 +7418,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String sgWeekBody(String pages, String days, String surahs) {
     return '$pages over $days; you recited $surahs.';
+  }
+
+  @override
+  String sgWeekBodyRead(String pages, String days) {
+    return '$pages over $days.';
+  }
+
+  @override
+  String sgSurahsObl(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count surahs',
+      one: '$count surah',
+    );
+    return '$_temp0';
   }
 
   @override

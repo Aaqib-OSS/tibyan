@@ -12154,8 +12154,14 @@ abstract class AppLocalizations {
   /// No description provided for @sgMemoryDueBody.
   ///
   /// In ar, this message translates to:
-  /// **'آخر مراجعة لها قبل {days}، وموعدها قد حلّ.'**
+  /// **'حلّ موعد مراجعتها منذ {days}.'**
   String sgMemoryDueBody(String days);
+
+  /// No description provided for @sgMemoryDueToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'حلّ موعد مراجعتها اليوم.'**
+  String get sgMemoryDueToday;
 
   /// No description provided for @sgMemorySlipsBody.
   ///
@@ -12288,6 +12294,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{pages} في {days}، وسمّعت {surahs}.'**
   String sgWeekBody(String pages, String days, String surahs);
+
+  /// The week with no surah recited.
+  ///
+  /// In ar, this message translates to:
+  /// **'{pages} في {days}.'**
+  String sgWeekBodyRead(String pages, String days);
+
+  /// Surahs as an object («سمّعت سورتين»).
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{سورة واحدة} =2{سورتين} few{{count} سور} many{{count} سورة} other{{count} سورة}}'**
+  String sgSurahsObl(int n, String count);
 
   /// No description provided for @sgWeekWeakest.
   ///

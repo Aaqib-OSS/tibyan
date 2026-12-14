@@ -167,7 +167,9 @@ SuggestionText suggestionTextOf(
       l.sgMemoryTitle(surah(n('surah'))),
       s.args.containsKey('words')
           ? l.sgMemorySlipsBody(c.words(n('words')))
-          : l.sgMemoryDueBody(c.daysObl(n('days'))),
+          : n('days') > 0
+          ? l.sgMemoryDueBody(c.daysObl(n('days')))
+          : l.sgMemoryDueToday,
       l.sgTasmeeNow,
       null,
     ),
@@ -215,11 +217,13 @@ SuggestionText suggestionTextOf(
     SuggestionKind.weeklySummary => (
       l.sgWeekTitle,
       [
-        l.sgWeekBody(
-          c.pages(n('pages')),
-          c.daysObl(n('days')),
-          c.surahs(n('surahs')),
-        ),
+        n('surahs') > 0
+            ? l.sgWeekBody(
+                c.pages(n('pages')),
+                c.daysObl(n('days')),
+                l.sgSurahsObl(n('surahs'), c.digits(n('surahs'))),
+              )
+            : l.sgWeekBodyRead(c.pages(n('pages')), c.daysObl(n('days'))),
         if (n('weakest') > 0) l.sgWeekWeakest(surah(n('weakest'))),
       ].join(' '),
       n('weakest') > 0 ? l.sgWeekAction(surah(n('weakest'))) : l.sgWeekOpen,

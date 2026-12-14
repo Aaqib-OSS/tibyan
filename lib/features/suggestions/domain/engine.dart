@@ -305,6 +305,8 @@ class SuggestionEngine {
   Suggestion? weeklySummary(SuggestionSignals s) {
     final w = s.week;
     if (s.now.weekday != DateTime.friday || w == null) return null;
+    // Nothing read or recited: no summary (after a lapse, its own card).
+    if (w.days == 0 && w.surahsRecited == 0) return null;
     final weak = w.weakest;
     return Suggestion(
       kind: SuggestionKind.weeklySummary,
