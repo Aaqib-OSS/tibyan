@@ -45,9 +45,9 @@ _lock = threading.Lock()
 _cache: dict = {"at": 0.0, "ttl": 0, "data": {}}
 
 
-def _fetch() -> list:
+def _fetch(url: str = API_URL) -> list:
     req = urllib.request.Request(
-        API_URL,
+        url,
         headers={"Accept": "application/vnd.github+json", "User-Agent": "altibyan.app"},
     )
     with urllib.request.urlopen(req, timeout=4) as resp:

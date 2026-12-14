@@ -9,11 +9,15 @@ ways to get the app.
 from __future__ import annotations
 
 import re
+import time
+from threading import Lock
 from functools import lru_cache
 from html import escape
 from pathlib import Path
 
 from markupsafe import Markup
+
+from . import releases as github
 
 NOTES_DIR = Path(__file__).parent / "release_notes"
 
@@ -29,15 +33,20 @@ _SKIP_LINE = re.compile(r"^\*\*(التحميل|Downloads):\*\*")
 
 
 def _inline(text: str) -> str:
-    out = escape(text, quote=False)
-    out = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", out)
-    out = re.sub(r"`([^`]+)`", r'<code dir="ltr">\1</code>', out)
-    out = re.sub(
-        r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
-        lambda m: f'<a href="{escape(m.group(2))}" rel="noopener">{m.group(1)}</a>',
-        out,
-    )
-    return out
+    pattern = re.compile(r"\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\((https?://[^)\s]+)\)")
+    result, end = [], 0
+    for match in pattern.finditer(text):
+        result.append(escape(text[end:match.start()]))
+        bold, code, label, href = match.groups()
+        if bold is not None:
+            result.append(f"<strong>{escape(bold)}</strong>")
+        elif code is not None:
+            result.append(f'<code dir="ltr">{escape(code)}</code>')
+        else:
+            result.append(f'<a href="{escape(href)}" rel="noopener">{escape(label)}</a>')
+        end = match.end()
+    result.append(escape(text[end:]))
+    return "".join(result)
 
 
 def _render(block: str) -> tuple[str, Markup]:
@@ -69,17 +78,52 @@ def _render(block: str) -> tuple[str, Markup]:
     return title, Markup("\n".join(html))
 
 
-def _version(path: Path) -> tuple[int, ...]:
-    return tuple(int(p) for p in re.findall(r"\d+", path.stem))
+def _entry(version, text, published=""):
+    parts = re.split(r"^---\s*$", text, maxsplit=1, flags=re.M)
+    ar = _render(parts[0])
+    en = _render(parts[1]) if len(parts) > 1 else ar
+    return {
+        "version": version,
+        "ar": ar,
+        "en": en,
+        "published": published,
+        "url": f"{github.RELEASES_PAGE}/tag/v{version}",
+    }
 
 
 @lru_cache(maxsize=1)
+def _bundled():
+    return {
+        p.stem[1:]: _entry(p.stem[1:], p.read_text(encoding="utf-8"))
+        for p in NOTES_DIR.glob("v*.md")
+    }
+
+
+_lock = Lock()
+_refresh_at = 0.0
+_remote = {}
+
+
 def releases() -> list[dict]:
-    """Every release, newest first: version, and title + HTML per language."""
-    items = []
-    for path in sorted(NOTES_DIR.glob("v*.md"), key=_version, reverse=True):
-        parts = re.split(r"^---\s*$", path.read_text(encoding="utf-8"), maxsplit=1, flags=re.M)
-        ar = _render(parts[0])
-        en = _render(parts[1]) if len(parts) > 1 else ar
-        items.append({"version": path.stem.lstrip("v"), "ar": ar, "en": en})
-    return items
+    """Use public GitHub notes when present, keeping bundled and cached notes."""
+    global _refresh_at, _remote
+    with _lock:
+        now = time.monotonic()
+        if now >= _refresh_at:
+            try:
+                found = {}
+                for item in github._fetch(github.API_URL.replace("per_page=5", "per_page=30")):
+                    tag = item.get("tag_name", "")
+                    body = item.get("body") or ""
+                    if (not re.fullmatch(r"v[0-9]+(?:\.[0-9]+)+", tag)
+                            or item.get("draft") or item.get("prerelease") or not body.strip()):
+                        continue
+                    date = (item.get("published_at") or "")[:10]
+                    found[tag[1:]] = _entry(tag[1:], body, date)
+                _remote = found
+                ttl = github.CACHE_TTL
+            except (OSError, ValueError, TypeError, AttributeError):
+                ttl = github.FAIL_TTL
+            _refresh_at = time.monotonic() + ttl
+        entries = {**_bundled(), **_remote}
+    return sorted(entries.values(), key=lambda r: tuple(map(int, r["version"].split("."))), reverse=True)

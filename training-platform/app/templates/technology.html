@@ -1,0 +1,61 @@
+{% extends "_site_page.html" %}
+{% block title %}{{ 'عن التقنية' if ar else 'Technology' }}{% endblock %}
+{% block desc %}{{ 'كيف يعمل تبيان، وما الجديد في إصداراته، وكيف تُقرأ بيانات المصادر.' if ar else 'How Tibyan works, what changed in its releases, and how to read its source credits.' }}{% endblock %}
+{% block content %}
+<article class="tech-page">
+  <header class="tech-hero">
+    <div>
+      <h1>{{ 'عن تقنية تبيان' if ar else 'The technology behind Tibyan' }}</h1>
+      <p>{{ 'من صفحات المصحف المحفوظة على جهازك إلى توقيت الكلمات أثناء التلاوة. تعرّف على ما يعمل محليًا وما يجلبه تبيان من الإنترنت.' if ar else 'From Quran pages stored on your device to word highlighting during recitation. See what runs locally and what Tibyan fetches online.' }}</p>
+      <nav class="tech-jumps" aria-label="{{ 'أقسام الصفحة' if ar else 'On this page' }}">
+        <a href="#deep-dive">{{ 'كيف يعمل تبيان؟' if ar else 'How Tibyan works' }}</a>
+        <a href="#updates">{{ 'سجل التحديثات' if ar else 'Changelog' }}</a>
+        <a href="#api">{{ 'واجهة البيانات' if ar else 'Data API' }}</a>
+      </nav>
+    </div>
+    <dl class="tech-flow">
+      <div><dt>{{ 'على جهازك' if ar else 'On your device' }}</dt><dd>{{ 'قراءة المصحف والوصول إلى المحتوى الذي نزلته.' if ar else 'Read the Quran and access previously downloaded content.' }}</dd></div>
+      <div><dt>{{ 'من مرآة تبيان' if ar else 'From the Tibyan mirror' }}</dt><dd>{{ 'تلاوات وحزم توقيت تربط الصوت بالآيات والكلمات عند توفّرها.' if ar else 'Recitations and timing packs connect audio with verses and words where timings are available.' }}</dd></div>
+      <div><dt>{{ 'بين أجهزتك' if ar else 'Across your devices' }}</dt><dd>{{ 'مزامنة تقدّمك عند تسجيل الدخول وتوفّر الاتصال.' if ar else 'Sync your progress when signed in and online.' }}</dd></div>
+    </dl>
+  </header>
+
+  {% include "_technology_explainers.html" %}
+
+  <section class="tech-section" id="updates">
+    <div class="tech-heading"><h2>{{ 'سجل التحديثات' if ar else 'Changelog' }}</h2><a href="{{ prefix }}/changelog">{{ 'كل الإصدارات' if ar else 'All releases' }}</a></div>
+    <div class="tech-timeline">
+      {% for r in releases %}
+      {% set title, body = r.ar if ar else r.en %}
+      <details{% if loop.first %} open{% endif %}>
+        <summary><span>{{ title or ('v' ~ r.version) }}</span>{% if r.published %}<time datetime="{{ r.published }}" dir="ltr">{{ r.published }}</time>{% endif %}</summary>
+        <div class="tech-notes">
+          {{ body }}
+          <a href="{{ r.url }}">{{ 'الإصدار على GitHub' if ar else 'Release on GitHub' }}</a>
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="tech-section tech-api" id="api">
+    <div>
+      <h2>{{ 'واجهة بيانات المصادر' if ar else 'Source credits API' }}</h2>
+      <p>{{ 'نقطة وصول عامة للقراءة تُرجع إصدار بيانات المصادر والنِّسب بالعربية والإنجليزية. يعرض المثال رقم الإصدار فقط من الاستجابة.' if ar else 'This public read-only endpoint returns the credits version and bilingual source attributions. The example selects the version from its response.' }}</p>
+      <a href="https://altibyan.app/api/credits">{{ 'افتح استجابة JSON' if ar else 'Open the JSON response' }}</a>
+    </div>
+    <div class="tech-code" dir="ltr"><div class="tech-code-head"><small>HTTP GET</small><button type="button" hidden data-copy-command data-copied="{{ 'تم النسخ' if ar else 'Copied' }}">{{ 'نسخ الأمر' if ar else 'Copy command' }}</button></div><pre><code id="tech-api-command">curl -fsS https://altibyan.app/api/credits &#92;
+  | jq '{version}'</code></pre><small>{{ 'استجابة مختصرة' if ar else 'Response excerpt' }}</small><pre><code>{
+  "version": 2
+}</code></pre></div>
+  </section>
+
+  <section class="tech-section tech-links">
+    <h2>{{ 'الكود والمساهمة' if ar else 'Code and contributions' }}</h2>
+    <div><a href="https://github.com/helalrules7/tibyan">{{ 'المستودع' if ar else 'Repository' }}</a>
+    <a href="https://github.com/helalrules7/tibyan/blob/main/LICENSE">{{ 'الرخصة' if ar else 'License' }}</a>
+    <a href="https://github.com/helalrules7/tibyan/issues">{{ 'المشكلات والاقتراحات' if ar else 'Issues and suggestions' }}</a></div>
+  </section>
+</article>
+<script src="/static/technology.js?v={{ asset_v }}" defer></script>
+{% endblock %}
