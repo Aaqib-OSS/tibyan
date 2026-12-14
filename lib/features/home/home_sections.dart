@@ -36,10 +36,10 @@ class HomeBento extends StatelessWidget {
   /// Before the column beside it is measured: rows of this height.
   static const _minRow = 128.0;
 
-  /// The mosaic fills exactly the room it is given, so both columns end on
-  /// the same line; this is only the floor that keeps the cards legible at
-  /// a large text size (the small card's emblem and two lines need it).
-  static const _floorRow = 116.0;
+  /// The mosaic fills the room it is given so both columns end on the same
+  /// line; this is only the floor that keeps the small card's emblem and
+  /// two lines of its name inside it.
+  static const _floorRow = 128.0;
 
   @override
   Widget build(BuildContext context) {

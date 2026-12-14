@@ -202,8 +202,9 @@ void main() {
     });
   }
 
-  // The desktop's default window (1280×820, less its title bar): the
-  // sections' mosaic is exactly as tall as the reading column beside it.
+  // The desktop's default window (1280×820, less its title bar): under the
+  // sections' mosaic sit the next prayer and the journey, and the journey
+  // ends level with the reading column beside it.
   testWidgets('wide home: the sections end level with the reading column', (
     tester,
   ) async {
@@ -219,10 +220,24 @@ void main() {
       );
       final grid = tester.getRect(find.byKey(const ValueKey('home-sections')));
       final prayer = tester.getRect(find.byType(NextPrayerCard));
+      final journey = tester.getRect(
+        find.byKey(const ValueKey('home-journey')),
+      );
+      final plans = tester.getRect(find.byKey(const ValueKey('home-plans')));
       expect(
-        (grid.bottom - prayer.bottom).abs(),
+        (prayer.top - grid.bottom - 16).abs(),
         lessThan(1),
-        reason: style.name,
+        reason: '${style.name} prayer under sections',
+      );
+      expect(
+        (journey.top - prayer.bottom - 16).abs(),
+        lessThan(1),
+        reason: '${style.name} journey under prayer',
+      );
+      expect(
+        journey.bottom,
+        greaterThanOrEqualTo(plans.bottom - 1),
+        reason: '${style.name} journey reaches the reading column',
       );
     }
   });
@@ -250,12 +265,22 @@ void main() {
             find.byKey(const ValueKey('home-sections')),
           );
           final prayer = tester.getRect(find.byType(NextPrayerCard));
-          // Never a gap under the reading column beside the sections: it
-          // grows to meet them (it may run past them when its own content
-          // is the taller).
+          final journey = tester.getRect(
+            find.byKey(const ValueKey('home-journey')),
+          );
+          final plans = tester.getRect(
+            find.byKey(const ValueKey('home-plans')),
+          );
+          // Never a gap under the reading column beside the sections: the
+          // mosaic takes the room left over the next prayer and the journey.
           expect(
-            prayer.bottom,
-            greaterThan(grid.bottom - 1),
+            prayer.top,
+            greaterThanOrEqualTo(grid.bottom),
+            reason: '${style.name} $tag prayer under sections',
+          );
+          expect(
+            journey.bottom,
+            greaterThanOrEqualTo(plans.bottom - 1),
             reason: '${style.name} $tag bottom',
           );
           if (style != InterfaceStyle.makhtuta) {
@@ -265,10 +290,9 @@ void main() {
               lessThan(1),
               reason: '${style.name} $tag top',
             );
-            // The arch keeps the column's full width.
-            final strip = tester.getRect(find.byType(NextPrayerCard));
+            // The arch keeps the reading column's full width.
             expect(
-              (arch.width - strip.width).abs(),
+              (arch.width - plans.width).abs(),
               lessThan(1),
               reason: '${style.name} arch full width',
             );
