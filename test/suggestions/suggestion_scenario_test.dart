@@ -121,6 +121,17 @@ void main() {
     await tester.tap(find.bySemanticsLabel('1/3'));
     await settle(tester);
     expect(card(samples[0]), findsOneWidget);
+    // A slow drag (no fling) past a short distance turns too, both ways.
+    await tester.drag(card(samples[0]), const Offset(120, 0));
+    await settle(tester);
+    expect(card(samples[1]), findsOneWidget);
+    await tester.drag(card(samples[1]), const Offset(-120, 0));
+    await settle(tester);
+    expect(card(samples[0]), findsOneWidget);
+    // A short nudge springs back.
+    await tester.drag(card(samples[0]), const Offset(20, 0));
+    await settle(tester);
+    expect(card(samples[0]), findsOneWidget);
   });
 
   testWidgets('each button opens its exact place', (tester) async {

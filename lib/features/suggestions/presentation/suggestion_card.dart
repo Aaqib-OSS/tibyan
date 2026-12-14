@@ -66,6 +66,39 @@ class _SuggestionPagerState extends ConsumerState<SuggestionPager> {
   int _at = 0;
   final _marked = <String>{};
 
+  /// How far the card follows the finger, in logical pixels.
+  double _drag = 0;
+
+  /// The side the new card slides in from: +1 from the right, -1 from
+  /// the left (screen sides, whatever the text direction).
+  int _from = 1;
+
+  /// A drag past this (or a fling) turns to the next or previous card.
+  static const _turnAt = 56.0;
+
+  void _go(int step, int from) {
+    final n = widget.suggestions.length;
+    setState(() {
+      _from = from;
+      _drag = 0;
+      _at = (_at + step + n) % n;
+    });
+  }
+
+  void _dragEnd(DragEndDetails d, bool rtl) {
+    final v = d.primaryVelocity ?? 0;
+    final dx = _drag;
+    if (dx.abs() < _turnAt && v.abs() < 300) {
+      setState(() => _drag = 0);
+      return;
+    }
+    // Leftward (negative) is «next» in LTR; in RTL, rightward is.
+    final leftward = (dx.abs() >= _turnAt ? dx : v) < 0;
+    final next = leftward != rtl;
+    // The new card comes in from the side opposite the swipe.
+    _go(next ? 1 : -1, leftward ? 1 : -1);
+  }
+
   void _mark() {
     if (_at >= widget.suggestions.length) return;
     final s = widget.suggestions[_at];
@@ -90,18 +123,59 @@ class _SuggestionPagerState extends ConsumerState<SuggestionPager> {
     return Column(
       children: [
         widget.surface(
-          GestureDetector(
-            // A swipe moves between the suggestions.
-            onHorizontalDragEnd: list.length < 2
-                ? null
-                : (d) {
-                    final v = d.primaryVelocity ?? 0;
-                    if (v.abs() < 200) return;
-                    final rtl = Directionality.of(context) == TextDirection.rtl;
-                    final next = (v < 0) != rtl;
-                    setState(() => _at = (_at + (next ? 1 : -1)) % list.length);
-                  },
-            child: card,
+          Builder(
+            builder: (context) {
+              final rtl = Directionality.of(context) == TextDirection.rtl;
+              final w = MediaQuery.sizeOf(context).width;
+              final from = _from.toDouble();
+              final slideKey = ValueKey('slide:${list[_at].key}');
+              return GestureDetector(
+                // The card follows the finger; past a short distance or a
+                // fling it turns to the next or previous suggestion.
+                behavior: HitTestBehavior.translucent,
+                onHorizontalDragUpdate: list.length < 2
+                    ? null
+                    : (d) => setState(
+                        () => _drag = (_drag + d.delta.dx).clamp(-w, w),
+                      ),
+                onHorizontalDragCancel: () => setState(() => _drag = 0),
+                onHorizontalDragEnd: list.length < 2
+                    ? null
+                    : (d) => _dragEnd(d, rtl),
+                child: ClipRect(
+                  child: AnimatedSwitcher(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 220),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, a) {
+                      final incoming = child.key == slideKey;
+                      final dir = incoming ? from : -from;
+                      return SlideTransition(
+                        position: Tween(
+                          begin: Offset(dir, 0),
+                          end: Offset.zero,
+                        ).animate(a),
+                        child: FadeTransition(opacity: a, child: child),
+                      );
+                    },
+                    layoutBuilder: (current, previous) => Stack(
+                      alignment: Alignment.topCenter,
+                      children: [...previous, ?current],
+                    ),
+                    child: Transform.translate(
+                      key: slideKey,
+                      offset: Offset(_drag, 0),
+                      child: Opacity(
+                        opacity: (1 - _drag.abs() / (w * 1.2)).clamp(.3, 1),
+                        child: card,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         ),
         if (list.length > 1)
@@ -116,7 +190,16 @@ class _SuggestionPagerState extends ConsumerState<SuggestionPager> {
                     selected: i == _at,
                     label: '${i + 1}/${list.length}',
                     child: GestureDetector(
-                      onTap: () => setState(() => _at = i),
+                      onTap: () => i == _at
+                          ? null
+                          : _go(
+                              i - _at,
+                              (i > _at) !=
+                                      (Directionality.of(context) ==
+                                          TextDirection.rtl)
+                                  ? 1
+                                  : -1,
+                            ),
                       child: Padding(
                         padding: const EdgeInsets.all(4),
                         child: AnimatedContainer(
