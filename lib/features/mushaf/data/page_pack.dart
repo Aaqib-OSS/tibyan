@@ -126,7 +126,11 @@ class PagePackSpec {
         sha256: sha256,
         bytes: bytes,
         format: PackFormat.svgXz,
+        // Installed v1 packs go away by themselves once v2 lands.
         replaces: ['pages-$riwaya-v1'],
+        fallbacks: [
+          'https://$fallbackServerHost/mirror/packs/pages-$riwaya-v1.zip',
+        ],
       );
 
   static final warsh = _riwaya(
@@ -194,12 +198,14 @@ class PackProgress {
     this.received = 0,
     this.total = 0,
     this.error,
+    this.queued = false,
   });
 
   final PackPhase phase;
   final int received;
   final int total;
   final String? error;
+  final bool queued;
 
   double get fraction => total == 0 ? 0 : received / total;
 }

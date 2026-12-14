@@ -35,7 +35,7 @@ void main() {
     expect(s.photo, '');
   });
 
-  test('an older database gains the tables (schema 12)', () async {
+  test('an older database gains the tables (schema 13)', () async {
     final db = UserDatabase(
       NativeDatabase.memory(
         setup: (raw) {
@@ -58,10 +58,10 @@ void main() {
       ),
     );
     addTearDown(db.close);
-    expect(db.schemaVersion, 12);
+    expect(db.schemaVersion, 13);
     expect(await db.select(db.qiblaPlaces).get(), isEmpty);
     expect(await db.select(db.qiblaSpots).get(), isEmpty);
     final v = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(v.data.values.single, 12);
+    expect(v.data.values.single, 13);
   });
 }

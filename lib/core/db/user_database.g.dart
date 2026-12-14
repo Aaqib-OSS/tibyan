@@ -4532,6 +4532,17 @@ class $ReflectionsTable extends Reflections
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _additionalVersesMeta = const VerificationMeta(
+    'additionalVerses',
+  );
+  @override
+  late final GeneratedColumn<String> additionalVerses = GeneratedColumn<String>(
+    'additional_verses',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _bodyMeta = const VerificationMeta('body');
   @override
   late final GeneratedColumn<String> body = GeneratedColumn<String>(
@@ -4561,6 +4572,7 @@ class $ReflectionsTable extends Reflections
     id,
     surah,
     ayah,
+    additionalVerses,
     body,
     createdAt,
   ];
@@ -4613,6 +4625,15 @@ class $ReflectionsTable extends Reflections
     } else if (isInserting) {
       context.missing(_ayahMeta);
     }
+    if (data.containsKey('additional_verses')) {
+      context.handle(
+        _additionalVersesMeta,
+        additionalVerses.isAcceptableOrUnknown(
+          data['additional_verses']!,
+          _additionalVersesMeta,
+        ),
+      );
+    }
     if (data.containsKey('text')) {
       context.handle(
         _bodyMeta,
@@ -4660,6 +4681,10 @@ class $ReflectionsTable extends Reflections
         DriftSqlType.int,
         data['${effectivePrefix}ayah'],
       )!,
+      additionalVerses: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}additional_verses'],
+      ),
       body: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}text'],
@@ -4684,6 +4709,7 @@ class ReflectionRow extends DataClass implements Insertable<ReflectionRow> {
   final int id;
   final int surah;
   final int ayah;
+  final String? additionalVerses;
   final String body;
   final DateTime createdAt;
   const ReflectionRow({
@@ -4693,6 +4719,7 @@ class ReflectionRow extends DataClass implements Insertable<ReflectionRow> {
     required this.id,
     required this.surah,
     required this.ayah,
+    this.additionalVerses,
     required this.body,
     required this.createdAt,
   });
@@ -4707,6 +4734,9 @@ class ReflectionRow extends DataClass implements Insertable<ReflectionRow> {
     map['id'] = Variable<int>(id);
     map['surah'] = Variable<int>(surah);
     map['ayah'] = Variable<int>(ayah);
+    if (!nullToAbsent || additionalVerses != null) {
+      map['additional_verses'] = Variable<String>(additionalVerses);
+    }
     map['text'] = Variable<String>(body);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
@@ -4722,6 +4752,9 @@ class ReflectionRow extends DataClass implements Insertable<ReflectionRow> {
       id: Value(id),
       surah: Value(surah),
       ayah: Value(ayah),
+      additionalVerses: additionalVerses == null && nullToAbsent
+          ? const Value.absent()
+          : Value(additionalVerses),
       body: Value(body),
       createdAt: Value(createdAt),
     );
@@ -4739,6 +4772,7 @@ class ReflectionRow extends DataClass implements Insertable<ReflectionRow> {
       id: serializer.fromJson<int>(json['id']),
       surah: serializer.fromJson<int>(json['surah']),
       ayah: serializer.fromJson<int>(json['ayah']),
+      additionalVerses: serializer.fromJson<String?>(json['additionalVerses']),
       body: serializer.fromJson<String>(json['body']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
@@ -4753,6 +4787,7 @@ class ReflectionRow extends DataClass implements Insertable<ReflectionRow> {
       'id': serializer.toJson<int>(id),
       'surah': serializer.toJson<int>(surah),
       'ayah': serializer.toJson<int>(ayah),
+      'additionalVerses': serializer.toJson<String?>(additionalVerses),
       'body': serializer.toJson<String>(body),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
@@ -4765,6 +4800,7 @@ class ReflectionRow extends DataClass implements Insertable<ReflectionRow> {
     int? id,
     int? surah,
     int? ayah,
+    Value<String?> additionalVerses = const Value.absent(),
     String? body,
     DateTime? createdAt,
   }) => ReflectionRow(
@@ -4774,6 +4810,9 @@ class ReflectionRow extends DataClass implements Insertable<ReflectionRow> {
     id: id ?? this.id,
     surah: surah ?? this.surah,
     ayah: ayah ?? this.ayah,
+    additionalVerses: additionalVerses.present
+        ? additionalVerses.value
+        : this.additionalVerses,
     body: body ?? this.body,
     createdAt: createdAt ?? this.createdAt,
   );
@@ -4785,6 +4824,9 @@ class ReflectionRow extends DataClass implements Insertable<ReflectionRow> {
       id: data.id.present ? data.id.value : this.id,
       surah: data.surah.present ? data.surah.value : this.surah,
       ayah: data.ayah.present ? data.ayah.value : this.ayah,
+      additionalVerses: data.additionalVerses.present
+          ? data.additionalVerses.value
+          : this.additionalVerses,
       body: data.body.present ? data.body.value : this.body,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -4799,6 +4841,7 @@ class ReflectionRow extends DataClass implements Insertable<ReflectionRow> {
           ..write('id: $id, ')
           ..write('surah: $surah, ')
           ..write('ayah: $ayah, ')
+          ..write('additionalVerses: $additionalVerses, ')
           ..write('body: $body, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -4806,8 +4849,17 @@ class ReflectionRow extends DataClass implements Insertable<ReflectionRow> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(uuid, updatedAt, deletedAt, id, surah, ayah, body, createdAt);
+  int get hashCode => Object.hash(
+    uuid,
+    updatedAt,
+    deletedAt,
+    id,
+    surah,
+    ayah,
+    additionalVerses,
+    body,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4818,6 +4870,7 @@ class ReflectionRow extends DataClass implements Insertable<ReflectionRow> {
           other.id == this.id &&
           other.surah == this.surah &&
           other.ayah == this.ayah &&
+          other.additionalVerses == this.additionalVerses &&
           other.body == this.body &&
           other.createdAt == this.createdAt);
 }
@@ -4829,6 +4882,7 @@ class ReflectionsCompanion extends UpdateCompanion<ReflectionRow> {
   final Value<int> id;
   final Value<int> surah;
   final Value<int> ayah;
+  final Value<String?> additionalVerses;
   final Value<String> body;
   final Value<DateTime> createdAt;
   const ReflectionsCompanion({
@@ -4838,6 +4892,7 @@ class ReflectionsCompanion extends UpdateCompanion<ReflectionRow> {
     this.id = const Value.absent(),
     this.surah = const Value.absent(),
     this.ayah = const Value.absent(),
+    this.additionalVerses = const Value.absent(),
     this.body = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
@@ -4848,6 +4903,7 @@ class ReflectionsCompanion extends UpdateCompanion<ReflectionRow> {
     this.id = const Value.absent(),
     required int surah,
     required int ayah,
+    this.additionalVerses = const Value.absent(),
     required String body,
     this.createdAt = const Value.absent(),
   }) : surah = Value(surah),
@@ -4860,6 +4916,7 @@ class ReflectionsCompanion extends UpdateCompanion<ReflectionRow> {
     Expression<int>? id,
     Expression<int>? surah,
     Expression<int>? ayah,
+    Expression<String>? additionalVerses,
     Expression<String>? body,
     Expression<DateTime>? createdAt,
   }) {
@@ -4870,6 +4927,7 @@ class ReflectionsCompanion extends UpdateCompanion<ReflectionRow> {
       if (id != null) 'id': id,
       if (surah != null) 'surah': surah,
       if (ayah != null) 'ayah': ayah,
+      if (additionalVerses != null) 'additional_verses': additionalVerses,
       if (body != null) 'text': body,
       if (createdAt != null) 'created_at': createdAt,
     });
@@ -4882,6 +4940,7 @@ class ReflectionsCompanion extends UpdateCompanion<ReflectionRow> {
     Value<int>? id,
     Value<int>? surah,
     Value<int>? ayah,
+    Value<String?>? additionalVerses,
     Value<String>? body,
     Value<DateTime>? createdAt,
   }) {
@@ -4892,6 +4951,7 @@ class ReflectionsCompanion extends UpdateCompanion<ReflectionRow> {
       id: id ?? this.id,
       surah: surah ?? this.surah,
       ayah: ayah ?? this.ayah,
+      additionalVerses: additionalVerses ?? this.additionalVerses,
       body: body ?? this.body,
       createdAt: createdAt ?? this.createdAt,
     );
@@ -4918,6 +4978,9 @@ class ReflectionsCompanion extends UpdateCompanion<ReflectionRow> {
     if (ayah.present) {
       map['ayah'] = Variable<int>(ayah.value);
     }
+    if (additionalVerses.present) {
+      map['additional_verses'] = Variable<String>(additionalVerses.value);
+    }
     if (body.present) {
       map['text'] = Variable<String>(body.value);
     }
@@ -4936,6 +4999,7 @@ class ReflectionsCompanion extends UpdateCompanion<ReflectionRow> {
           ..write('id: $id, ')
           ..write('surah: $surah, ')
           ..write('ayah: $ayah, ')
+          ..write('additionalVerses: $additionalVerses, ')
           ..write('body: $body, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -16702,6 +16766,7 @@ typedef $$ReflectionsTableCreateCompanionBuilder =
       Value<int> id,
       required int surah,
       required int ayah,
+      Value<String?> additionalVerses,
       required String body,
       Value<DateTime> createdAt,
     });
@@ -16713,6 +16778,7 @@ typedef $$ReflectionsTableUpdateCompanionBuilder =
       Value<int> id,
       Value<int> surah,
       Value<int> ayah,
+      Value<String?> additionalVerses,
       Value<String> body,
       Value<DateTime> createdAt,
     });
@@ -16753,6 +16819,11 @@ class $$ReflectionsTableFilterComposer
 
   ColumnFilters<int> get ayah => $composableBuilder(
     column: $table.ayah,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get additionalVerses => $composableBuilder(
+    column: $table.additionalVerses,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -16806,6 +16877,11 @@ class $$ReflectionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get additionalVerses => $composableBuilder(
+    column: $table.additionalVerses,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get body => $composableBuilder(
     column: $table.body,
     builder: (column) => ColumnOrderings(column),
@@ -16843,6 +16919,11 @@ class $$ReflectionsTableAnnotationComposer
 
   GeneratedColumn<int> get ayah =>
       $composableBuilder(column: $table.ayah, builder: (column) => column);
+
+  GeneratedColumn<String> get additionalVerses => $composableBuilder(
+    column: $table.additionalVerses,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get body =>
       $composableBuilder(column: $table.body, builder: (column) => column);
@@ -16888,6 +16969,7 @@ class $$ReflectionsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int> surah = const Value.absent(),
                 Value<int> ayah = const Value.absent(),
+                Value<String?> additionalVerses = const Value.absent(),
                 Value<String> body = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => ReflectionsCompanion(
@@ -16897,6 +16979,7 @@ class $$ReflectionsTableTableManager
                 id: id,
                 surah: surah,
                 ayah: ayah,
+                additionalVerses: additionalVerses,
                 body: body,
                 createdAt: createdAt,
               ),
@@ -16908,6 +16991,7 @@ class $$ReflectionsTableTableManager
                 Value<int> id = const Value.absent(),
                 required int surah,
                 required int ayah,
+                Value<String?> additionalVerses = const Value.absent(),
                 required String body,
                 Value<DateTime> createdAt = const Value.absent(),
               }) => ReflectionsCompanion.insert(
@@ -16917,6 +17001,7 @@ class $$ReflectionsTableTableManager
                 id: id,
                 surah: surah,
                 ayah: ayah,
+                additionalVerses: additionalVerses,
                 body: body,
                 createdAt: createdAt,
               ),

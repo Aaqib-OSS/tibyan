@@ -26,6 +26,9 @@ class VerseServicesPanel extends StatelessWidget {
     required this.onTafsir,
     required this.onListen,
     this.onRepeat,
+    this.onStudyPreview,
+    this.onQiraatPreview,
+    this.onVoicePreview,
     required this.onWordStudy,
     required this.onWordMeanings,
     this.onReflect,
@@ -80,6 +83,9 @@ class VerseServicesPanel extends StatelessWidget {
   final VoidCallback onMultiSelect;
   final VoidCallback onTafsir;
   final VoidCallback onListen;
+  final VoidCallback? onStudyPreview;
+  final VoidCallback? onQiraatPreview;
+  final VoidCallback? onVoicePreview;
 
   /// «كرر للحفظ»: repeat the selected verse or stretch, as set in the
   /// repeat sheet.
@@ -217,6 +223,31 @@ class VerseServicesPanel extends StatelessWidget {
             ),
           ],
         ),
+        for (final (action, icon, ar, en) in [
+          (
+            onStudyPreview,
+            Icons.library_books_outlined,
+            'مساحة التدبّر',
+            'Reflection space',
+          ),
+          (
+            onQiraatPreview,
+            Icons.compare_arrows,
+            'مختبر القراءات',
+            'Qiraat lab',
+          ),
+          (onVoicePreview, Icons.mic_none, 'الوضع الصوتي', 'Voice controls'),
+        ])
+          if (action != null) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: action,
+              icon: Icon(icon),
+              label: Text(
+                Localizations.localeOf(context).languageCode == 'ar' ? ar : en,
+              ),
+            ),
+          ],
         if (onRepeat != null) ...[
           const SizedBox(height: 8),
           OutlinedButton.icon(

@@ -245,22 +245,32 @@ Future<void> showReflectionSheet(
   BuildContext context, {
   required int surah,
   required int ayah,
+  List<(int, int)> additionalVerses = const [],
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
   builder: (_) => LookTheme(
     child: Builder(
-      builder: (_) => _ReflectionSheet(surah: surah, ayah: ayah),
+      builder: (_) => _ReflectionSheet(
+        surah: surah,
+        ayah: ayah,
+        additionalVerses: additionalVerses,
+      ),
     ),
   ),
 );
 
 class _ReflectionSheet extends ConsumerStatefulWidget {
-  const _ReflectionSheet({required this.surah, required this.ayah});
+  const _ReflectionSheet({
+    required this.surah,
+    required this.ayah,
+    required this.additionalVerses,
+  });
 
   final int surah;
   final int ayah;
+  final List<(int, int)> additionalVerses;
 
   @override
   ConsumerState<_ReflectionSheet> createState() => _ReflectionSheetState();
@@ -323,6 +333,7 @@ class _ReflectionSheetState extends ConsumerState<_ReflectionSheet> {
                     surah: widget.surah,
                     ayah: widget.ayah,
                     text: text,
+                    additionalVerses: widget.additionalVerses,
                   );
               if (!context.mounted) return;
               Navigator.of(context).pop();

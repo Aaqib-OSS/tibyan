@@ -16,6 +16,7 @@ import 'package:tibyan/features/audio/recitation.dart';
 import 'package:tibyan/features/mushaf/data/page_pack.dart';
 import 'package:tibyan/features/mushaf/data/riwaya_data.dart';
 import 'package:tibyan/features/mushaf/mushaf_providers.dart';
+import 'package:tibyan/features/mushaf/presentation/study_preview.dart';
 
 /// Pages 1-3 and 230-231 of the Warsh pack's `riwaya.json`, as built by
 /// tools/build_riwaya_packs.py (verses, verse map, outlines, line cuts).
@@ -301,5 +302,29 @@ void main() {
         expect(names, [boxes[(1, 1, 2)]!.single, boxes[(1, 1, 3)]!.single]);
       },
     );
+  });
+
+  test('qiraat lab: Warsh is found on the device once its pack is installed, '
+      'and only for an exact verse match', () async {
+    final packs = Directory.systemTemp.createTempSync('packs');
+    addTearDown(() => packs.deleteSync(recursive: true));
+    // Not installed yet: nothing to compare.
+    expect(await exactRiwayaVerse(packs, MushafEdition.warsh, 1, 2), isNull);
+
+    final dir = Directory(p.join(packs.path, PagePackSpec.warsh.id))
+      ..createSync(recursive: true);
+    File(p.join(dir.path, 'riwaya.json.xz'))
+        .writeAsBytesSync(XZEncoder().encode(utf8.encode(_sample())));
+    File(p.join(dir.path, '.installed')).writeAsStringSync('x');
+
+    // Hafs 1:2 is Warsh 1:1, one to one.
+    final match = await exactRiwayaVerse(packs, MushafEdition.warsh, 1, 2);
+    expect(match?.$1.key, (surah: 1, ayah: 1));
+    expect(match?.$3.path, dir.path);
+    // Hafs 1:7 is split in Warsh, 2:1 is merged with 2:2, and the
+    // basmala (1:1) is not a Warsh verse: no reliable match.
+    expect(await exactRiwayaVerse(packs, MushafEdition.warsh, 1, 7), isNull);
+    expect(await exactRiwayaVerse(packs, MushafEdition.warsh, 2, 1), isNull);
+    expect(await exactRiwayaVerse(packs, MushafEdition.warsh, 1, 1), isNull);
   });
 }

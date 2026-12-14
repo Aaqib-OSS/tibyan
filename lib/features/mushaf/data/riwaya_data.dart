@@ -192,6 +192,24 @@ class RiwayaData {
   List<RiwayaKey> toHafs(int surah, int ayah) =>
       verse(surah, ayah)?.hafs ?? const [];
 
+  /// All verses that overlap an exact Hafs reference, including split verses.
+  Iterable<RiwayaKey> versesOnHafs(int surah, int ayah) sync* {
+    final key = (surah: surah, ayah: ayah);
+    final first = _fromHafs[key];
+    if (first == null) return;
+    if (_hafsCovers[key] == 1) {
+      yield first;
+      return;
+    }
+    for (final verse in verses) {
+      if (verse.surah == surah &&
+          verse.hafsFrom <= ayah &&
+          verse.hafsTo >= ayah) {
+        yield verse.key;
+      }
+    }
+  }
+
   /// The riwaya verse that holds the start of a Hafs verse. A Hafs verse
   /// the riwaya does not count (the basmala of al-Fatiha) goes to the
   /// riwaya verse that follows it.

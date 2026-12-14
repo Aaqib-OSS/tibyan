@@ -22,6 +22,9 @@ ROOT = "https://altibyan.app"
 
 class SitePagesTests(unittest.TestCase):
     def setUp(self):
+        self.enterContext(mock.patch.object(changelog.github, "_fetch", return_value=[]))
+        self.enterContext(mock.patch.object(changelog, "_remote", {}))
+        self.enterContext(mock.patch.object(changelog, "_refresh_at", 0.0))
         engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
         Base.metadata.create_all(engine)
         Session = sessionmaker(bind=engine)
@@ -86,12 +89,31 @@ class SitePagesTests(unittest.TestCase):
 
     def test_changelog_newest_first(self):
         versions = [r["version"] for r in changelog.releases()]
-        self.assertEqual(versions[0], "1.0.3")
+        self.assertEqual(versions[0], "1.0.7")
         self.assertEqual(versions[-1], "0.5.0")
         html = self.get("/changelog")
-        self.assertLess(html.index('id="v1.0.3"'), html.index('id="v0.5.0"'))
+        self.assertLess(html.index('id="v1.0.7"'), html.index('id="v0.5.0"'))
         self.assertNotIn("testflight", html.lower())
         self.assertNotIn("Android Auto", html)
+
+    def test_technology_uses_github_notes_and_retains_them_after_failure(self):
+        upstream = [
+            {"tag_name": "v1.0.7", "body": "## تحديث تجريبي\n- <script>ignored</script>\n---\n## Live notes",
+             "published_at": "2026-12-09T12:00:00Z"},
+            {"tag_name": "v9.0.0", "body": "## Preview", "prerelease": True},
+        ]
+        with mock.patch.object(changelog.github, "_fetch", return_value=upstream):
+            en = self.get("/en/technology")
+        self.assertIn("Live notes", en)
+        self.assertIn("https://altibyan.app/api/credits", en)
+        self.assertNotIn("v9.0.0", en)
+        self.client.cookies.clear()
+        with mock.patch.object(changelog, "_refresh_at", 0.0):
+            with mock.patch.object(changelog.github, "_fetch", side_effect=OSError):
+                ar = self.get("/technology")
+        self.assertIn("تحديث تجريبي", ar)
+        self.assertIn("&lt;script&gt;ignored&lt;/script&gt;", ar)
+        self.assertNotIn("<script>ignored</script>", ar)
 
     def test_help_has_no_money_and_lists_live_stores_only(self):
         html = self.get("/help")

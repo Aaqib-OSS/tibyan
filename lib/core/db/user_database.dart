@@ -155,7 +155,7 @@ class UserDatabase extends _$UserDatabase {
   UserDatabase.open() : super(driftDatabase(name: 'user'));
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -254,6 +254,15 @@ class UserDatabase extends _$UserDatabase {
         // «أماكني»: qibla places and their rooms. New tables only.
         await m.createTable(qiblaPlaces);
         await m.createTable(qiblaSpots);
+      }
+      if (from < 13) {
+        final columns = await customSelect('PRAGMA table_info("reflection")')
+            .get();
+        if (!columns.any(
+          (row) => row.read<String>('name') == 'additional_verses',
+        )) {
+          await m.addColumn(reflections, reflections.additionalVerses);
+        }
       }
     },
   );

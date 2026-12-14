@@ -188,7 +188,16 @@ Future<bool> applyRemote(UserDatabase db, RemoteChange c) async {
       db.reflections,
       db.reflections.uuid,
       (j) => ReflectionRow.fromJson(noId(j)),
-      (r) => r.toCompanion(true).copyWith(id: const Value.absent()),
+      // A client older than multi-verse notes sends no additionalVerses:
+      // its edit keeps the verses the note already covers here.
+      (r) => r
+          .toCompanion(true)
+          .copyWith(
+            id: const Value.absent(),
+            additionalVerses: json.containsKey('additionalVerses')
+                ? Value(r.additionalVerses)
+                : const Value.absent(),
+          ),
     ),
     'srs_item' => merge(
       db.srsItems,
