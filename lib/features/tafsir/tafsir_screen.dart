@@ -28,6 +28,7 @@ import '../content_extras/tafsir_library.dart';
 import '../content_extras/tafsir_audio_button.dart';
 import '../content_extras/verse_audio_index.dart';
 import '../books/presentation/book_section.dart';
+import '../suggestions/suggestion_providers.dart' show noteTafsirSheet;
 import '../mushaf/data/mushaf_repository.dart';
 import '../mushaf/mushaf_providers.dart';
 import '../mushaf/presentation/index_screen.dart';
@@ -59,29 +60,34 @@ Future<void> showTafsirSheet(
   Riwaya? riwaya,
   int? riwayaAyah,
   bool startComparing = false,
-}) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  barrierColor: Colors.black26,
-  builder: (_) => LookTheme(
-    child: DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.55,
-      minChildSize: 0.3,
-      snap: true,
-      snapSizes: const [0.55],
-      builder: (context, controller) => TafsirScreen(
-        surah: surah,
-        ayah: ayah,
-        riwaya: riwaya,
-        riwayaAyah: riwayaAyah,
-        sheetController: controller,
-        startComparing: startComparing,
+}) {
+  unawaited(
+    noteTafsirSheet(ProviderScope.containerOf(context, listen: false), surah),
+  );
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    barrierColor: Colors.black26,
+    builder: (_) => LookTheme(
+      child: DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.55,
+        minChildSize: 0.3,
+        snap: true,
+        snapSizes: const [0.55],
+        builder: (context, controller) => TafsirScreen(
+          surah: surah,
+          ayah: ayah,
+          riwaya: riwaya,
+          riwayaAyah: riwayaAyah,
+          sheetController: controller,
+          startComparing: startComparing,
+        ),
       ),
     ),
-  ),
-);
+  );
+}
 
 /// The tafsir settings: font, size and the texts shown.
 Future<void> showTafsirSettings(BuildContext context) =>

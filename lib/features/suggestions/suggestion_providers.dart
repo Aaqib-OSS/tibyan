@@ -26,6 +26,7 @@ import '../search/semantic/meaning_providers.dart' show meaningSearcherProvider;
 import 'data/signals_reader.dart';
 import 'data/suggestion_store.dart';
 import 'domain/engine.dart';
+import 'domain/feature_routes.dart';
 import 'domain/signals.dart';
 import 'domain/suggestion.dart';
 
@@ -302,6 +303,20 @@ final suggestionsProvider = FutureProvider<List<Suggestion>>((ref) async {
   final learned = await ref.read(suggestionStoreProvider).learned();
   return const SuggestionEngine().rank(signals, learned);
 });
+
+/// The tafsir opened in the mushaf's half sheet, which has no route of its
+/// own: counted like `/mushaf/tafsir` (the reader's main way in).
+Future<void> noteTafsirSheet(ProviderContainer c, int surah) async {
+  final at = Uri(path: '/mushaf/tafsir', queryParameters: {'s': '$surah'});
+  try {
+    final store = c.read(suggestionStoreProvider);
+    for (final f in featuresAt(at)) {
+      await store.noteFeature(f);
+    }
+  } catch (_) {
+    // Never in the way of the tafsir.
+  }
+}
 
 /// Records a feature's use, quietly (never in the way of the feature).
 void noteFeatureUse(WidgetRef ref, String id) => unawaited(
