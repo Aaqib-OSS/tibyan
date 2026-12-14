@@ -17,7 +17,13 @@ void main() {
         'أنت متأخر صفحتين، ويمكنك تعديل الوتيرة.',
       );
       expect(l.sgRsNoReading(l.sgDaysObl(2, '٢')), 'لم تقرأ منذ يومين.');
-      expect(l.rmBefore(l.sgDaysObl(2, '٢')), 'قبل رمضان بـيومين');
+      expect(l.rmBefore(l.sgDaysBy(2, '٢')), 'قبل رمضان بيومين');
+      // «بـيوم واحد» joined a word with a tatweel; only digits take «بـ».
+      expect(
+        l.sgLateTitle(l.sgDaysBy(1, '١')),
+        'على سرعتك ستختم بعد موعدك بيوم واحد',
+      );
+      expect(l.rmBefore(l.sgDaysBy(14, '١٤')), 'قبل رمضان بـ١٤ يومًا');
       // The subject stays nominative.
       expect(l.sgWirdTitleNoJuz(l.sgPages(2, '٢')), 'بقيت صفحتان من ورد اليوم');
     },

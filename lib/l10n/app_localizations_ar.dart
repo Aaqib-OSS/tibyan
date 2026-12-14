@@ -7265,6 +7265,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String sgDaysBy(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'بـ$count يوم',
+      many: 'بـ$count يومًا',
+      few: 'بـ$count أيام',
+      two: 'بيومين',
+      one: 'بيوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String sgWords(int n, String count) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
@@ -7457,7 +7471,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String sgLateTitle(String days) {
-    return 'على سرعتك ستختم بعد موعدك بـ$days';
+    return 'على سرعتك ستختم بعد موعدك $days';
   }
 
   @override
@@ -7626,7 +7640,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String sgRsLate(String days) {
-    return 'على سرعتك الحالية تنتهي الختمة بعد موعدها بـ$days.';
+    return 'على سرعتك الحالية تنتهي الختمة بعد موعدها $days.';
   }
 
   @override
@@ -7911,7 +7925,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String rmBefore(String days) {
-    return 'قبل رمضان بـ$days';
+    return 'قبل رمضان $days';
   }
 
   @override

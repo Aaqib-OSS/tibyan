@@ -11971,6 +11971,12 @@ abstract class AppLocalizations {
   /// **'{n, plural, =1{يوم واحد} =2{يومين} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}'**
   String sgDaysObl(int n, String count);
 
+  /// «بـ» + days: the margin of a lateness or an advance.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n, plural, =1{بيوم واحد} =2{بيومين} few{بـ{count} أيام} many{بـ{count} يومًا} other{بـ{count} يوم}}'**
+  String sgDaysBy(int n, String count);
+
   /// No description provided for @sgWords.
   ///
   /// In ar, this message translates to:
@@ -12190,7 +12196,7 @@ abstract class AppLocalizations {
   /// No description provided for @sgLateTitle.
   ///
   /// In ar, this message translates to:
-  /// **'على سرعتك ستختم بعد موعدك بـ{days}'**
+  /// **'على سرعتك ستختم بعد موعدك {days}'**
   String sgLateTitle(String days);
 
   /// No description provided for @sgLateBody.
@@ -12466,7 +12472,7 @@ abstract class AppLocalizations {
   /// No description provided for @sgRsLate.
   ///
   /// In ar, this message translates to:
-  /// **'على سرعتك الحالية تنتهي الختمة بعد موعدها بـ{days}.'**
+  /// **'على سرعتك الحالية تنتهي الختمة بعد موعدها {days}.'**
   String sgRsLate(String days);
 
   /// No description provided for @sgRsAdhan.
@@ -12904,7 +12910,7 @@ abstract class AppLocalizations {
   /// No description provided for @rmBefore.
   ///
   /// In ar, this message translates to:
-  /// **'قبل رمضان بـ{days}'**
+  /// **'قبل رمضان {days}'**
   String rmBefore(String days);
 
   /// No description provided for @rmHeadlineTwo.

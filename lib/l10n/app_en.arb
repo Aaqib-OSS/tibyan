@@ -2863,6 +2863,8 @@
   "@sgPagesObl": {"placeholders": {"n": {"type": "int"}, "count": {"type": "String"}}},
   "sgDaysObl": "{n, plural, =1{{count} day} other{{count} days}}",
   "@sgDaysObl": {"placeholders": {"n": {"type": "int"}, "count": {"type": "String"}}},
+  "sgDaysBy": "{n, plural, =1{{count} day} other{{count} days}}",
+  "@sgDaysBy": {"placeholders": {"n": {"type": "int"}, "count": {"type": "String"}}},
   "sgWords": "{n, plural, =1{{count} word} other{{count} words}}",
   "sgSessions": "{n, plural, =1{{count} session} other{{count} sessions}}",
   "sgNotes": "{n, plural, =1{{count} note} other{{count} notes}}",

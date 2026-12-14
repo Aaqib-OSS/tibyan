@@ -240,7 +240,7 @@ class RamadanPlanView extends StatelessWidget {
                 p.during
                     ? l.rmDaysLeft(p.readingDays, digits(p.readingDays))
                     : l.rmBefore(
-                        l.sgDaysObl(p.daysBefore, digits(p.daysBefore)),
+                        l.sgDaysBy(p.daysBefore, digits(p.daysBefore)),
                       ),
                 style: TextStyle(fontSize: 12, color: look.accent),
               ),

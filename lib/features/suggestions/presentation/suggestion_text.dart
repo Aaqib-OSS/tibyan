@@ -77,6 +77,7 @@ class Counts {
 
   /// Days after a preposition («منذ يومين», «في يومين»).
   String daysObl(int n) => l.sgDaysObl(n, digits(n));
+  String daysBy(int n) => l.sgDaysBy(n, digits(n));
   String words(int n) => l.sgWords(n, digits(n));
   String sessions(int n) => l.sgSessions(n, digits(n));
   String notes(int n) => l.sgNotes(n, digits(n));
@@ -131,7 +132,7 @@ SuggestionText suggestionTextOf(
           c.pages(r.args['pages']! as int),
           c.minutes(r.args['minutes']! as int),
         ),
-        ReasonId.khatmaLate => l.sgRsLate(c.daysObl(r.args['days']! as int)),
+        ReasonId.khatmaLate => l.sgRsLate(c.daysBy(r.args['days']! as int)),
         ReasonId.afterAdhan => l.sgRsAdhan,
         ReasonId.latestNote => l.sgRsLatestNote(
           verse(r.args['surah']! as int, r.args['ayah']! as int),
@@ -188,7 +189,7 @@ SuggestionText suggestionTextOf(
       null,
     ),
     SuggestionKind.khatmaSchedule => (
-      l.sgLateTitle(c.daysObl(n('days'))),
+      l.sgLateTitle(c.daysBy(n('days'))),
       l.sgLateBody(c.pagesObl(n('pages'))),
       l.sgLateAction,
       null,

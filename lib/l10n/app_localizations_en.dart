@@ -7170,6 +7170,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String sgDaysBy(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String sgWords(int n, String count) {
     String _temp0 = intl.Intl.pluralLogic(
       n,
