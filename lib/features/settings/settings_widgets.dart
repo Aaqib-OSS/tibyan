@@ -150,7 +150,8 @@ class HomeCardsGroup extends ConsumerWidget {
   }
 }
 
-class _StyleSwatch extends StatelessWidget {  const _StyleSwatch({
+class _StyleSwatch extends StatelessWidget {
+  const _StyleSwatch({
     super.key,
     required this.preview,
     required this.name,
@@ -370,7 +371,8 @@ class FocusModeCard extends ConsumerWidget {
         // Android's own navigation bar (home, back, recents): hidden in
         // focus mode until the reader taps, or always there. iOS has no
         // such bar to keep.
-        if (settings.focusMode && defaultTargetPlatform == TargetPlatform.android)
+        if (settings.focusMode &&
+            defaultTargetPlatform == TargetPlatform.android)
           SwitchListTile(
             key: const ValueKey('settings.focusSystemBars'),
             secondary: const Icon(Icons.smartphone_outlined),

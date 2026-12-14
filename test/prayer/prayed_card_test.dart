@@ -28,7 +28,8 @@ void main() {
               count: 3,
               autoEvery: every,
               identity: (i) => 'p$i',
-              itemBuilder: (context, i) => Text('page $i', key: ValueKey('p$i')),
+              itemBuilder: (context, i) =>
+                  Text('page $i', key: ValueKey('p$i')),
             ),
           ),
         ),
@@ -98,10 +99,7 @@ void main() {
       tester,
     ) async {
       final c = await open(tester);
-      await c.read(settingsProvider.notifier).setHomeCard(
-        HomeCard.wird,
-        false,
-      );
+      await c.read(settingsProvider.notifier).setHomeCard(HomeCard.wird, false);
       expect(c.read(settingsProvider).homeWird, isFalse);
       final prefs = c.read(sharedPreferencesProvider);
       expect(prefs.getBool('settings.home.wird'), isFalse);
@@ -113,10 +111,9 @@ void main() {
       tester,
     ) async {
       final c = await open(tester);
-      await c.read(settingsProvider.notifier).setHomeCard(
-        HomeCard.suggestions,
-        false,
-      );
+      await c
+          .read(settingsProvider.notifier)
+          .setHomeCard(HomeCard.suggestions, false);
       final prefs = c.read(sharedPreferencesProvider);
       expect(prefs.getBool('settings.home.suggestions'), isFalse);
       // The older build's key follows, so it agrees.
@@ -235,8 +232,7 @@ void main() {
         tester,
         data,
         prefs: {
-          'prayer.settings.v1':
-              '{"enabled":true,"place":{"n":"Cairo","a":"القاهرة","c":"EG","lat":30.063,"lon":31.25,"tz":"Africa/Cairo"}}',
+          'prayer.settings.v1': '{"enabled":true,"place":{"n":"Cairo","a":"القاهرة","c":"EG","lat":30.063,"lon":31.25,"tz":"Africa/Cairo"}}',
         },
         overrides: [prayedPromptClockProvider.overrideWithValue(() => now)],
       );
@@ -270,7 +266,10 @@ void main() {
       expect(find.text('هل صليت الظهر؟'), findsOneWidget);
       expect(find.text('بعد إقامة الظهر'), findsOneWidget);
       for (final how in PrayedHow.values) {
-        expect(find.byKey(ValueKey('prayed-answer-${how.name}')), findsOneWidget);
+        expect(
+          find.byKey(ValueKey('prayed-answer-${how.name}')),
+          findsOneWidget,
+        );
       }
       await tester.tap(find.byKey(const ValueKey('prayed-answer-jamaah')));
       await settle(tester);

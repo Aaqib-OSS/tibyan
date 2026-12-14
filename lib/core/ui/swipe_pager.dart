@@ -37,8 +37,8 @@ class SwipePager extends StatefulWidget {
   final ValueChanged<int>? onShown;
 
   /// Built under the card with the page shown, for the dots.
-  final Widget Function(BuildContext context, int index, void Function(int) go)
-  ? footer;
+  final Widget Function(BuildContext context, int index, void Function(int) go)?
+  footer;
 
   @override
   State<SwipePager> createState() => SwipePagerState();
@@ -156,9 +156,8 @@ class SwipePagerState extends State<SwipePager> {
                 : (_) => _auto?.cancel(),
             onHorizontalDragUpdate: widget.count < 2
                 ? null
-                : (d) => setState(
-                    () => _drag = (_drag + d.delta.dx).clamp(-w, w),
-                  ),
+                : (d) =>
+                      setState(() => _drag = (_drag + d.delta.dx).clamp(-w, w)),
             onHorizontalDragCancel: () {
               setState(() => _drag = 0);
               _restartAuto();

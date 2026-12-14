@@ -183,8 +183,7 @@ final Map<SettingsSection, List<SettingsGroup>> settingsCatalog = {
         'homeCards',
         (l) => l.homeCardsTitle,
         (c, r) => const HomeCardsGroup(),
-        keywords:
-            'كروت الرئيسية بطاقات الرئيسية اقتراحات ورد مسيرة الحفظ الصلاة القادمة هل صليت إخفاء home cards cards suggestions wird hifz next prayer prayed hide home',
+        keywords: 'كروت الرئيسية بطاقات الرئيسية اقتراحات ورد مسيرة الحفظ الصلاة القادمة هل صليت إخفاء home cards cards suggestions wird hifz next prayer prayed hide home',
       ),
     ], shown: _always),
     SettingsGroup(Icons.translate, (l) => l.languageLabel, [

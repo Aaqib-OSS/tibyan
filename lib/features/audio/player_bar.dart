@@ -731,10 +731,7 @@ class PlayerOpacitySlider extends ConsumerWidget {
           semanticFormatterCallback: (_) => l.playerOpacityValue(percent),
           onChanged: ref.read(settingsProvider.notifier).setPlayerIdleOpacity,
         ),
-        Text(
-          l.playerOpacityHint,
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        Text(l.playerOpacityHint, style: Theme.of(context).textTheme.bodySmall),
       ],
     );
   }
