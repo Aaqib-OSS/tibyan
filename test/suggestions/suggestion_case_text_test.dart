@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tibyan/features/prayer/presentation/prayer_widgets.dart';
 import 'package:tibyan/l10n/app_localizations_ar.dart';
+import 'package:tibyan/l10n/app_localizations_en.dart';
+import 'package:tibyan/core/ui/meta_separator.dart';
 
 void main() {
   final l = AppLocalizationsAr();
@@ -34,5 +38,51 @@ void main() {
     expect(until(2, 0), 'بعد ساعتين');
     expect(until(0, 1), 'بعد دقيقة');
     expect(until(0, 7), 'بعد ٧ دقائق');
+  });
+
+  // The mushaf map read «٢ صفحة» and «٠ صفحة».
+  test('the mushaf map counts pages and surahs with their plural forms', () {
+    final l = AppLocalizationsAr();
+    expect(l.mapPagesValue(0, '٠'), 'لا صفحات');
+    expect(l.mapPagesValue(2, '٢'), 'صفحتان');
+    expect(l.mapPagesValue(3, '٣'), '٣ صفحات');
+    expect(l.mapPagesValue(11, '١١'), '١١ صفحة');
+    expect(l.mapSurahsValue(2, '٢'), 'سورتان');
+    expect(l.mapSurahsValue(5, '٥'), '٥ سور');
+  });
+
+  // The English chip read «5 Rajab 1448، Ramadan In 56 days».
+  test('the Hijri chip countdown reads naturally in both languages', () {
+    final en = AppLocalizationsEn();
+    expect(en.occasionNameIn(56, 'Ramadan', '56'), 'Ramadan in 56 days');
+    expect(en.occasionNameIn(1, 'Ramadan', '1'), 'Ramadan tomorrow');
+    final ar = AppLocalizationsAr();
+    expect(ar.occasionNameIn(56, 'رمضان', '٥٦'), 'رمضان بعد ٥٦ يومًا');
+    expect(ar.occasionNameIn(2, 'رمضان', '٢'), 'رمضان بعد يومين');
+    expect(
+      spokenMeta('5 Rajab 1448 · Ramadan in 56 days'),
+      '5 Rajab 1448, Ramadan in 56 days',
+    );
+  });
+
+  // «1 saved places» in English, «١ من الأماكن المحفوظة» in Arabic.
+  test('saved Qibla places are counted with their plural forms', () {
+    final en = AppLocalizationsEn();
+    expect(en.qiblaPlacesCount(1, '1'), '1 saved place');
+    expect(en.qiblaPlacesCount(3, '3'), '3 saved places');
+    final ar = AppLocalizationsAr();
+    expect(ar.qiblaPlacesCount(1, '١'), 'مكان واحد محفوظ');
+    expect(ar.qiblaPlacesCount(2, '٢'), 'مكانان محفوظان');
+    expect(ar.qiblaPlacesCount(4, '٤'), '٤ أماكن محفوظة');
+    expect(ar.qiblaPlacesCount(11, '١١'), '١١ مكانًا محفوظًا');
+  });
+
+  // App copy is MSA: «تقدر تسمع أي شيخ أونلاين…» slipped into onboarding.
+  test('Arabic app copy has no colloquial words', () {
+    final arb = File('lib/l10n/app_ar.arb').readAsStringSync();
+    final hits = RegExp(r'تقدر|عشان|علشان|الموبايل|أونلاين|دلوقتي|إزاي|هتلاقي')
+        .allMatches(arb)
+        .map((m) => m.group(0));
+    expect(hits, isEmpty);
   });
 }

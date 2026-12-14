@@ -6084,6 +6084,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String occasionNameIn(int count, String name, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name in $n days',
+      one: '$name tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get occasionNewYear => 'Islamic New Year';
 
   @override
@@ -6476,8 +6487,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qiblaPlacesTitle => 'My places';
 
   @override
-  String qiblaPlacesCount(String n) {
-    return '$n saved places';
+  String qiblaPlacesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n saved places',
+      one: '1 saved place',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -7741,13 +7758,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapReview => 'Needs review';
 
   @override
-  String mapPagesValue(String n) {
-    return '$n pages';
+  String mapPagesValue(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n pages',
+      one: '1 page',
+    );
+    return '$_temp0';
   }
 
   @override
-  String mapSurahsValue(String n) {
-    return '$n surahs';
+  String mapSurahsValue(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n surahs',
+      one: '1 surah',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -113,7 +113,7 @@ class QiblaPlacesCard extends ConsumerWidget {
                     Text(
                       count == 0
                           ? l.qiblaPlacesEmpty
-                          : l.qiblaPlacesCount(digits(count)),
+                          : l.qiblaPlacesCount(count, digits(count)),
                       style: TextStyle(color: t.muted, fontSize: 13),
                     ),
                   ],

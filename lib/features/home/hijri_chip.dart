@@ -1,3 +1,5 @@
+import '../../core/ui/meta_separator.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -65,7 +67,7 @@ class HijriChip extends ConsumerWidget {
     // Its first day: «اليوم: …»; from the next day, the following one.
     final left = next.days == 0
         ? l.occasionTodayLabel(name)
-        : '$name ${l.occasionIn(next.days, digits(next.days))}';
+        : l.occasionNameIn(next.days, name, digits(next.days));
     final ink = look.ink;
     final sub = look.sub;
     final icon = OccasionIcon(
@@ -76,7 +78,7 @@ class HijriChip extends ConsumerWidget {
     final radius = BorderRadius.circular(compact ? 14 : 16);
     return Semantics(
       button: true,
-      label: '$date، $left',
+      label: spokenMeta('$date · $left'),
       excludeSemantics: true,
       child: Material(
         color: look.surface.withValues(alpha: .85),

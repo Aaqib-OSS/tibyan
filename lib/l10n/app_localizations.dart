@@ -4198,7 +4198,7 @@ abstract class AppLocalizations {
   /// No description provided for @newOneVerseBody.
   ///
   /// In ar, this message translates to:
-  /// **'زر تحت الصفحة يقلب الموبايل بالعرض ويعرض آية واحدة بخط كبير، مع انتقال تلقائي اختياري.'**
+  /// **'زر تحت الصفحة يقلب الجهاز بالعرض ويعرض آية واحدة بخط كبير، مع انتقال تلقائي اختياري.'**
   String get newOneVerseBody;
 
   /// No description provided for @newUnderVerse.
@@ -4882,7 +4882,7 @@ abstract class AppLocalizations {
   /// No description provided for @tasmeeTrainPrivacy.
   ///
   /// In ar, this message translates to:
-  /// **'الخصوصية: نطلب بريدك الإلكتروني وسنة ميلادك فقط، ومن هم دون ١٨ يحتاجون موافقة ولي الأمر. التسجيلات المقبولة تُشارك برخصة CC BY 4.0، والملفات الخام لا تُعرض للعامة، وتقدر تمسح تسجيلاتك في أي وقت.'**
+  /// **'الخصوصية: نطلب بريدك الإلكتروني وسنة ميلادك فقط، ومن هم دون ١٨ يحتاجون موافقة ولي الأمر. التسجيلات المقبولة تُشارك برخصة CC BY 4.0، والملفات الخام لا تُعرض للعامة، ويمكنك حذف تسجيلاتك في أي وقت.'**
   String get tasmeeTrainPrivacy;
 
   /// No description provided for @tasmeeTrainOpen.
@@ -6359,7 +6359,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbReciterOnline.
   ///
   /// In ar, this message translates to:
-  /// **'تقدر تسمع أي شيخ أونلاين من غير تحميل'**
+  /// **'يمكنك الاستماع إلى أي قارئ عبر الإنترنت دون تحميل'**
   String get onbReciterOnline;
 
   /// No description provided for @onbDownloadingBg.
@@ -6413,7 +6413,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbTasmeeFailed.
   ///
   /// In ar, this message translates to:
-  /// **'تعذّر التنزيل. تقدر تنزّله لاحقًا من الإعدادات › الحفظ والتسميع.'**
+  /// **'تعذّر التنزيل. يمكنك تنزيله لاحقًا من الإعدادات › الحفظ والتسميع.'**
   String get onbTasmeeFailed;
 
   /// No description provided for @onbStart.
@@ -6779,7 +6779,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbTasmeeUnsupported.
   ///
   /// In ar, this message translates to:
-  /// **'التسميع بالصوت غير متاح على هذا الجهاز بعد. تقدر تكمل وتستخدم باقي التطبيق.'**
+  /// **'التسميع بالصوت غير متاح على هذا الجهاز بعد. يمكنك المتابعة واستخدام بقية التطبيق.'**
   String get onbTasmeeUnsupported;
 
   /// No description provided for @menuGo.
@@ -7409,7 +7409,7 @@ abstract class AppLocalizations {
   /// No description provided for @fasilChooserHint.
   ///
   /// In ar, this message translates to:
-  /// **'تقدر تغيّره في أي وقت من الإعدادات › المصحف'**
+  /// **'يمكنك تغييره في أي وقت من الإعدادات › المصحف'**
   String get fasilChooserHint;
 
   /// No description provided for @fasilPlaceLabel.
@@ -10286,6 +10286,12 @@ abstract class AppLocalizations {
   /// **'اليوم: {name}'**
   String occasionTodayLabel(String name);
 
+  /// No description provided for @occasionNameIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{{name} غدًا} =2{{name} بعد يومين} few{{name} بعد {n} أيام} other{{name} بعد {n} يومًا}}'**
+  String occasionNameIn(int count, String name, String n);
+
   /// No description provided for @occasionNewYear.
   ///
   /// In ar, this message translates to:
@@ -10486,7 +10492,7 @@ abstract class AppLocalizations {
   /// No description provided for @qiblaCalibrate.
   ///
   /// In ar, this message translates to:
-  /// **'حرّك الموبايل على شكل ∞ عشان البوصلة تبقى دقيقة'**
+  /// **'حرّك الجهاز على شكل ∞ لتصبح البوصلة دقيقة'**
   String get qiblaCalibrate;
 
   /// No description provided for @qiblaInterference.
@@ -10936,8 +10942,8 @@ abstract class AppLocalizations {
   /// No description provided for @qiblaPlacesCount.
   ///
   /// In ar, this message translates to:
-  /// **'{n} من الأماكن المحفوظة'**
-  String qiblaPlacesCount(String n);
+  /// **'{count, plural, =1{مكان واحد محفوظ} =2{مكانان محفوظان} few{{n} أماكن محفوظة} many{{n} مكانًا محفوظًا} other{{n} مكان محفوظ}}'**
+  String qiblaPlacesCount(int count, String n);
 
   /// No description provided for @qiblaPlacesEmpty.
   ///
@@ -11266,7 +11272,7 @@ abstract class AppLocalizations {
   /// No description provided for @qiblaToastSub.
   ///
   /// In ar, this message translates to:
-  /// **'ثبّت الموبايل'**
+  /// **'ثبّت الجهاز'**
   String get qiblaToastSub;
 
   /// No description provided for @qiblaBearingRow.
@@ -12862,14 +12868,14 @@ abstract class AppLocalizations {
   /// No description provided for @mapPagesValue.
   ///
   /// In ar, this message translates to:
-  /// **'{n} صفحة'**
-  String mapPagesValue(String n);
+  /// **'{count, plural, =0{لا صفحات} =1{صفحة واحدة} =2{صفحتان} few{{n} صفحات} many{{n} صفحة} other{{n} صفحة}}'**
+  String mapPagesValue(int count, String n);
 
   /// No description provided for @mapSurahsValue.
   ///
   /// In ar, this message translates to:
-  /// **'{n} سورة'**
-  String mapSurahsValue(String n);
+  /// **'{count, plural, =0{لا سور} =1{سورة واحدة} =2{سورتان} few{{n} سور} many{{n} سورة} other{{n} سورة}}'**
+  String mapSurahsValue(int count, String n);
 
   /// No description provided for @mapHint.
   ///

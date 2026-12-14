@@ -2231,6 +2231,7 @@
   "occasionQiblaChange": "The change of the Qibla",
   "occasionShawwalSix": "Six days of Shawwal",
   "occasionTodayLabel": "Today: {name}",
+  "occasionNameIn": "{count, plural, =1{{name} tomorrow} other{{name} in {n} days}}",
   "occasionNewYear": "Islamic New Year",
   "occasionAshura": "Ashura",
   "occasionRamadanStart": "First of Ramadan",
@@ -2505,7 +2506,7 @@
   "qiblaCloseCamera": "Close camera",
   "qiblaCameraHint": "Hold the phone upright and turn until the Kaaba is in the middle.",
   "qiblaPlacesTitle": "My places",
-  "qiblaPlacesCount": "{n} saved places",
+  "qiblaPlacesCount": "{count, plural, =1{1 saved place} other{{n} saved places}}",
   "@qiblaPlacesCount": {
     "placeholders": {
       "n": {
@@ -3011,8 +3012,8 @@
   "mapReadLegend": "Read",
   "mapMemorizedLegend": "Memorized",
   "mapReview": "Needs review",
-  "mapPagesValue": "{n} pages",
-  "mapSurahsValue": "{n} surahs",
+  "mapPagesValue": "{count, plural, =1{1 page} other{{n} pages}}",
+  "mapSurahsValue": "{count, plural, =1{1 surah} other{{n} surahs}}",
   "mapHint": "Tap a cell to open its page. Orange cells open their tasmee.",
   "mapSurahHint": "In this riwaya the map shows surahs; tap one to open it.",
   "mapCellPage": "Page {n}",

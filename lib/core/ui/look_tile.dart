@@ -1,3 +1,5 @@
+import 'meta_separator.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -327,7 +329,7 @@ class LookTile extends StatelessWidget {
     final hintSize = large ? 14.0 : 12.0;
     return LookCard(
       inkKey: inkKey,
-      label: hint == null ? title : '$title، $hint',
+      label: hint == null ? title : spokenMeta('$title · $hint'),
       onTap: onTap,
       band: true,
       child: Padding(

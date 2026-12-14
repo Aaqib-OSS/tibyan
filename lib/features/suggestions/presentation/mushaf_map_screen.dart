@@ -159,11 +159,12 @@ class MushafMapView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              stat(l.mapRead, value(digits(map.read))),
+              stat(l.mapRead, value(map.read, digits(map.read))),
               Divider(color: look.line, height: 1),
               stat(
                 l.mapMemorized,
                 value(
+                  map.count(CellState.memorized) + map.count(CellState.review),
                   digits(
                     map.count(CellState.memorized) +
                         map.count(CellState.review),

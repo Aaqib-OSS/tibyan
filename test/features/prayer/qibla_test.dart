@@ -251,7 +251,7 @@ void main() {
       expect(toast, findsNothing);
       await feed(136);
       expect(toast, findsOneWidget);
-      expect(find.text('ثبّت الموبايل'), findsOneWidget);
+      expect(find.text('ثبّت الجهاز'), findsOneWidget);
       await tester.pump(const Duration(seconds: 2));
       expect(toast, findsNothing);
       // Staying aligned: no second toast, no second haptic.

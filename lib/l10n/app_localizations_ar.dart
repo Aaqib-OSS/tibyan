@@ -2536,7 +2536,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get newOneVerseBody =>
-      'زر تحت الصفحة يقلب الموبايل بالعرض ويعرض آية واحدة بخط كبير، مع انتقال تلقائي اختياري.';
+      'زر تحت الصفحة يقلب الجهاز بالعرض ويعرض آية واحدة بخط كبير، مع انتقال تلقائي اختياري.';
 
   @override
   String get newUnderVerse => 'الترجمة تحت الآية';
@@ -2930,7 +2930,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tasmeeTrainPrivacy =>
-      'الخصوصية: نطلب بريدك الإلكتروني وسنة ميلادك فقط، ومن هم دون ١٨ يحتاجون موافقة ولي الأمر. التسجيلات المقبولة تُشارك برخصة CC BY 4.0، والملفات الخام لا تُعرض للعامة، وتقدر تمسح تسجيلاتك في أي وقت.';
+      'الخصوصية: نطلب بريدك الإلكتروني وسنة ميلادك فقط، ومن هم دون ١٨ يحتاجون موافقة ولي الأمر. التسجيلات المقبولة تُشارك برخصة CC BY 4.0، والملفات الخام لا تُعرض للعامة، ويمكنك حذف تسجيلاتك في أي وقت.';
 
   @override
   String get tasmeeTrainOpen => 'افتح منصة التدريب';
@@ -3875,7 +3875,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onbReciterOther => 'اختر شيخًا آخر';
 
   @override
-  String get onbReciterOnline => 'تقدر تسمع أي شيخ أونلاين من غير تحميل';
+  String get onbReciterOnline =>
+      'يمكنك الاستماع إلى أي قارئ عبر الإنترنت دون تحميل';
 
   @override
   String onbDownloadingBg(String done, String total) {
@@ -3908,7 +3909,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onbTasmeeFailed =>
-      'تعذّر التنزيل. تقدر تنزّله لاحقًا من الإعدادات › الحفظ والتسميع.';
+      'تعذّر التنزيل. يمكنك تنزيله لاحقًا من الإعدادات › الحفظ والتسميع.';
 
   @override
   String get onbStart => 'ابدأ القراءة';
@@ -4104,7 +4105,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onbTasmeeUnsupported =>
-      'التسميع بالصوت غير متاح على هذا الجهاز بعد. تقدر تكمل وتستخدم باقي التطبيق.';
+      'التسميع بالصوت غير متاح على هذا الجهاز بعد. يمكنك المتابعة واستخدام بقية التطبيق.';
 
   @override
   String get menuGo => 'انتقال';
@@ -4465,7 +4466,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fasilChooserTitle => 'اختر شكل فواصلك';
 
   @override
-  String get fasilChooserHint => 'تقدر تغيّره في أي وقت من الإعدادات › المصحف';
+  String get fasilChooserHint => 'يمكنك تغييره في أي وقت من الإعدادات › المصحف';
 
   @override
   String get fasilPlaceLabel => 'مكانها على الصفحة';
@@ -6163,6 +6164,19 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String occasionNameIn(int count, String name, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name بعد $n يومًا',
+      few: '$name بعد $n أيام',
+      two: '$name بعد يومين',
+      one: '$name غدًا',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get occasionNewYear => 'رأس السنة الهجرية';
 
   @override
@@ -6289,8 +6303,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get qiblaCalibrate =>
-      'حرّك الموبايل على شكل ∞ عشان البوصلة تبقى دقيقة';
+  String get qiblaCalibrate => 'حرّك الجهاز على شكل ∞ لتصبح البوصلة دقيقة';
 
   @override
   String get qiblaInterference =>
@@ -6553,8 +6566,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get qiblaPlacesTitle => 'أماكني';
 
   @override
-  String qiblaPlacesCount(String n) {
-    return '$n من الأماكن المحفوظة';
+  String qiblaPlacesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n مكان محفوظ',
+      many: '$n مكانًا محفوظًا',
+      few: '$n أماكن محفوظة',
+      two: 'مكانان محفوظان',
+      one: 'مكان واحد محفوظ',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6757,7 +6779,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get qiblaToastTitle => 'أنت الآن في اتجاه القبلة';
 
   @override
-  String get qiblaToastSub => 'ثبّت الموبايل';
+  String get qiblaToastSub => 'ثبّت الجهاز';
 
   @override
   String qiblaBearingRow(String deg) {
@@ -7840,13 +7862,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mapReview => 'تحتاج مراجعة';
 
   @override
-  String mapPagesValue(String n) {
-    return '$n صفحة';
+  String mapPagesValue(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n صفحة',
+      many: '$n صفحة',
+      few: '$n صفحات',
+      two: 'صفحتان',
+      one: 'صفحة واحدة',
+      zero: 'لا صفحات',
+    );
+    return '$_temp0';
   }
 
   @override
-  String mapSurahsValue(String n) {
-    return '$n سورة';
+  String mapSurahsValue(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n سورة',
+      many: '$n سورة',
+      few: '$n سور',
+      two: 'سورتان',
+      one: 'سورة واحدة',
+      zero: 'لا سور',
+    );
+    return '$_temp0';
   }
 
   @override
