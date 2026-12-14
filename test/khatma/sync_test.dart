@@ -131,4 +131,78 @@ void main() {
       'edited here',
     );
   });
+
+  test('an edit from a client without multi-verse notes keeps the verses, '
+      'and its own old notes keep only their verse', () async {
+    final repo = ActivityRepository(db);
+    final note = await repo.addReflection(
+      surah: 2,
+      ayah: 1,
+      text: 'range',
+      additionalVerses: [(2, 2)],
+    );
+    // An older version knows no additionalVerses: its edit omits the key.
+    final later = DateTime.now().add(const Duration(hours: 1));
+    final old = {...note.toJson()}..remove('additionalVerses');
+    expect(
+      await applyRemote(
+        db,
+        RemoteChange(
+          table: 'reflection',
+          uuid: note.uuid,
+          updatedAt: later,
+          row: {
+            ...old,
+            'body': 'edited on an old version',
+            'updatedAt': later.millisecondsSinceEpoch,
+          },
+        ),
+      ),
+      isTrue,
+    );
+    final edited = (await repo.watchReflectionsOn(2, 2).first).single;
+    expect(edited.body, 'edited on an old version');
+    expect(reflectionVerses(edited), {(2, 1), (2, 2)});
+
+    // A note written on an old version arrives without the key: one verse.
+    expect(
+      await applyRemote(
+        db,
+        RemoteChange(
+          table: 'reflection',
+          uuid: 'old-1',
+          updatedAt: later,
+          row: {...old, 'id': 7, 'uuid': 'old-1', 'body': 'single'},
+        ),
+      ),
+      isTrue,
+    );
+    final single = (await repo.watchReflections(query: 'single').first).single;
+    expect(single.additionalVerses, isNull);
+    expect(reflectionVerses(single), {(2, 1)});
+    await repo.editReflection('old-1', 'single, edited here');
+    expect(
+      reflectionVerses(
+        (await repo.watchReflections(query: 'edited here').first).single,
+      ),
+      {(2, 1)},
+    );
+
+    // A newer client that clears the range on purpose sends null.
+    final cleared = later.add(const Duration(minutes: 1));
+    await applyRemote(
+      db,
+      RemoteChange(
+        table: 'reflection',
+        uuid: note.uuid,
+        updatedAt: cleared,
+        row: {
+          ...note.toJson(),
+          'additionalVerses': null,
+          'updatedAt': cleared.millisecondsSinceEpoch,
+        },
+      ),
+    );
+    expect(await repo.watchReflectionsOn(2, 2).first, isEmpty);
+  });
 }

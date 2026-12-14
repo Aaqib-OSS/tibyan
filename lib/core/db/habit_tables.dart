@@ -243,6 +243,7 @@ class Reflections extends Table with SyncColumns {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get surah => integer()();
   IntColumn get ayah => integer()();
+  TextColumn get additionalVerses => text().nullable()();
   TextColumn get body => text().named('text')();
   DateTimeColumn get createdAt => dateTime().clientDefault(DateTime.now)();
 }

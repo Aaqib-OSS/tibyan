@@ -58,6 +58,7 @@ Future<void> showTafsirSheet(
   required int ayah,
   Riwaya? riwaya,
   int? riwayaAyah,
+  bool startComparing = false,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
@@ -76,6 +77,7 @@ Future<void> showTafsirSheet(
         riwaya: riwaya,
         riwayaAyah: riwayaAyah,
         sheetController: controller,
+        startComparing: startComparing,
       ),
     ),
   ),
@@ -102,6 +104,7 @@ class TafsirScreen extends ConsumerStatefulWidget {
     this.riwaya,
     this.riwayaAyah,
     this.sheetController,
+    this.startComparing = false,
   });
 
   /// The verse in Hafs numbers: tafsir and translations are keyed by them.
@@ -116,12 +119,14 @@ class TafsirScreen extends ConsumerStatefulWidget {
   /// Shown in the mushaf's half sheet ([showTafsirSheet]): the sheet's
   /// scroll controller. The sheet follows the recitation.
   final ScrollController? sheetController;
+  final bool startComparing;
 
   @override
   ConsumerState<TafsirScreen> createState() => _TafsirScreenState();
 }
 
 class _TafsirScreenState extends ConsumerState<TafsirScreen> {
+  late bool? _localCompare = widget.startComparing ? true : null;
   late int _surah = widget.surah;
   late int _ayah = widget.ayah;
   late PageController _pages = PageController(initialPage: _pageOf(_ayah));
@@ -388,6 +393,10 @@ class _TafsirScreenState extends ConsumerState<TafsirScreen> {
                         pages: _dragger,
                         ayah: v,
                         onShow: _show,
+                        localCompare: _localCompare,
+                        onCompare: widget.startComparing
+                            ? (value) => setState(() => _localCompare = value)
+                            : null,
                       );
                     },
                   ),
@@ -595,9 +604,13 @@ class _VersePage extends ConsumerWidget {
     required this.ayah,
     required this.pages,
     this.onShow,
+    this.localCompare,
+    this.onCompare,
   });
 
   final AyahRow ayah;
+  final bool? localCompare;
+  final ValueChanged<bool>? onCompare;
 
   /// Goes to another verse (Hafs numbers).
   final void Function(int surah, int ayah)? onShow;
@@ -716,7 +729,8 @@ class _VersePage extends ConsumerWidget {
     };
     final controller = ref.read(settingsProvider.notifier);
     // «قارن» shows them all; otherwise the last one chosen, else the first.
-    final compare = settings.tafsirCompare && items.length > 1;
+    final compare =
+        (localCompare ?? settings.tafsirCompare) && items.length > 1;
     final chosen = items.isEmpty
         ? null
         : items.firstWhere(
@@ -769,7 +783,8 @@ class _VersePage extends ConsumerWidget {
                             tooltip: l.tafsirCompareHint,
                             selected: compare,
                             materialTapTargetSize: MaterialTapTargetSize.padded,
-                            onSelected: controller.setTafsirCompare,
+                            onSelected:
+                                onCompare ?? controller.setTafsirCompare,
                           ),
                           if (!compare)
                             for (final i in items)

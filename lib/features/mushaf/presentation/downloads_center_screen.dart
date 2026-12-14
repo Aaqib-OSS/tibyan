@@ -1477,6 +1477,10 @@ class _PackRow extends StatelessWidget {
     };
     final status = switch (p.phase) {
       PackPhase.idle when p.received == 0 => l.downloadsAvailable(mb(total)),
+      PackPhase.downloading when p.queued =>
+        l.localeName.startsWith('ar')
+            ? 'في انتظار بدء التنزيل'
+            : 'Queued for download',
       PackPhase.idle ||
       PackPhase.downloading => l.downloadProgress(mb(p.received), mb(total)),
       PackPhase.verifying => l.downloadVerifying,

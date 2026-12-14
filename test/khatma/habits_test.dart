@@ -328,7 +328,16 @@ void main() {
 
     test('journal: search, edit and delete notes', () async {
       final repo = ActivityRepository(db);
-      final a = await repo.addReflection(surah: 1, ayah: 5, text: 'first note');
+      final a = await repo.addReflection(
+        surah: 1,
+        ayah: 5,
+        text: 'first note',
+        additionalVerses: [(1, 6), (2, 1)],
+      );
+      expect(reflectionVerses(a), {(1, 5), (1, 6), (2, 1)});
+      expect((await repo.watchReflectionsOn(2, 1).first).single.uuid, a.uuid);
+      final outbox = await db.select(db.outbox).get();
+      expect(outbox.single.payload, contains('"additionalVerses"'));
       await repo.addReflection(surah: 2, ayah: 2, text: '100% sure_');
       expect((await repo.watchReflections().first).length, 2);
       expect(
@@ -343,6 +352,7 @@ void main() {
       );
       await repo.deleteReflection(a.uuid);
       expect(await repo.watchReflectionsOn(1, 5).first, isEmpty);
+      expect(await repo.watchReflectionsOn(2, 1).first, isEmpty);
     });
 
     test('sessions are kept for the reports', () async {

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import '../../../core/db/user_database.dart';
@@ -80,11 +82,23 @@ class ActivityRepository {
     required int surah,
     required int ayah,
     required String text,
+    List<(int, int)> additionalVerses = const [],
   }) => _db.transaction(() async {
     final row = await _db
         .into(_db.reflections)
         .insertReturning(
-          ReflectionsCompanion.insert(surah: surah, ayah: ayah, body: text),
+          ReflectionsCompanion.insert(
+            surah: surah,
+            ayah: ayah,
+            body: text,
+            additionalVerses: Value(
+              additionalVerses.isEmpty
+                  ? null
+                  : jsonEncode([
+                      for (final (s, a) in additionalVerses) [s, a],
+                    ]),
+            ),
+          ),
         );
     await enqueueChange(
       _db,
@@ -136,15 +150,31 @@ class ActivityRepository {
 
   /// Notes on one verse.
   Stream<List<ReflectionRow>> watchReflectionsOn(int surah, int ayah) =>
-      (_db.select(_db.reflections)
-            ..where(
-              (t) =>
-                  t.surah.equals(surah) &
-                  t.ayah.equals(ayah) &
-                  t.deletedAt.isNull(),
-            )
-            ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
-          .watch();
+      watchReflections().map(
+        (notes) => notes
+            .where((note) => reflectionVerses(note).contains((surah, ayah)))
+            .toList(),
+      );
+}
+
+/// The Hafs coordinates covered by a note, including notes from older clients.
+Set<(int, int)> reflectionVerses(ReflectionRow note) {
+  final result = {(note.surah, note.ayah)};
+  final encoded = note.additionalVerses;
+  if (encoded == null) return result;
+  try {
+    final decoded = jsonDecode(encoded);
+    if (decoded is List) {
+      for (final entry in decoded) {
+        if (entry case [final int surah, final int ayah]) {
+          result.add((surah, ayah));
+        }
+      }
+    }
+  } on FormatException {
+    // A malformed payload still retains its anchor verse.
+  }
+  return result;
 }
 
 String _escape(String s) =>
