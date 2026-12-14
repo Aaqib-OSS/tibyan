@@ -60,8 +60,8 @@ jobs:
           fi
       # Per-ABI APKs: each carries one ABI's native libs (arm64-v8a is the one
       # nearly every phone needs). The Play bundle below is split by Play itself.
-      - run: flutter build apk --release --split-per-abi
-      - run: flutter build appbundle --release
+      - run: flutter build apk --release --split-per-abi --dart-define=TIBYAN_STUDY_PREVIEW=true
+      - run: flutter build appbundle --release --dart-define=TIBYAN_STUDY_PREVIEW=true
       # Internal testing track on Google Play, when the service account is
       # set (docs/RELEASE.md); otherwise nothing is uploaded.
       - name: Google Play internal track
@@ -98,7 +98,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build ios --release --no-codesign
+      - run: flutter build ios --release --no-codesign --dart-define=TIBYAN_STUDY_PREVIEW=true
       # Unsigned: it is signed and uploaded from Xcode or Transporter with
       # the team's certificate (docs/RELEASE.md).
       - name: Zip the unsigned app
@@ -127,7 +127,7 @@ jobs:
       - run: flutter pub get
       # No certificates on CI: build the app without code signing.
       - run: |
-          flutter build macos --release --config-only
+          flutter build macos --release --config-only --dart-define=TIBYAN_STUDY_PREVIEW=true
           xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Release \
             -derivedDataPath build/macos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
       - name: Zip and disk image of the app
@@ -184,7 +184,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/tibyan"
           printf '%s\n' "$SENTRY_ENV" > "$RUNNER_TEMP/tibyan/sentry.env"
           printf '%s\n' "$GOOGLE_ENV" > "$RUNNER_TEMP/tibyan/google.env"
-      - run: flutter build linux --release --dart-define-from-file="$RUNNER_TEMP/tibyan/sentry.env" --dart-define-from-file="$RUNNER_TEMP/tibyan/google.env" --dart-define=TIBYAN_CHANNEL=beta --split-debug-info=build/symbols/desktop
+      - run: flutter build linux --release --dart-define-from-file="$RUNNER_TEMP/tibyan/sentry.env" --dart-define-from-file="$RUNNER_TEMP/tibyan/google.env" --dart-define=TIBYAN_CHANNEL=beta --dart-define=TIBYAN_STUDY_PREVIEW=true --split-debug-info=build/symbols/desktop
       - name: Version from pubspec.yaml
         id: ver
         run: |
@@ -269,7 +269,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/tibyan"
           printf '%s\n' "$SENTRY_ENV" > "$RUNNER_TEMP/tibyan/sentry.env"
           printf '%s\n' "$GOOGLE_ENV" > "$RUNNER_TEMP/tibyan/google.env"
-      - run: flutter build linux --release --dart-define-from-file="$RUNNER_TEMP/tibyan/sentry.env" --dart-define-from-file="$RUNNER_TEMP/tibyan/google.env" --dart-define=TIBYAN_CHANNEL=beta --split-debug-info=build/symbols/desktop
+      - run: flutter build linux --release --dart-define-from-file="$RUNNER_TEMP/tibyan/sentry.env" --dart-define-from-file="$RUNNER_TEMP/tibyan/google.env" --dart-define=TIBYAN_CHANNEL=beta --dart-define=TIBYAN_STUDY_PREVIEW=true --split-debug-info=build/symbols/desktop
       - name: Version from pubspec.yaml
         id: ver
         run: |
@@ -331,7 +331,7 @@ jobs:
           printf '%s\n' "$SENTRY_ENV" > "$RUNNER_TEMP/tibyan/sentry.env"
           printf '%s\n' "$GOOGLE_ENV" > "$RUNNER_TEMP/tibyan/google.env"
       - shell: bash
-        run: flutter build windows --release --dart-define-from-file="$RUNNER_TEMP/tibyan/sentry.env" --dart-define-from-file="$RUNNER_TEMP/tibyan/google.env" --dart-define=TIBYAN_CHANNEL=beta --split-debug-info=build/symbols/desktop
+        run: flutter build windows --release --dart-define-from-file="$RUNNER_TEMP/tibyan/sentry.env" --dart-define-from-file="$RUNNER_TEMP/tibyan/google.env" --dart-define=TIBYAN_CHANNEL=beta --dart-define=TIBYAN_STUDY_PREVIEW=true --split-debug-info=build/symbols/desktop
       - name: Zip the app
         shell: pwsh
         run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath tibyan-windows-x64.zip
