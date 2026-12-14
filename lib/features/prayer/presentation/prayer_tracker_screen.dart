@@ -23,12 +23,14 @@ String prayedName(AppLocalizations l, PrayedHow h) => switch (h) {
   PrayedHow.onTime => l.prayedOnTime,
   PrayedHow.late => l.prayedLate,
   PrayedHow.jamaah => l.prayedJamaah,
+  PrayedHow.missed => l.prayedMissed,
 };
 
 IconData prayedIcon(PrayedHow h) => switch (h) {
   PrayedHow.onTime => Icons.check_circle,
   PrayedHow.late => Icons.schedule,
   PrayedHow.jamaah => Icons.groups,
+  PrayedHow.missed => Icons.do_not_disturb_on_outlined,
 };
 
 /// The reader's «today»: the prayer place's calendar day when there is one.

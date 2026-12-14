@@ -3479,6 +3479,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get interfaceStyleMakhtuta => 'مخطوطة';
 
   @override
+  String get homeCardsTitle => 'كروت الرئيسية';
+
+  @override
+  String get homeCardsHint =>
+      'لإخفاء الكرت من الرئيسية فقط، ولا يؤثر في التنبيهات ولا الإشعارات';
+
+  @override
+  String get homeCardSuggestions => 'الاقتراحات';
+
+  @override
+  String get homeCardPlans => 'الخطة والخريطة والرحلة';
+
+  @override
+  String get homeCardWird => 'ورد اليوم';
+
+  @override
+  String get homeCardHifz => 'مسيرة الحفظ';
+
+  @override
+  String get homeCardNextPrayer => 'الصلاة القادمة';
+
+  @override
+  String get homeCardPrayed => 'سؤال هل صليت؟';
+
+  @override
   String get interfaceStyleHandasi => 'هندسي';
 
   @override
@@ -4158,6 +4183,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get widgetActionsHint =>
       'متابعة القراءة، الاستماع، البحث، وتسجيل ورد اليوم';
+
+  @override
+  String get widgetPrayerHint =>
+      'الصلاة القادمة ووقتها والعدّ التنازلي لها، تفتح مواقيت الصلاة بلمسة';
+
+  @override
+  String get widgetTasbihHint => 'عدّاد التسبيح، وتفتح المسبحة بلمسة';
 
   @override
   String get widgetAdd => 'إضافة';
@@ -6366,6 +6398,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prayedJamaah => 'في جماعة';
+
+  @override
+  String get prayedMissed => 'لم أصلِّ';
+
+  @override
+  String get prayedCardJamaah => 'جماعة';
+
+  @override
+  String get prayedCardOnTime => 'في وقتها';
+
+  @override
+  String get prayedCardLate => 'متأخر';
+
+  @override
+  String get prayedCardMissed => 'لم أصلِّ';
+
+  @override
+  String prayedAfterIqama(String prayer) {
+    return 'بعد إقامة $prayer';
+  }
+
+  @override
+  String get prayedClose => 'إغلاق';
+
+  @override
+  String prayedSaved(String prayer) {
+    return 'سُجِّلت $prayer في «صلواتي»';
+  }
+
+  @override
+  String get prayedBarDismiss => 'لاحقًا';
 
   @override
   String get prayedClear => 'إلغاء التسجيل';

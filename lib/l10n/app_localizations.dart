@@ -5780,6 +5780,54 @@ abstract class AppLocalizations {
   /// **'مخطوطة'**
   String get interfaceStyleMakhtuta;
 
+  /// No description provided for @homeCardsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كروت الرئيسية'**
+  String get homeCardsTitle;
+
+  /// No description provided for @homeCardsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لإخفاء الكرت من الرئيسية فقط، ولا يؤثر في التنبيهات ولا الإشعارات'**
+  String get homeCardsHint;
+
+  /// No description provided for @homeCardSuggestions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاقتراحات'**
+  String get homeCardSuggestions;
+
+  /// No description provided for @homeCardPlans.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطة والخريطة والرحلة'**
+  String get homeCardPlans;
+
+  /// No description provided for @homeCardWird.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورد اليوم'**
+  String get homeCardWird;
+
+  /// No description provided for @homeCardHifz.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسيرة الحفظ'**
+  String get homeCardHifz;
+
+  /// No description provided for @homeCardNextPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة القادمة'**
+  String get homeCardNextPrayer;
+
+  /// No description provided for @homeCardPrayed.
+  ///
+  /// In ar, this message translates to:
+  /// **'سؤال هل صليت؟'**
+  String get homeCardPrayed;
+
   /// No description provided for @interfaceStyleHandasi.
   ///
   /// In ar, this message translates to:
@@ -6877,6 +6925,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'متابعة القراءة، الاستماع، البحث، وتسجيل ورد اليوم'**
   String get widgetActionsHint;
+
+  /// No description provided for @widgetPrayerHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة القادمة ووقتها والعدّ التنازلي لها، تفتح مواقيت الصلاة بلمسة'**
+  String get widgetPrayerHint;
+
+  /// No description provided for @widgetTasbihHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّاد التسبيح، وتفتح المسبحة بلمسة'**
+  String get widgetTasbihHint;
 
   /// No description provided for @widgetAdd.
   ///
@@ -10602,6 +10662,60 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'في جماعة'**
   String get prayedJamaah;
+
+  /// No description provided for @prayedMissed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم أصلِّ'**
+  String get prayedMissed;
+
+  /// No description provided for @prayedCardJamaah.
+  ///
+  /// In ar, this message translates to:
+  /// **'جماعة'**
+  String get prayedCardJamaah;
+
+  /// No description provided for @prayedCardOnTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'في وقتها'**
+  String get prayedCardOnTime;
+
+  /// No description provided for @prayedCardLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر'**
+  String get prayedCardLate;
+
+  /// No description provided for @prayedCardMissed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم أصلِّ'**
+  String get prayedCardMissed;
+
+  /// No description provided for @prayedAfterIqama.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد إقامة {prayer}'**
+  String prayedAfterIqama(String prayer);
+
+  /// No description provided for @prayedClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get prayedClose;
+
+  /// No description provided for @prayedSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'سُجِّلت {prayer} في «صلواتي»'**
+  String prayedSaved(String prayer);
+
+  /// No description provided for @prayedBarDismiss.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقًا'**
+  String get prayedBarDismiss;
 
   /// No description provided for @prayedClear.
   ///

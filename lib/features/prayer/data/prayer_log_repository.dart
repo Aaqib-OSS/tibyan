@@ -5,8 +5,8 @@ import '../../../core/db/user_database.dart';
 import '../../mushaf/mushaf_providers.dart' show userDatabaseProvider;
 import '../domain/prayer_settings.dart';
 
-/// How a prayer was prayed («صليت»).
-enum PrayedHow { onTime, late, jamaah }
+/// How a prayer was prayed («صليت»), or [missed]: «لم أصلِّ».
+enum PrayedHow { onTime, late, jamaah, missed }
 
 /// A local calendar day as the log keeps it (`yyyy-MM-dd`).
 String logDay(DateTime d) =>
@@ -21,7 +21,10 @@ class WeekSummary {
   final Map<PrayedHow, int> counts;
   final int days;
 
-  int get prayed => counts.values.fold(0, (a, b) => a + b);
+  /// The prayers prayed: «لم أصلِّ» is a mark, not a prayer.
+  int get prayed => counts.entries
+      .where((e) => e.key != PrayedHow.missed)
+      .fold(0, (a, e) => a + e.value);
   int get possible => days * obligatoryPrayers.length;
 }
 

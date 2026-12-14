@@ -106,8 +106,51 @@ class InterfaceStylePicker extends ConsumerWidget {
   }
 }
 
-class _StyleSwatch extends StatelessWidget {
-  const _StyleSwatch({
+/// Settings › المظهر › «كروت الرئيسية»: a switch for each home card. All on
+/// by default. They only take the card off home — alerts and notifications
+/// stay. One source of truth: the suggestions screen's own card switches
+/// are these same settings.
+class HomeCardsGroup extends ConsumerWidget {
+  const HomeCardsGroup({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final look = context.look;
+    final s = ref.watch(settingsProvider);
+    final titles = {
+      HomeCard.suggestions: l.homeCardSuggestions,
+      HomeCard.plans: l.homeCardPlans,
+      HomeCard.wird: l.homeCardWird,
+      HomeCard.hifz: l.homeCardHifz,
+      HomeCard.nextPrayer: l.homeCardNextPrayer,
+      HomeCard.prayed: l.homeCardPrayed,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final card in HomeCard.values)
+          SwitchListTile(
+            key: ValueKey('homeCard.${card.name}'),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+            title: Text(titles[card]!),
+            value: card.of(s),
+            onChanged: (v) =>
+                ref.read(settingsProvider.notifier).setHomeCard(card, v),
+          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+          child: Text(
+            l.homeCardsHint,
+            style: TextStyle(fontSize: 13, height: 1.5, color: look.sub),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StyleSwatch extends StatelessWidget {  const _StyleSwatch({
     super.key,
     required this.preview,
     required this.name,

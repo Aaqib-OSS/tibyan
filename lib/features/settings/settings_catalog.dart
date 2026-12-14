@@ -178,6 +178,15 @@ final Map<SettingsSection, List<SettingsGroup>> settingsCatalog = {
         keywords: 'كبار السن خط كبير تكبير large text big font accessibility',
       ),
     ]),
+    SettingsGroup(Icons.dashboard_outlined, (l) => l.homeCardsTitle, [
+      SettingEntry(
+        'homeCards',
+        (l) => l.homeCardsTitle,
+        (c, r) => const HomeCardsGroup(),
+        keywords:
+            'كروت الرئيسية بطاقات الرئيسية اقتراحات ورد مسيرة الحفظ الصلاة القادمة هل صليت إخفاء home cards cards suggestions wird hifz next prayer prayed hide home',
+      ),
+    ], shown: _always),
     SettingsGroup(Icons.translate, (l) => l.languageLabel, [
       SettingEntry(
         'language',

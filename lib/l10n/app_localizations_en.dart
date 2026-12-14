@@ -3437,6 +3437,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get interfaceStyleMakhtuta => 'Manuscript';
 
   @override
+  String get homeCardsTitle => 'Home cards';
+
+  @override
+  String get homeCardsHint =>
+      'Hides the card on home only; alerts and notifications are not affected';
+
+  @override
+  String get homeCardSuggestions => 'Suggestions';
+
+  @override
+  String get homeCardPlans => 'Plan, map and journey';
+
+  @override
+  String get homeCardWird => 'Today\'s portion';
+
+  @override
+  String get homeCardHifz => 'Memorization journey';
+
+  @override
+  String get homeCardNextPrayer => 'Next prayer';
+
+  @override
+  String get homeCardPrayed => 'Did you pray? question';
+
+  @override
   String get interfaceStyleHandasi => 'Geometric';
 
   @override
@@ -4086,6 +4111,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get widgetActionsHint =>
       'Continue reading, listen, search, mark today\'s portion read';
+
+  @override
+  String get widgetPrayerHint =>
+      'The next prayer, its time and countdown; a tap opens the prayer times';
+
+  @override
+  String get widgetTasbihHint => 'The tasbih counter; a tap opens the misbaha';
 
   @override
   String get widgetAdd => 'Add';
@@ -6285,6 +6317,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayedJamaah => 'In congregation';
+
+  @override
+  String get prayedMissed => 'Did not pray';
+
+  @override
+  String get prayedCardJamaah => 'Congregation';
+
+  @override
+  String get prayedCardOnTime => 'On time';
+
+  @override
+  String get prayedCardLate => 'Late';
+
+  @override
+  String get prayedCardMissed => 'Did not pray';
+
+  @override
+  String prayedAfterIqama(String prayer) {
+    return 'After the iqama of $prayer';
+  }
+
+  @override
+  String get prayedClose => 'Close';
+
+  @override
+  String prayedSaved(String prayer) {
+    return '$prayer is recorded in your prayers';
+  }
+
+  @override
+  String get prayedBarDismiss => 'Later';
 
   @override
   String get prayedClear => 'Clear';

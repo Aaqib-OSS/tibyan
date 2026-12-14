@@ -110,6 +110,12 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kFasilMaterial = 'settings.fasilMaterial';
   static const _kFasilTassel = 'settings.fasilTassel';
   static const _kCellularDownloads = 'settings.cellularDownloads';
+  static const _kHomeSuggestions = 'settings.home.suggestions';
+  static const _kHomePlans = 'settings.home.plans';
+  static const _kHomeWird = 'settings.home.wird';
+  static const _kHomeHifz = 'settings.home.hifz';
+  static const _kHomeNextPrayer = 'settings.home.nextPrayer';
+  static const _kHomePrayed = 'settings.home.prayed';
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
@@ -265,8 +271,29 @@ class SettingsController extends Notifier<AppSettings> {
           FasilMaterial.silk,
       fasilTassel: _prefs.getBool(_kFasilTassel) ?? true,
       cellularDownloads: _prefs.getBool(_kCellularDownloads) ?? false,
+      homeSuggestions:
+          _prefs.getBool(_kHomeSuggestions) ??
+          _migratedToggle(_oldSuggestionsCardKey, fallback: true),
+      homePlans:
+          _prefs.getBool(_kHomePlans) ??
+          _migratedToggle(_oldPlansCardKey, fallback: true),
+      homeWird: _prefs.getBool(_kHomeWird) ?? true,
+      homeHifz: _prefs.getBool(_kHomeHifz) ?? true,
+      homeNextPrayer: _prefs.getBool(_kHomeNextPrayer) ?? true,
+      homePrayed: _prefs.getBool(_kHomePrayed) ?? true,
     );
   }
+
+  /// The two card switches kept before «كروت الرئيسية», as they were
+  /// (plain preferences, not synced). Spelled here so this file stays free
+  /// of the suggestions feature.
+  static const _oldSuggestionsCardKey = 'suggestions.card';
+  static const _oldPlansCardKey = 'home.plansCard';
+
+  /// A card switch kept under [oldKey] moves to the setting, so nothing the
+  /// reader turned off turns back on.
+  bool _migratedToggle(String oldKey, {required bool fallback}) =>
+      _prefs.getBool(oldKey) ?? fallback;
 
   /// A kept length, or the default (20) when it is not one offered.
   static int _sajdahLength(int? seconds) =>
@@ -714,6 +741,24 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setCellularDownloads(bool value) async {
     state = state.copyWith(cellularDownloads: value);
     await _prefs.setBool(_kCellularDownloads, value);
+  }
+
+  /// Settings › المظهر › «كروت الرئيسية»: one card on home on or off. The
+  /// old card switches (a plain preference) are written too, so a device on
+  /// an older build still follows the same choice.
+  Future<void> setHomeCard(HomeCard card, bool value) async {
+    state = switch (card) {
+      HomeCard.suggestions => state.copyWith(homeSuggestions: value),
+      HomeCard.plans => state.copyWith(homePlans: value),
+      HomeCard.wird => state.copyWith(homeWird: value),
+      HomeCard.hifz => state.copyWith(homeHifz: value),
+      HomeCard.nextPrayer => state.copyWith(homeNextPrayer: value),
+      HomeCard.prayed => state.copyWith(homePrayed: value),
+    };
+    await _prefs.setBool(card.storageKey, value);
+    if (card.oldKey case final old? when old != card.storageKey) {
+      await _prefs.setBool(old, value);
+    }
   }
 
   static T? _enumByName<T extends Enum>(List<T> values, String? name) {

@@ -12667,7 +12667,7 @@ class PrayerLogRow extends DataClass implements Insertable<PrayerLogRow> {
   /// `PrayerKind.name` of one of the five.
   final String prayer;
 
-  /// `PrayedHow.name`: onTime, late or jamaah.
+  /// `PrayedHow.name`: onTime, late, jamaah or missed.
   final String how;
   const PrayerLogRow({
     required this.uuid,

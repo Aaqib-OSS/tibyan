@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/db/content_database.dart' show SurahRow;
 import '../../../core/theme/interface_style.dart';
 import '../../../core/ui/look_kit.dart';
+import '../../../core/ui/swipe_pager.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../mushaf/mushaf_providers.dart' show surahsProvider;
 import '../domain/signals.dart' show AdhanProblem;
@@ -47,7 +48,8 @@ class SuggestionCarousel extends ConsumerWidget {
   }
 }
 
-/// Up to three suggestions, one at a time, with dots.
+/// Up to three suggestions, one at a time, with dots. It turns by itself
+/// every ten seconds while the reader is not touching it.
 class SuggestionPager extends ConsumerStatefulWidget {
   const SuggestionPager({
     super.key,
@@ -63,45 +65,9 @@ class SuggestionPager extends ConsumerStatefulWidget {
 }
 
 class _SuggestionPagerState extends ConsumerState<SuggestionPager> {
-  int _at = 0;
   final _marked = <String>{};
 
-  /// How far the card follows the finger, in logical pixels.
-  double _drag = 0;
-
-  /// The side the new card slides in from: +1 from the right, -1 from
-  /// the left (screen sides, whatever the text direction).
-  int _from = 1;
-
-  /// A drag past this (or a fling) turns to the next or previous card.
-  static const _turnAt = 56.0;
-
-  void _go(int step, int from) {
-    final n = widget.suggestions.length;
-    setState(() {
-      _from = from;
-      _drag = 0;
-      _at = (_at + step + n) % n;
-    });
-  }
-
-  void _dragEnd(DragEndDetails d, bool rtl) {
-    final v = d.primaryVelocity ?? 0;
-    final dx = _drag;
-    if (dx.abs() < _turnAt && v.abs() < 300) {
-      setState(() => _drag = 0);
-      return;
-    }
-    // Leftward (negative) is «next» in LTR; in RTL, rightward is.
-    final leftward = (dx.abs() >= _turnAt ? dx : v) < 0;
-    final next = leftward != rtl;
-    // The new card comes in from the side opposite the swipe.
-    _go(next ? 1 : -1, leftward ? 1 : -1);
-  }
-
-  void _mark() {
-    if (_at >= widget.suggestions.length) return;
-    final s = widget.suggestions[_at];
+  void _mark(Suggestion s) {
     if (!_marked.add(s.key)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(ref.read(suggestionStoreProvider).shown(s).catchError((_) {}));
@@ -111,115 +77,29 @@ class _SuggestionPagerState extends ConsumerState<SuggestionPager> {
   @override
   Widget build(BuildContext context) {
     final list = widget.suggestions;
-    if (_at >= list.length) _at = 0;
-    _mark();
     final look = context.look;
     final surahs = ref.watch(surahsProvider).value;
-    final card = SuggestionCardBody(
-      key: ValueKey(list[_at].key),
-      suggestion: list[_at],
-      surahs: surahs,
-    );
-    return Column(
-      children: [
-        widget.surface(
-          Builder(
-            builder: (context) {
-              final rtl = Directionality.of(context) == TextDirection.rtl;
-              final w = MediaQuery.sizeOf(context).width;
-              final from = _from.toDouble();
-              final slideKey = ValueKey('slide:${list[_at].key}');
-              return GestureDetector(
-                // The card follows the finger; past a short distance or a
-                // fling it turns to the next or previous suggestion.
-                behavior: HitTestBehavior.translucent,
-                onHorizontalDragUpdate: list.length < 2
-                    ? null
-                    : (d) => setState(
-                        () => _drag = (_drag + d.delta.dx).clamp(-w, w),
-                      ),
-                onHorizontalDragCancel: () => setState(() => _drag = 0),
-                onHorizontalDragEnd: list.length < 2
-                    ? null
-                    : (d) => _dragEnd(d, rtl),
-                child: ClipRect(
-                  child: AnimatedSwitcher(
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 220),
-                    switchInCurve: Curves.easeOutCubic,
-                    switchOutCurve: Curves.easeInCubic,
-                    transitionBuilder: (child, a) {
-                      final incoming = child.key == slideKey;
-                      final dir = incoming ? from : -from;
-                      return SlideTransition(
-                        position: Tween(
-                          begin: Offset(dir, 0),
-                          end: Offset.zero,
-                        ).animate(a),
-                        child: FadeTransition(opacity: a, child: child),
-                      );
-                    },
-                    layoutBuilder: (current, previous) => Stack(
-                      alignment: Alignment.topCenter,
-                      children: [...previous, ?current],
-                    ),
-                    child: Transform.translate(
-                      key: slideKey,
-                      offset: Offset(_drag, 0),
-                      child: Opacity(
-                        opacity: (1 - _drag.abs() / (w * 1.2)).clamp(.3, 1),
-                        child: card,
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
+    _mark(list.first);
+    return widget.surface(
+      SwipePager(
+        count: list.length,
+        identity: (i) => list[i].key,
+        onShown: (i) {
+          if (i < list.length) _mark(list[i]);
+        },
+        itemBuilder: (context, i) => SuggestionCardBody(
+          key: ValueKey(list[i].key),
+          suggestion: list[i],
+          surahs: surahs,
         ),
-        if (list.length > 1)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < list.length; i++)
-                  Semantics(
-                    button: true,
-                    selected: i == _at,
-                    label: '${i + 1}/${list.length}',
-                    child: GestureDetector(
-                      onTap: () => i == _at
-                          ? null
-                          : _go(
-                              i - _at,
-                              (i > _at) !=
-                                      (Directionality.of(context) ==
-                                          TextDirection.rtl)
-                                  ? 1
-                                  : -1,
-                            ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          width: i == _at ? 18 : 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: i == _at
-                                ? look.accent
-                                : look.sub.withValues(alpha: .35),
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-      ],
+        footer: (context, at, go) => PagerDots(
+          count: list.length,
+          at: at,
+          onPick: go,
+          accent: look.accent,
+          idle: look.sub.withValues(alpha: .35),
+        ),
+      ),
     );
   }
 }

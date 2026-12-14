@@ -10,7 +10,7 @@ import '../../core/crash/crash_consent.dart';
 import '../../core/privacy/store_privacy_prompt.dart';
 import '../../core/db/content_database.dart' show SurahRow;
 import '../../core/settings/settings_controller.dart'
-    show sharedPreferencesProvider;
+    show settingsProvider, sharedPreferencesProvider;
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/interface_style.dart';
 import '../../core/theme/ornaments.dart';
@@ -34,6 +34,7 @@ import '../tasmee/presentation/tasmee_setup_screen.dart' show showTasmeeSetup;
 import 'back_twice_to_exit.dart';
 import 'hijri_chip.dart';
 import 'next_prayer_card.dart';
+import '../prayer/presentation/prayed_card.dart' show PrayedAskPager;
 import 'whats_new.dart';
 import '../adhkar/presentation/adhkar_screen.dart' show adhkarLocation;
 import '../prayer/presentation/prayer_tracker_screen.dart'
@@ -158,10 +159,12 @@ class HomeScreen extends ConsumerWidget {
     final prayerRadius = look.style == InterfaceStyle.makhtuta
         ? look.radius
         : null;
-    final prayerCard = _Depth(
-      radius: prayerRadius ?? 18,
-      child: NextPrayerCard(radius: prayerRadius),
-    );
+    final prayerCard = ref.watch(settingsProvider.select((s) => s.homeNextPrayer))
+        ? _Depth(
+            radius: prayerRadius ?? 18,
+            child: NextPrayerCard(radius: prayerRadius),
+          )
+        : const SizedBox.shrink();
     // The page grows from this card (see [ContinueTransition]).
     Widget hero({double? fill}) => Builder(
       // Before any reading: Al-Fatiha, its first verse and page 1.
@@ -227,6 +230,11 @@ class HomeScreen extends ConsumerWidget {
       key: const ValueKey('home-suggestion'),
       surface: (child) => _HomeCardSurface(child: child),
     );
+    // «هل صليت؟»: one card that pages between the unanswered asks.
+    final prayed = PrayedAskPager(
+      key: const ValueKey('home-prayed'),
+      surface: (child) => _HomeCardSurface(child: child),
+    );
     final journey = _JourneyCard(
       progress: ref.watch(journeyProvider),
       ladder: ref.watch(juzLadderProvider),
@@ -271,6 +279,7 @@ class HomeScreen extends ConsumerWidget {
                         hero: hero,
                         rest: Column(
                           children: [
+                            prayed,
                             suggestion,
                             HomePlansCard(
                               surah: surah,
@@ -307,6 +316,7 @@ class HomeScreen extends ConsumerWidget {
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                     children: [
                       hero(),
+                      prayed,
                       suggestion,
                       HomePlansCard(
                         surah: surah,
@@ -1108,7 +1118,11 @@ class _ElderlyHome extends ConsumerWidget {
                     },
                   ),
                 ],
-                // «الاقتراحات», as on the usual home.
+                // «هل صليت؟», then «الاقتراحات», as on the usual home.
+                PrayedAskPager(
+                  key: const ValueKey('home-prayed'),
+                  surface: (child) => _HomeCardSurface(child: child),
+                ),
                 SuggestionCarousel(
                   key: const ValueKey('home-suggestion'),
                   surface: (child) => _HomeCardSurface(child: child),

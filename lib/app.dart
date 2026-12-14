@@ -17,6 +17,7 @@ import 'core/theme/app_theme.dart';
 import 'core/ui/mac_menu.dart';
 import 'features/audio/global_player.dart';
 import 'features/home_widgets/widget_look_sync.dart';
+import 'features/prayer/presentation/prayed_card.dart' show PrayedAskHost;
 import 'features/sync/sync_controller.dart';
 import 'features/tasbih/tasbih_providers.dart' show watchCountsProvider;
 import 'l10n/app_localizations.dart';
@@ -98,7 +99,12 @@ class TibyanApp extends ConsumerWidget {
           child: CellularDownloadsBanner(
             child: MacMenu(
               router: router,
-              child: GlobalPlayer(router: router, child: child!),
+              child: GlobalPlayer(
+                router: router,
+                // «هل صليت؟» over every screen but the mushaf: the reader
+                // is reading and should not be interrupted there.
+                child: PrayedAskHost(router: router, child: child!),
+              ),
             ),
           ),
         );

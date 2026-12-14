@@ -85,6 +85,18 @@ class _HomeWidgetsCardState extends ConsumerState<HomeWidgetsCard> {
         l.widgetActionsHint,
         PluginHomeWidgetSync.androidActionsProvider,
       ),
+      (
+        Icons.mosque_outlined,
+        l.nextPrayerLabel,
+        l.widgetPrayerHint,
+        PluginHomeWidgetSync.androidPrayerProvider,
+      ),
+      (
+        Icons.circle_outlined,
+        l.tasbihTitle,
+        l.widgetTasbihHint,
+        PluginHomeWidgetSync.androidTasbihProvider,
+      ),
     ];
     final howTo = switch (defaultTargetPlatform) {
       TargetPlatform.iOS => l.widgetHowToIos,

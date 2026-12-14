@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/theme_tokens.dart' show ThemeModeId;
+import '../../core/settings/app_settings.dart' show HomeCard;
 import '../../core/settings/settings_controller.dart';
 import '../adhkar/adhkar_providers.dart';
 import '../adhkar/data/adhkar_data.dart' show AdhkarTime;
@@ -30,12 +31,14 @@ import 'domain/feature_routes.dart';
 import 'domain/signals.dart';
 import 'domain/suggestion.dart';
 
-/// The card on home («الاقتراحات في الرئيسية»): on by default.
-const suggestionsCardKey = 'suggestions.card';
+/// The card on home («الاقتراحات في الرئيسية»): on by default. It is the
+/// same setting as Settings › المظهر › «كروت الرئيسية» › «الاقتراحات».
+const suggestionsCardKey = 'settings.home.suggestions';
 
 /// «الخطة والخريطة والرحلة» on home: its own switch, on by default (not
-/// hidden with the suggestions card).
-const homePlansCardKey = 'home.plansCard';
+/// hidden with the suggestions card). The same setting as the home cards
+/// group's «الخطة والخريطة والرحلة».
+const homePlansCardKey = 'settings.home.plans';
 
 /// The daily notification: off by default.
 const suggestionsNotifyKey = 'suggestions.notify';
@@ -68,7 +71,37 @@ final signalsReaderProvider = FutureProvider<SignalsReader>(
   ),
 );
 
-/// Whether the home card / the notification are on (device settings).
+/// A home card's switch. It is the reader's setting ([settingsProvider]),
+/// so it is in the backup and syncs like the rest of their settings — one
+/// source of truth for the «كروت الرئيسية» group and the suggestions
+/// screen's own switches.
+class HomeCardToggle extends Notifier<bool> {
+  HomeCardToggle(this.card);
+
+  final HomeCard card;
+
+  @override
+  bool build() => card.of(ref.watch(settingsProvider));
+
+  Future<void> set(bool on) =>
+      ref.read(settingsProvider.notifier).setHomeCard(card, on);
+}
+
+final suggestionsCardProvider = NotifierProvider<HomeCardToggle, bool>(
+  () => HomeCardToggle(HomeCard.suggestions),
+);
+
+final homePlansCardProvider = NotifierProvider<HomeCardToggle, bool>(
+  () => HomeCardToggle(HomeCard.plans),
+);
+
+/// The daily notification: off by default (a device preference, not a home
+/// card).
+final suggestionsNotifyProvider = NotifierProvider<SuggestionToggle, bool>(
+  () => SuggestionToggle(suggestionsNotifyKey, false),
+);
+
+/// Whether a plain device preference is on (the notification, not a card).
 class SuggestionToggle extends Notifier<bool> {
   SuggestionToggle(this.key, this.fallback);
 
@@ -83,18 +116,6 @@ class SuggestionToggle extends Notifier<bool> {
     await ref.read(sharedPreferencesProvider).setBool(key, on);
   }
 }
-
-final suggestionsCardProvider = NotifierProvider<SuggestionToggle, bool>(
-  () => SuggestionToggle(suggestionsCardKey, true),
-);
-
-final homePlansCardProvider = NotifierProvider<SuggestionToggle, bool>(
-  () => SuggestionToggle(homePlansCardKey, true),
-);
-
-final suggestionsNotifyProvider = NotifierProvider<SuggestionToggle, bool>(
-  () => SuggestionToggle(suggestionsNotifyKey, false),
-);
 
 /// Bumped after the card's buttons, so the suggestions are read again.
 final suggestionsRefreshProvider = NotifierProvider<_Bump, int>(_Bump.new);
