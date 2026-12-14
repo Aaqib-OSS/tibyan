@@ -4501,6 +4501,24 @@ abstract class AppLocalizations {
   /// **'زر صغير: ضغطة للتشغيل والإيقاف، وضغطة مطولة للقائمة'**
   String get playerStyleButtonHint;
 
+  /// No description provided for @playerOpacityLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضوح المشغل العائم'**
+  String get playerOpacityLabel;
+
+  /// No description provided for @playerOpacityHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'في وضع التركيز والزر الواحد، وهو بعيد عن اللمس. يظهر كاملًا عند لمسه.'**
+  String get playerOpacityHint;
+
+  /// No description provided for @playerOpacityValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{percent}٪'**
+  String playerOpacityValue(int percent);
+
   /// No description provided for @focusExit.
   ///
   /// In ar, this message translates to:

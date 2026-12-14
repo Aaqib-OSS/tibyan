@@ -2703,6 +2703,22 @@ class AppLocalizationsAr extends AppLocalizations {
       'زر صغير: ضغطة للتشغيل والإيقاف، وضغطة مطولة للقائمة';
 
   @override
+  String get playerOpacityLabel => 'وضوح المشغل العائم';
+
+  @override
+  String get playerOpacityHint =>
+      'في وضع التركيز والزر الواحد، وهو بعيد عن اللمس. يظهر كاملًا عند لمسه.';
+
+  @override
+  String playerOpacityValue(int percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return '$percentString٪';
+  }
+
+  @override
   String get focusExit => 'إنهاء التركيز';
 
   @override

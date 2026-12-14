@@ -93,7 +93,7 @@ class SuggestionRuntime {
   void dispose() => _life?.dispose();
 
   void _onRoute(GoRouter router) {
-    final uri = router.routerDelegate.currentConfiguration.uri;
+    final uri = topLocation(router.routerDelegate.currentConfiguration);
     final at = uri.toString();
     if (at == _lastLocation) return;
     _lastLocation = at;
@@ -183,4 +183,14 @@ class SuggestionRuntime {
       debugPrint('suggestions: $e');
     }
   }
+}
+
+/// The location on top: a pushed screen's own, not the one under it
+/// (`RouteMatchList.uri` stays on the last `go`, so pushed screens such as
+/// the tafsir were never counted as used).
+@visibleForTesting
+Uri topLocation(RouteMatchList config) {
+  if (config.isEmpty) return config.uri;
+  final last = config.last;
+  return last is ImperativeRouteMatch ? last.matches.uri : config.uri;
 }

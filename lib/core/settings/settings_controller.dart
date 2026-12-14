@@ -94,6 +94,7 @@ class SettingsController extends Notifier<AppSettings> {
   /// inside the «تبيان» (zakhrafa) ornamented frame.
   static const _oldDefaults = {_kPageTurn: 'fold', _kStyle: 'zakhrafa'};
   static const _kPlayerStyle = 'settings.playerStyle';
+  static const _kPlayerIdleOpacity = 'settings.playerIdleOpacity';
   static const _kPlayerX = 'settings.playerX';
   static const _kPlayerY = 'settings.playerY';
   static const _kSajdahTimer = 'settings.sajdahTimer';
@@ -222,6 +223,9 @@ class SettingsController extends Notifier<AppSettings> {
       playerStyle:
           _enumByName(PlayerStyle.values, _prefs.getString(_kPlayerStyle)) ??
           PlayerStyle.auto,
+      playerIdleOpacity:
+          (_prefs.getDouble(_kPlayerIdleOpacity) ?? defaultPlayerIdleOpacity)
+              .clamp(minPlayerIdleOpacity, 1.0),
       playerPosition: switch ((
         _prefs.getDouble(_kPlayerX),
         _prefs.getDouble(_kPlayerY),
@@ -619,6 +623,12 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setPageFill(PageFill value) async {
     state = state.copyWith(pageFill: value);
     await _prefs.setString(_kPageFill, value.name);
+  }
+
+  Future<void> setPlayerIdleOpacity(double value) async {
+    final v = value.clamp(minPlayerIdleOpacity, 1.0);
+    state = state.copyWith(playerIdleOpacity: v);
+    await _prefs.setDouble(_kPlayerIdleOpacity, v);
   }
 
   Future<void> setPlayerStyle(PlayerStyle value) async {

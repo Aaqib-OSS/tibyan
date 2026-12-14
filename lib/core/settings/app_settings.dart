@@ -103,6 +103,12 @@ enum FasilMaterial { silk, linen, velvet }
 /// «شكل المشغل»: the player over the mushaf. [auto]: the normal bar, and
 /// the pill in focus mode; [normal]: the bar everywhere; [pill]: the small
 /// floating pill everywhere; [button]: one small round button everywhere.
+/// The untouched floating player's default visibility.
+const defaultPlayerIdleOpacity = 0.4;
+
+/// The faintest it may be set: still findable.
+const minPlayerIdleOpacity = 0.15;
+
 enum PlayerStyle { auto, normal, pill, button }
 
 /// «مؤقت سجدات التلاوة»: the lengths offered for the pause at a verse of
@@ -204,6 +210,7 @@ class AppSettings {
     this.pageFill = PageFill.lines,
     this.pageTurn = PageTurn.normal,
     this.playerStyle = PlayerStyle.auto,
+    this.playerIdleOpacity = defaultPlayerIdleOpacity,
     this.playerPosition,
     this.sajdahTimer = false,
     this.sajdahSeconds = 20,
@@ -390,6 +397,11 @@ class AppSettings {
   /// How the player over the mushaf looks.
   final PlayerStyle playerStyle;
 
+  /// How visible the floating player (focus mode's pill or the single
+  /// button) is while untouched, from [minPlayerIdleOpacity] to 1; a touch
+  /// shows it fully.
+  final double playerIdleOpacity;
+
   /// Where the floating player (the pill or the single button) was left:
   /// its centre as a fraction of the screen's width and height, so it is
   /// kept on screen whatever its size; null for the default place.
@@ -504,6 +516,7 @@ class AppSettings {
     PageFill? pageFill,
     PageTurn? pageTurn,
     PlayerStyle? playerStyle,
+    double? playerIdleOpacity,
     Offset? Function()? playerPosition,
     bool? sajdahTimer,
     int? sajdahSeconds,
@@ -571,6 +584,7 @@ class AppSettings {
     pageFill: pageFill ?? this.pageFill,
     pageTurn: pageTurn ?? this.pageTurn,
     playerStyle: playerStyle ?? this.playerStyle,
+    playerIdleOpacity: playerIdleOpacity ?? this.playerIdleOpacity,
     playerPosition: playerPosition == null
         ? this.playerPosition
         : playerPosition(),

@@ -2667,6 +2667,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'A small button: tap to play or pause, long press for the menu';
 
   @override
+  String get playerOpacityLabel => 'Floating player visibility';
+
+  @override
+  String get playerOpacityHint =>
+      'In focus mode and the single button, while you aren\'t touching it. It shows fully when touched.';
+
+  @override
+  String playerOpacityValue(int percent) {
+    final intl.NumberFormat percentNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String percentString = percentNumberFormat.format(percent);
+
+    return '$percentString%';
+  }
+
+  @override
   String get focusExit => 'Exit focus';
 
   @override
