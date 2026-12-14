@@ -167,6 +167,15 @@ void main() {
       ),
     );
     expect(failed.detail, '[16] Account reauth failed.');
+    // The picker closed: Google's «Cancelled by user» is not a reason.
+    final byReader = cloudConnectError(
+      const GoogleSignInException(
+        code: GoogleSignInExceptionCode.canceled,
+        description: '[16] Cancelled by user.',
+      ),
+    );
+    expect(byReader.cancelled, isTrue);
+    expect(byReader.detail, isNull);
     final config = cloudConnectError(
       const GoogleSignInException(
         code: GoogleSignInExceptionCode.clientConfigurationError,

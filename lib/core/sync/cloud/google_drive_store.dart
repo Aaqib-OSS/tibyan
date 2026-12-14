@@ -315,8 +315,15 @@ CloudConnectException cloudConnectError(GoogleSignInException e) {
   final why = e.description?.trim();
   return CloudConnectException(
     cancelled: cancelled,
-    detail: why != null && why.isNotEmpty
+    // Closing the picker is the reader's choice, not a failure: Google's
+    // own text for it («[16] Cancelled by user.») is not shown. A failed
+    // reauth comes with the same code, and keeps its reason.
+    detail: why != null && why.isNotEmpty && !_closedByReader(why)
         ? why
         : (cancelled ? null : e.code.name),
   );
 }
+
+bool _closedByReader(String why) =>
+    why.toLowerCase().contains('cancelled by user') ||
+    why.toLowerCase().contains('canceled by user');
