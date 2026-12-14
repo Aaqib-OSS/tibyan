@@ -8,6 +8,7 @@
       <h1>{{ 'عن تقنية تبيان' if ar else 'The technology behind Tibyan' }}</h1>
       <p>{{ 'من صفحات المصحف المحفوظة على جهازك إلى توقيت الكلمات أثناء التلاوة. تعرّف على ما يعمل محليًا وما يجلبه تبيان من الإنترنت.' if ar else 'From Quran pages stored on your device to word highlighting during recitation. See what runs locally and what Tibyan fetches online.' }}</p>
       <nav class="tech-jumps" aria-label="{{ 'أقسام الصفحة' if ar else 'On this page' }}">
+        <a href="#deep-dive">{{ 'كيف يعمل تبيان؟' if ar else 'How Tibyan works' }}</a>
         <a href="#updates">{{ 'سجل التحديثات' if ar else 'Changelog' }}</a>
         <a href="#api">{{ 'واجهة البيانات' if ar else 'Data API' }}</a>
       </nav>
@@ -18,6 +19,8 @@
       <div><dt>{{ 'بين أجهزتك' if ar else 'Across your devices' }}</dt><dd>{{ 'مزامنة تقدّمك عند تسجيل الدخول وتوفّر الاتصال.' if ar else 'Sync your progress when signed in and online.' }}</dd></div>
     </dl>
   </header>
+
+  {% include "_technology_explainers.html" %}
 
   <section class="tech-section" id="updates">
     <div class="tech-heading"><h2>{{ 'سجل التحديثات' if ar else 'Changelog' }}</h2><a href="{{ prefix }}/changelog">{{ 'كل الإصدارات' if ar else 'All releases' }}</a></div>
