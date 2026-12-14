@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../core/theme/interface_style.dart';
@@ -36,11 +34,17 @@ class HomeBento extends StatelessWidget {
   static const _gap = 12.0;
   static const _minRow = 128.0;
 
+  /// A row never grows past this: the mosaic is as tall as the reading
+  /// column beside it, and a tall window would otherwise stretch a few
+  /// cards into mostly-empty boxes.
+  static const _maxRow = 168.0;
+
   @override
   Widget build(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
     final min = _minRow * scale;
-    final row = math.max(min, ((height ?? 0) - 3 * _gap) / 4);
+    final row = ((height ?? 0) - 3 * _gap) / 4;
+    final rowHeight = row.clamp(min, _maxRow * scale);
     final s = sections;
     final rest = s.sublist(2);
     Widget small(HomeSection x) => Expanded(child: _BentoSmall(x));
@@ -56,11 +60,11 @@ class HomeBento extends StatelessWidget {
       ),
     );
     return SizedBox(
-      height: row * 4 + _gap * 3,
+      height: rowHeight * 4 + _gap * 3,
       child: Column(
         children: [
           SizedBox(
-            height: row * 2 + _gap,
+            height: rowHeight * 2 + _gap,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

@@ -145,11 +145,15 @@ class PrayedAskCard extends ConsumerWidget {
     super.key,
     required this.ask,
     this.onAnswered,
+    this.dots,
     this.radius = 18,
   });
 
   final DueAsk ask;
   final ValueChanged<PrayedHow>? onAnswered;
+
+  /// The pager's dots, drawn inside the card's sky under the answers.
+  final Widget? dots;
   final double radius;
 
   @override
@@ -205,7 +209,7 @@ class PrayedAskCard extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: 4),
                       // The mockup's small translucent ×, not a button with
                       // a large tap halo over the sky.
                       Semantics(
@@ -214,18 +218,18 @@ class PrayedAskCard extends ConsumerWidget {
                         child: InkResponse(
                           key: const ValueKey('prayed-card-close'),
                           onTap: () => closeAsk(ref, ask),
-                          radius: 20,
+                          radius: 16,
                           child: Container(
-                            width: 30,
-                            height: 30,
+                            width: 26,
+                            height: 26,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: .22),
+                              color: Colors.black.withValues(alpha: .18),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
                               Icons.close,
-                              size: 18,
+                              size: 15,
                               color: Colors.white,
                             ),
                           ),
@@ -251,6 +255,10 @@ class PrayedAskCard extends ConsumerWidget {
                     },
                     night: night,
                   ),
+                  if (dots case final d?) ...[
+                    const SizedBox(height: 2),
+                    d,
+                  ],
                 ],
               ),
             ),
@@ -368,36 +376,41 @@ enum _AnswerStyle { filled, glassy, ghost }
 /// dots underneath. Nothing when the group's own switch is off or nothing
 /// is due. The reader asked (14 Dec) that unanswered asks never pile up as
 /// separate cards.
-class PrayedAskPager extends ConsumerWidget {
-  const PrayedAskPager({super.key, required this.surface});
-
-  /// Draws the home card's own frame for the current look.
-  final Widget Function(Widget child) surface;
+///
+/// Like «الصلاة القادمة», the card IS its own sky: no frame around it, and
+/// the pager dots sit inside the card, under its answers.
+class PrayedAskPager extends ConsumerStatefulWidget {
+  const PrayedAskPager({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PrayedAskPager> createState() => _PrayedAskPagerState();
+}
+
+class _PrayedAskPagerState extends ConsumerState<PrayedAskPager> {
+  final _pager = GlobalKey<SwipePagerState>();
+
+  @override
+  Widget build(BuildContext context) {
     if (!ref.watch(settingsProvider.select((s) => s.homePrayed))) {
       return const SizedBox.shrink();
     }
     final asks = ref.watch(dueAsksProvider).asData?.value ?? const [];
     if (asks.isEmpty) return const SizedBox.shrink();
-    final look = context.look;
     return Padding(
       padding: const EdgeInsets.only(top: 16),
-      child: surface(
-        SwipePager(
-          count: asks.length,
-          identity: (i) => asks[i].key,
-          itemBuilder: (context, i) => PrayedAskCard(
-            key: ValueKey('prayed:${asks[i].key}'),
-            ask: asks[i],
-          ),
-          footer: (context, at, go) => PagerDots(
+      child: SwipePager(
+        key: _pager,
+        count: asks.length,
+        identity: (i) => asks[i].key,
+        itemBuilder: (context, i) => PrayedAskCard(
+          key: ValueKey('prayed:${asks[i].key}'),
+          ask: asks[i],
+          dots: PagerDots(
             count: asks.length,
-            at: at,
-            onPick: go,
-            accent: look.accent,
-            idle: look.sub.withValues(alpha: .35),
+            at: i,
+            onPick: (j) => _pager.currentState?.goTo(j),
+            accent: Colors.white,
+            idle: Colors.white.withValues(alpha: .38),
           ),
         ),
       ),
@@ -407,7 +420,7 @@ class PrayedAskPager extends ConsumerWidget {
 
 /// Puts the «هل صليت؟» bar over every screen but the mushaf. It reads the
 /// route itself, so a screen opening or closing needs no wiring.
-class PrayedAskHost extends StatelessWidget {
+class PrayedAskHost extends StatefulWidget {
   const PrayedAskHost({
     super.key,
     required this.router,
@@ -418,28 +431,64 @@ class PrayedAskHost extends StatelessWidget {
   final Widget child;
 
   @override
+  State<PrayedAskHost> createState() => _PrayedAskHostState();
+}
+
+class _PrayedAskHostState extends State<PrayedAskHost> {
+  late String _path = _read();
+
+  /// The top screen's path. The route information alone goes stale after a
+  /// pushed screen is popped — it still names the popped one — which showed
+  /// this bar over the home that already carries the card.
+  String _read() {
+    try {
+      return widget.router.state.uri.path;
+    } catch (_) {
+      return widget.router.routeInformationProvider.value.uri.path;
+    }
+  }
+
+  void _changed() {
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final path = _read();
+      if (mounted && path != _path) setState(() => _path = path);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.router.routeInformationProvider.addListener(_changed);
+    widget.router.routerDelegate.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    widget.router.routeInformationProvider.removeListener(_changed);
+    widget.router.routerDelegate.removeListener(_changed);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: router.routeInformationProvider,
-      builder: (context, info, _) {
-        final path = info.uri.path;
-        // Home carries the card itself: never both at once. The mushaf is
-        // left alone too — the reader is reading.
-        if (path == '/' || path.isEmpty || path.startsWith('/mushaf')) {
-          return child;
-        }
-        // It takes its own room at the top instead of covering the screen's
-        // own bar, so nothing is hidden behind it.
-        return Column(
-          children: [
-            Material(
-              color: Theme.of(context).colorScheme.surface,
-              child: SafeArea(bottom: false, child: const PrayedAskBar()),
-            ),
-            Expanded(child: child),
-          ],
-        );
-      },
+    final path = _path;
+    // Home carries the card itself: never both at once. The mushaf is
+    // left alone too — the reader is reading.
+    if (path == '/' || path.isEmpty || path.startsWith('/mushaf')) {
+      return widget.child;
+    }
+    // It takes its own room at the top instead of covering the screen's
+    // own bar, so nothing is hidden behind it.
+    return Column(
+      children: [
+        Material(
+          color: Theme.of(context).colorScheme.surface,
+          child: const SafeArea(bottom: false, child: PrayedAskBar()),
+        ),
+        Expanded(child: widget.child),
+      ],
     );
   }
 }

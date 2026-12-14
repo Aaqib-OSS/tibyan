@@ -1184,6 +1184,8 @@
   "pagesMapJuzRead": "{read} of {total} read",
   "focusModeTitle": "Focus mode",
   "focusModeHint": "The page alone, with no frame and nothing under it, and a thin bar at the top",
+  "focusSystemBarsTitle": "Always show the navigation bar",
+  "focusSystemBarsHint": "Android's bottom bar (home, back, recents) stays on in focus mode instead of hiding until the page is tapped",
   "focusToolsLabel": "Showing the tools",
   "focusToolsButton": "Simple buttons",
   "focusToolsButtonHint": "Three small buttons in the top bar",

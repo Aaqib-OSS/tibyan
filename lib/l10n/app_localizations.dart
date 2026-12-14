@@ -4315,6 +4315,18 @@ abstract class AppLocalizations {
   /// **'الصفحة وحدها بلا إطار ولا شيء تحتها، وشريط رفيع في الأعلى'**
   String get focusModeHint;
 
+  /// No description provided for @focusSystemBarsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار شريط التنقل دائمًا'**
+  String get focusSystemBarsTitle;
+
+  /// No description provided for @focusSystemBarsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'شريط أندرويد السفلي (الرئيسية والرجوع والتطبيقات) يظل ظاهرًا في وضع التركيز بدل أن يختفي حتى تلمس الصفحة'**
+  String get focusSystemBarsHint;
+
   /// No description provided for @focusToolsLabel.
   ///
   /// In ar, this message translates to:

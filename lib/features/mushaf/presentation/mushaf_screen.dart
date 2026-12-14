@@ -408,10 +408,10 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
   }
 
   /// The system's bars show with the menus; focus mode keeps them hidden
-  /// (immersive) all the time.
+  /// (immersive) all the time, unless the reader asked them always shown.
   void _applySystemBars() {
     SystemChrome.setEnabledSystemUIMode(
-      _chrome && !_focus
+      _chrome || (ref.read(settingsProvider).focusSystemBars && _focus)
           ? SystemUiMode.edgeToEdge
           : SystemUiMode.immersiveSticky,
     );
@@ -1135,11 +1135,12 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     final pageCount = edition.pageCount;
     // Page numbers differ between editions: reopen at the same verse.
     ref.listen(editionProvider, (_, _) => _open());
-    // Focus mode turned on or off (here, or in the settings): the system's
-    // bars follow.
-    ref.listen(settingsProvider.select((s) => s.focusMode), (_, _) {
-      _applySystemBars();
-    });
+    // Focus mode turned on or off (here, or in the settings), or the
+    // reader asking the system's own bar to stay: the bars follow.
+    ref.listen(
+      settingsProvider.select((s) => (s.focusMode, s.focusSystemBars)),
+      (_, _) => _applySystemBars(),
+    );
 
     // Bookmarks are kept in Hafs numbers; a riwaya page shows each on the
     // riwaya verse that holds it.

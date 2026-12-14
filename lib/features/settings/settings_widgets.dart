@@ -1,11 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
 
 import '../prayer/prayer_providers.dart' show iqamaProvider;
 import '../../core/ui/app_toast.dart';
 
-import 'dart:io';
-
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -367,6 +367,18 @@ class FocusModeCard extends ConsumerWidget {
           value: settings.focusMode,
           onChanged: controller.setFocusMode,
         ),
+        // Android's own navigation bar (home, back, recents): hidden in
+        // focus mode until the reader taps, or always there. iOS has no
+        // such bar to keep.
+        if (settings.focusMode && defaultTargetPlatform == TargetPlatform.android)
+          SwitchListTile(
+            key: const ValueKey('settings.focusSystemBars'),
+            secondary: const Icon(Icons.smartphone_outlined),
+            title: Text(l.focusSystemBarsTitle),
+            subtitle: Text(l.focusSystemBarsHint, style: muted),
+            value: settings.focusSystemBars,
+            onChanged: controller.setFocusSystemBars,
+          ),
         const Divider(height: 1),
         label(l.focusToolsLabel),
         RadioGroup<FocusTools>(

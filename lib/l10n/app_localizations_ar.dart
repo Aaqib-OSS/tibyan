@@ -2606,6 +2606,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'الصفحة وحدها بلا إطار ولا شيء تحتها، وشريط رفيع في الأعلى';
 
   @override
+  String get focusSystemBarsTitle => 'إظهار شريط التنقل دائمًا';
+
+  @override
+  String get focusSystemBarsHint =>
+      'شريط أندرويد السفلي (الرئيسية والرجوع والتطبيقات) يظل ظاهرًا في وضع التركيز بدل أن يختفي حتى تلمس الصفحة';
+
+  @override
   String get focusToolsLabel => 'إظهار الأدوات';
 
   @override

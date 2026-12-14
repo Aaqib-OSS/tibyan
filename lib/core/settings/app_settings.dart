@@ -234,6 +234,7 @@ class AppSettings {
     this.focusMode = false,
     this.focusTools = FocusTools.button,
     this.focusToolsShown = false,
+    this.focusSystemBars = false,
     this.autoScrollSpeed = 3,
     this.pageFill = PageFill.lines,
     this.pageTurn = PageTurn.normal,
@@ -419,6 +420,11 @@ class AppSettings {
   /// bar's tools button); kept until the reader hides them.
   final bool focusToolsShown;
 
+  /// «إظهار شريط الأدوات»: focus mode keeps the top bar on the page instead
+  /// of hiding it until the reader taps. Off by default, as the mode has
+  /// always been; the reader asked (14 Dec) to be able to keep it.
+  final bool focusSystemBars;
+
   /// Auto-scroll's speed, 1 (slowest) to 10, as the reader last left it.
   final int autoScrollSpeed;
 
@@ -556,6 +562,7 @@ class AppSettings {
     bool? focusMode,
     FocusTools? focusTools,
     bool? focusToolsShown,
+    bool? focusSystemBars,
     int? autoScrollSpeed,
     PageFill? pageFill,
     PageTurn? pageTurn,
@@ -630,6 +637,7 @@ class AppSettings {
     focusMode: focusMode ?? this.focusMode,
     focusTools: focusTools ?? this.focusTools,
     focusToolsShown: focusToolsShown ?? this.focusToolsShown,
+    focusSystemBars: focusSystemBars ?? this.focusSystemBars,
     autoScrollSpeed: autoScrollSpeed ?? this.autoScrollSpeed,
     pageFill: pageFill ?? this.pageFill,
     pageTurn: pageTurn ?? this.pageTurn,

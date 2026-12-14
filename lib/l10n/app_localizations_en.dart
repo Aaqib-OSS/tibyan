@@ -2565,6 +2565,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The page alone, with no frame and nothing under it, and a thin bar at the top';
 
   @override
+  String get focusSystemBarsTitle => 'Always show the navigation bar';
+
+  @override
+  String get focusSystemBarsHint =>
+      'Android\'s bottom bar (home, back, recents) stays on in focus mode instead of hiding until the page is tapped';
+
+  @override
   String get focusToolsLabel => 'Showing the tools';
 
   @override

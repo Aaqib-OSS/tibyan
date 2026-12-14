@@ -231,10 +231,7 @@ class HomeScreen extends ConsumerWidget {
       surface: (child) => _HomeCardSurface(child: child),
     );
     // «هل صليت؟»: one card that pages between the unanswered asks.
-    final prayed = PrayedAskPager(
-      key: const ValueKey('home-prayed'),
-      surface: (child) => _HomeCardSurface(child: child),
-    );
+    final prayed = PrayedAskPager(key: const ValueKey('home-prayed'));
     final journey = _JourneyCard(
       progress: ref.watch(journeyProvider),
       ladder: ref.watch(juzLadderProvider),
@@ -1119,10 +1116,7 @@ class _ElderlyHome extends ConsumerWidget {
                   ),
                 ],
                 // «هل صليت؟», then «الاقتراحات», as on the usual home.
-                PrayedAskPager(
-                  key: const ValueKey('home-prayed'),
-                  surface: (child) => _HomeCardSurface(child: child),
-                ),
+                PrayedAskPager(key: const ValueKey('home-prayed')),
                 SuggestionCarousel(
                   key: const ValueKey('home-suggestion'),
                   surface: (child) => _HomeCardSurface(child: child),
