@@ -180,7 +180,7 @@ def build(riwaya):
         cuts, overflow = {}, {}
         for name in names[2:]:
             page = int(re.search(r'(\d{3})\.svg$', name).group(1))
-            c, o = build_line_cuts.svg_page_cuts(z.read(name).decode(), *grid)
+            c, o = build_line_cuts.svg_page_cuts_by_line(z.read(name).decode(), *grid)
             cuts[page] = [round(v, 2) for v in c]
             if o:
                 overflow[page] = [[line, d] for line, d in o]

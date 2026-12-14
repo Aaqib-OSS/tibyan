@@ -174,6 +174,109 @@ def svg_page_cuts(svg, first=FIRST, pitch=PITCH):
     return cuts, overflow
 
 
+def _item_lines(items, first, pitch):
+    """The line (0..14) each item belongs to.
+
+    Glyph bodies (taller than 4 units) go to the nearest text row, measured
+    on the page itself (a row: 15 or more bodies centred within 8 units),
+    each row labelled with its nearest grid line. A smaller item (a mark,
+    a dot) goes with the body it sits closest to vertically among those it
+    overlaps horizontally: a fatha belongs to the letter under it, even
+    when it lies nearer the line above it than a cut would allow."""
+    def grid_line(y):
+        return min(range(LINES), key=lambda k: abs(first + k * pitch - y))
+
+    ys = sorted((b[1] + b[3]) / 2 for b, _ in items if b[3] - b[1] > 4)
+    clusters = []
+    for y in ys:
+        if clusters and y - clusters[-1][-1] < 8:
+            clusters[-1].append(y)
+        else:
+            clusters.append([y])
+    rows = {}
+    for c in clusters:
+        if len(c) > 15:
+            centre = sorted(c)[len(c) // 2]
+            k = grid_line(centre)
+            # Two rows on one grid line (an off-grid page): keep the one
+            # nearer the grid.
+            if k not in rows or (abs(centre - first - k * pitch)
+                                 < abs(rows[k] - first - k * pitch)):
+                rows[k] = centre
+
+    def row_line(y):
+        if not rows:
+            return grid_line(y)
+        return min(rows, key=lambda k: abs(rows[k] - y))
+
+    lines = [None] * len(items)
+    bodies = []
+    for i, (b, _) in enumerate(items):
+        if b[3] - b[1] > 4:
+            lines[i] = row_line((b[1] + b[3]) / 2)
+            bodies.append((b, lines[i]))
+    for i, (b, _) in enumerate(items):
+        if lines[i] is not None:
+            continue
+        best = None
+        for bb, line in bodies:
+            if bb[2] < b[0] - 0.5 or bb[0] > b[2] + 0.5:
+                continue
+            gap = max(bb[1] - b[3], b[1] - bb[3], 0)
+            if best is None or gap < best[0]:
+                best = (gap, line)
+        cy = (b[1] + b[3]) / 2
+        lines[i] = best[1] if best and best[0] < pitch / 3 else row_line(cy)
+    return lines
+
+
+def svg_page_cuts_by_line(svg, first=FIRST, pitch=PITCH):
+    """(cuts[14], overflow[(line, path_d)]) like [svg_page_cuts], but every
+    contour is first given its own line ([_item_lines]), and the overflow
+    holds every contour on the wrong side of a cut as well as those that
+    cross one. [svg_page_cuts] only recorded crossing contours, so a mark
+    lying wholly past its cut (common in the riwaya artwork, where cuts sit
+    close to the next line) was drawn with the neighbouring line.
+
+    Each cut is the row, between the two grid lines, that leaves the fewest
+    contours crossing it or on its wrong side (ties: nearest the middle)."""
+    items, _ = B.read_page(svg)
+    items = items + marker_items(svg)
+    outlines = (_outlines(svg, 'content', skip_class='ayahPolygon')
+                + _outlines(svg, 'ayah_markers'))
+    assert len(outlines) == len(items), (len(outlines), len(items))
+    lines = _item_lines(items, first, pitch)
+
+    def misplaced(b, line, j, y):
+        """True when the item must be in the overflow for cut j at y."""
+        if b[1] < y < b[3]:
+            return True
+        above = b[3] <= y
+        return above != (line <= j)
+
+    cuts, overflow, taken = [], [], set()
+    for j in range(LINES - 1):
+        lo, hi = first + j * pitch + 4, first + (j + 1) * pitch - 4
+        mid = (lo + hi) / 2
+        near = [(i, b, lines[i]) for i, (b, _) in enumerate(items)
+                if b[3] > lo - pitch and b[1] < hi + pitch]
+        best, y = None, lo
+        while y <= hi:
+            n = sum(1 for _, b, line in near if misplaced(b, line, j, y))
+            key = (n, abs(y - mid))
+            if best is None or key < best[0]:
+                best = (key, y)
+            y += 0.25
+        cut = best[1]
+        cuts.append(cut)
+        for i, b, line in near:
+            if i not in taken and misplaced(b, line, j, cut):
+                taken.add(i)
+    for i in sorted(taken):
+        overflow.append((lines[i], outlines[i]))
+    return cuts, overflow
+
+
 def new_edition():
     """Yields (page, cuts[14], overflow[(line, path_d)])."""
     with zipfile.ZipFile(B.SVG_ZIP) as z:

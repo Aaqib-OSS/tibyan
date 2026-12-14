@@ -240,4 +240,21 @@ void main() {
       expect(downloadablePackSpec(spec.id), isNotNull, reason: spec.id);
     }
   });
+
+  test('a riwaya pack v2 removes the v1 it replaces', () {
+    final root = Directory.systemTemp.createTempSync('replaced');
+    addTearDown(() => root.deleteSync(recursive: true));
+    final old = Directory('${root.path}/pages-warsh-v1')..createSync();
+    File('${old.path}/.installed').writeAsStringSync('x');
+    final part = File('${root.path}/pages-warsh-v1.zip.part')
+      ..writeAsStringSync('x');
+    final spec = PagePackSpec.warsh;
+    expect(spec.id, 'pages-warsh-v2');
+    expect(spec.replaces, ['pages-warsh-v1']);
+    final installer = PagePackInstaller(root: root, spec: spec);
+    expect(installer.isInstalled, isFalse);
+    installer.removeReplaced();
+    expect(old.existsSync(), isFalse);
+    expect(part.existsSync(), isFalse);
+  });
 }

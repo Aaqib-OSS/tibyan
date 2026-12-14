@@ -84,11 +84,18 @@ List<Path> pageLineClips(
         for (final (line, path, bounds) in marks) {
           final own = line == j;
           if (!own && !bounds.overlaps(reached)) continue;
-          clip = Path.combine(
-            own ? PathOperation.union : PathOperation.difference,
-            clip,
-            path,
-          );
+          // Path.combine throws on some degenerate outlines (a sliver of a
+          // contour); that mark then keeps the band's plain edge rather
+          // than failing the whole page.
+          try {
+            clip = Path.combine(
+              own ? PathOperation.union : PathOperation.difference,
+              clip,
+              path,
+            );
+          } on StateError {
+            continue;
+          }
           if (own && bounds.isFinite) reached = reached.expandToInclude(bounds);
         }
         return clip;
@@ -128,7 +135,11 @@ Path _grown(Path path) {
     Offset(-k, k),
     Offset(-k, -k),
   ]) {
-    out = Path.combine(PathOperation.union, out, path.shift(o * _markMargin));
+    try {
+      out = Path.combine(PathOperation.union, out, path.shift(o * _markMargin));
+    } on StateError {
+      // A degenerate outline: kept as it is.
+    }
   }
   return out;
 }

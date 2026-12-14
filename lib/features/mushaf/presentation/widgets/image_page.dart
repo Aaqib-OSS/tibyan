@@ -489,13 +489,23 @@ class ImagePageData {
 ColorFilter inkFilter(Color color, {required bool alphaInk}) => alphaInk
     ? ColorFilter.mode(color, BlendMode.srcIn)
     // Opaque scan: dark = ink, light = paper (transparent). The ramp is
-    // steepened so the scan's tinted paper drops out completely.
+    // steep: the scan's tinted paper (luminance 225 and up) drops out
+    // completely, and its grey antialiased stroke edges are curved toward
+    // full ink, so the upscaled Shamarly pages read dark and crisp instead
+    // of faint (a luminance of 144 gives 64% ink; it gave 55%).
     : ColorFilter.matrix([
         0, 0, 0, 0, color.r * 255, //
         0, 0, 0, 0, color.g * 255,
         0, 0, 0, 0, color.b * 255,
-        -0.299 * 1.5, -0.587 * 1.5, -0.114 * 1.5, 0, 255 * 1.5 - 25,
+        -0.299 * 2, -0.587 * 2, -0.114 * 2, 0, 255 * 2 - 60,
       ]);
+
+/// How a page image is scaled to the screen. The opaque scans (Shamarly,
+/// 886 px wide) are enlarged on most phones and get the best filter
+/// (bicubic where the renderer has it); the alpha-ink pages are near the
+/// screen's size already.
+FilterQuality pageFilterQuality({required bool alphaInk}) =>
+    alphaInk ? FilterQuality.medium : FilterQuality.high;
 
 /// One page drawn from a page image (unchanged), coloured for the current
 /// mode, with the verses highlighted from their boxes.
@@ -1122,7 +1132,8 @@ class _ImagePagePainter extends CustomPainter {
     for (final (r, _, _) in markers) {
       look?.paintUnder(canvas, r.center, r.shortestSide / 2);
     }
-    final paint = Paint()..filterQuality = FilterQuality.medium;
+    final paint = Paint()
+      ..filterQuality = pageFilterQuality(alphaInk: alphaInk);
     if (ink != null) {
       paint.colorFilter = inkFilter(ink!, alphaInk: alphaInk);
     }
@@ -1130,7 +1141,7 @@ class _ImagePagePainter extends CustomPainter {
     final divine = divineColor;
     if (divine != null) {
       final tintPaint = Paint()
-        ..filterQuality = FilterQuality.medium
+        ..filterQuality = pageFilterQuality(alphaInk: alphaInk)
         ..colorFilter = inkFilter(divine, alphaInk: alphaInk);
       for (final r in divineNames) {
         canvas.drawImageRect(image, r, layout.toScreenRect(r), tintPaint);
@@ -1139,7 +1150,7 @@ class _ImagePagePainter extends CustomPainter {
     final tints = <Color, Paint>{};
     for (final (r, colour) in tajweed) {
       final tint = tints[colour] ??= Paint()
-        ..filterQuality = FilterQuality.medium
+        ..filterQuality = pageFilterQuality(alphaInk: alphaInk)
         ..colorFilter = inkFilter(colour, alphaInk: alphaInk);
       canvas.drawImageRect(image, r, layout.toScreenRect(r), tint);
     }
