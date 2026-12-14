@@ -7,6 +7,7 @@
 {% macro nav_links() -%}
   {{ nav_link('/features', 'المزايا' if ar else 'Features') }}
   {{ nav_link('/download', 'التحميل' if ar else 'Downloads') }}
+  {{ nav_link('/technology', 'التقنية' if ar else 'Technology') }}
   {{ nav_link('/sources', 'المصادر' if ar else 'Sources') }}
   <a href="https://train.altibyan.app/">{{ 'منصة التدريب' if ar else 'Training platform' }}</a>
   <a href="{{ lang_href if lang_href is defined else '/lang/' ~ ('en' if ar else 'ar') }}" lang="{{ 'en' if ar else 'ar' }}">{{ 'English' if ar else 'العربية' }}</a>

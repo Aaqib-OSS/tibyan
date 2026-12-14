@@ -196,3 +196,35 @@ a.dl-btn:hover .dl-name { color: var(--teal); }
   .feature-detail:has(.feature-detail-media a:nth-child(2)) h3 { margin-top: 44px; }
   .feature-detail:has(.feature-detail-media) p { padding-bottom: 12px; }
 }
+
+/* Technology */
+.tech-page { max-width: 1120px; margin-inline: auto; }
+.tech-hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(24px, 5vw, 76px); align-items: center; background: var(--teal-deep); color: #f8f2e5; padding: clamp(24px, 5vw, 64px); border-radius: 24px; }
+.tech-hero h1 { color: inherit; }
+.tech-hero p { max-width: 47ch; line-height: 1.9; }
+.tech-jumps, .tech-links div { display: flex; gap: 1.15rem; flex-wrap: wrap; }
+.tech-jumps a, .tech-jumps a:hover { color: #f8e2ae; }
+.tech-flow { margin: 0; display: grid; gap: 10px; }
+.tech-flow div { padding: 14px 18px; border: 1px solid #f4ecd841; border-radius: 12px; background: #f4ecd812; }
+.tech-flow dt { font-family: var(--f-head); color: #f8e2ae; font-weight: 600; }
+.tech-flow dd { margin: 4px 0 0; line-height: 1.65; }
+.tech-section { margin-block-start: clamp(38px, 7vw, 76px); scroll-margin-top: 100px; }
+.tech-heading, .tech-links { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; }
+.tech-timeline { margin-block-start: 18px; border-inline-start: 2px solid var(--rule); padding-inline-start: clamp(12px, 3vw, 26px); }
+.tech-timeline details { border-block-end: 1px solid var(--rule); }
+.tech-timeline summary { cursor: pointer; padding-block: 15px; font-weight: 700; }
+.tech-timeline time { margin-inline-start: 12px; color: var(--ink-2); font-size: .86em; font-weight: 400; display: inline-block; }
+.tech-notes { line-height: 1.8; padding-block-end: 18px; }
+.tech-notes ul { padding-inline-start: 1.3em; }
+.tech-notes li + li { margin-block-start: .45em; }
+.tech-api { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(16px, 5vw, 68px); border-block: 1px solid var(--rule); padding-block: 28px; }
+.tech-code { min-width: 0; text-align: left; background: #102a27; color: #f8f2e5; border-radius: 14px; padding: 20px; }
+.tech-code small { color: #e6c888; }
+.tech-code pre { margin: 8px 0 15px; font-size: .84em; overflow: auto; }
+.tech-code pre:last-child { margin-block-end: 0; }
+@media (max-width: 720px) {
+  .tech-hero, .tech-api { grid-template-columns: 1fr; }
+  .tech-hero { border-radius: 16px; }
+}
+.tech-code-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tech-code-head button { background: transparent; border: 1px solid #f4ecd86b; border-radius: 6px; color: inherit; padding: 4px 9px; font: inherit; cursor: pointer; }
