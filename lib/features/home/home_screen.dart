@@ -159,7 +159,8 @@ class HomeScreen extends ConsumerWidget {
     final prayerRadius = look.style == InterfaceStyle.makhtuta
         ? look.radius
         : null;
-    final prayerCard = ref.watch(settingsProvider.select((s) => s.homeNextPrayer))
+    final prayerCard =
+        ref.watch(settingsProvider.select((s) => s.homeNextPrayer))
         ? _Depth(
             radius: prayerRadius ?? 18,
             child: NextPrayerCard(radius: prayerRadius),
@@ -231,7 +232,10 @@ class HomeScreen extends ConsumerWidget {
       surface: (child) => _HomeCardSurface(child: child),
     );
     // «هل صليت؟»: one card that pages between the unanswered asks.
-    final prayed = PrayedAskPager(key: const ValueKey('home-prayed'));
+    final prayed = PrayedAskPager(
+      key: const ValueKey('home-prayed'),
+      radius: prayerRadius ?? 18,
+    );
     final journey = _JourneyCard(
       progress: ref.watch(journeyProvider),
       ladder: ref.watch(juzLadderProvider),
@@ -283,17 +287,24 @@ class HomeScreen extends ConsumerWidget {
                               scale: _scale(context),
                               surface: (c) => _HomeCardSurface(child: c),
                             ),
+                            const SizedBox(height: 16),
                             if (today != null) ...[
                               const SizedBox(height: 16),
                               today,
                             ],
-                            const SizedBox(height: 16),
-                            journey,
-                            const SizedBox(height: 16),
-                            prayerCard,
                           ],
                         ),
                         grid: bento,
+                        // The empty room under the sections: the next prayer
+                        // and the memorisation journey, in that order.
+                        under: Column(
+                          children: [
+                            const SizedBox(height: 16),
+                            prayerCard,
+                            const SizedBox(height: 16),
+                            journey,
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -340,18 +351,21 @@ class HomeScreen extends ConsumerWidget {
 }
 
 /// Wide windows: the reading column ([hero] over [rest]) beside the
-/// sections, which [grid] lays out as tall as that column once it is
-/// measured (null until then).
+/// sections, which [grid] lays out in the room that column leaves once
+/// [under] — the next prayer and the journey — is measured, so both
+/// columns end on the same line (null until both are known).
 class _WideColumns extends StatefulWidget {
   const _WideColumns({
     required this.hero,
     required this.rest,
     required this.grid,
+    required this.under,
   });
 
   final Widget Function({double? fill}) hero;
   final Widget rest;
   final Widget Function(double? height) grid;
+  final Widget under;
 
   @override
   State<_WideColumns> createState() => _WideColumnsState();
@@ -359,26 +373,45 @@ class _WideColumns extends StatefulWidget {
 
 class _WideColumnsState extends State<_WideColumns> {
   double? _reading;
+  double? _under;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(
-        flex: 5,
-        child: _Measured(
-          onHeight: (h) {
-            if (h != _reading) setState(() => _reading = h);
-          },
-          // The arch at a steady height on a wide window (it never
-          // shrinks below its own content).
-          child: Column(children: [widget.hero(fill: 300), widget.rest]),
+  Widget build(BuildContext context) {
+    final grid = _reading == null || _under == null
+        ? null
+        : _reading! - _under!;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 5,
+          child: _Measured(
+            onHeight: (h) {
+              if (h != _reading) setState(() => _reading = h);
+            },
+            // The arch at a steady height on a wide window (it never
+            // shrinks below its own content).
+            child: Column(children: [widget.hero(fill: 300), widget.rest]),
+          ),
         ),
-      ),
-      const SizedBox(width: 32),
-      Expanded(flex: 6, child: widget.grid(_reading)),
-    ],
-  );
+        const SizedBox(width: 32),
+        Expanded(
+          flex: 6,
+          child: Column(
+            children: [
+              widget.grid(grid),
+              _Measured(
+                onHeight: (h) {
+                  if (h != _under) setState(() => _under = h);
+                },
+                child: widget.under,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Reports its child's laid-out height after the frame.

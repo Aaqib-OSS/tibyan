@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/settings/settings_controller.dart';
+import 'prayer_tracker_screen.dart' show prayerTrackerLocation;
 import '../../../core/theme/interface_style.dart' show UiLookX;
+
 import 'package:go_router/go_router.dart';
+
 import '../../../core/ui/swipe_pager.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../home/next_prayer_card.dart'
-    show PrayerIconPainter, SkyPainter;
+import '../../home/next_prayer_card.dart' show PrayerIconPainter, SkyPainter;
 import '../data/prayer_log_repository.dart';
 import '../domain/prayed_prompt.dart';
 import '../domain/prayer_settings.dart';
@@ -117,11 +119,7 @@ String _tagOf(DateTime local) =>
     '${local.day.toString().padLeft(2, '0')}';
 
 /// Answers [ask]: records [how] in «صلواتي» and takes the ask off home.
-Future<void> answerAsk(
-  WidgetRef ref,
-  DueAsk ask,
-  PrayedHow how,
-) async {
+Future<void> answerAsk(WidgetRef ref, DueAsk ask, PrayedHow how) async {
   final day = DateTime.tryParse(ask.day);
   if (day == null) return;
   await ref.read(prayerLogRepositoryProvider).mark(day, ask.prayer, how);
@@ -146,7 +144,7 @@ class PrayedAskCard extends ConsumerWidget {
     required this.ask,
     this.onAnswered,
     this.dots,
-    this.radius = 18,
+    required this.radius,
   });
 
   final DueAsk ask;
@@ -154,6 +152,9 @@ class PrayedAskCard extends ConsumerWidget {
 
   /// The pager's dots, drawn inside the card's sky under the answers.
   final Widget? dots;
+
+  /// The same corner radius «الصلاة القادمة» is drawn with, so the two
+  /// cards read as one family in every look.
   final double radius;
 
   @override
@@ -255,10 +256,7 @@ class PrayedAskCard extends ConsumerWidget {
                     },
                     night: night,
                   ),
-                  if (dots case final d?) ...[
-                    const SizedBox(height: 2),
-                    d,
-                  ],
+                  if (dots case final d?) ...[const SizedBox(height: 2), d],
                 ],
               ),
             ),
@@ -380,7 +378,10 @@ enum _AnswerStyle { filled, glassy, ghost }
 /// Like «الصلاة القادمة», the card IS its own sky: no frame around it, and
 /// the pager dots sit inside the card, under its answers.
 class PrayedAskPager extends ConsumerStatefulWidget {
-  const PrayedAskPager({super.key});
+  const PrayedAskPager({super.key, this.radius = 18});
+
+  /// The home's card radius (see «الصلاة القادمة»).
+  final double radius;
 
   @override
   ConsumerState<PrayedAskPager> createState() => _PrayedAskPagerState();
@@ -396,21 +397,33 @@ class _PrayedAskPagerState extends ConsumerState<PrayedAskPager> {
     }
     final asks = ref.watch(dueAsksProvider).asData?.value ?? const [];
     if (asks.isEmpty) return const SizedBox.shrink();
+    final radius = widget.radius;
+    // The same soft shadow «الصلاة القادمة» sits in, so the two read as a
+    // pair of cards on the home.
     return Padding(
       padding: const EdgeInsets.only(top: 16),
-      child: SwipePager(
-        key: _pager,
-        count: asks.length,
-        identity: (i) => asks[i].key,
-        itemBuilder: (context, i) => PrayedAskCard(
-          key: ValueKey('prayed:${asks[i].key}'),
-          ask: asks[i],
-          dots: PagerDots(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          boxShadow: context.look.cardShadows,
+        ),
+        child: RepaintBoundary(
+          child: SwipePager(
+            key: _pager,
             count: asks.length,
-            at: i,
-            onPick: (j) => _pager.currentState?.goTo(j),
-            accent: Colors.white,
-            idle: Colors.white.withValues(alpha: .38),
+            identity: (i) => asks[i].key,
+            itemBuilder: (context, i) => PrayedAskCard(
+              key: ValueKey('prayed:${asks[i].key}'),
+              ask: asks[i],
+              radius: radius,
+              dots: PagerDots(
+                count: asks.length,
+                at: i,
+                onPick: (j) => _pager.currentState?.goTo(j),
+                accent: Colors.white,
+                idle: Colors.white.withValues(alpha: .38),
+              ),
+            ),
           ),
         ),
       ),
@@ -421,11 +434,7 @@ class _PrayedAskPagerState extends ConsumerState<PrayedAskPager> {
 /// Puts the «هل صليت؟» bar over every screen but the mushaf. It reads the
 /// route itself, so a screen opening or closing needs no wiring.
 class PrayedAskHost extends StatefulWidget {
-  const PrayedAskHost({
-    super.key,
-    required this.router,
-    required this.child,
-  });
+  const PrayedAskHost({super.key, required this.router, required this.child});
 
   final GoRouter router;
   final Widget child;
@@ -471,32 +480,44 @@ class _PrayedAskHostState extends State<PrayedAskHost> {
     super.dispose();
   }
 
+  /// Whether [path] is a screen the bar belongs on. It floats over the
+  /// app's inner screens only: home says it with its own card, the mushaf
+  /// is being read, and the settings landing and «صلواتي» are screens the
+  /// reader is already working in.
+  static bool _takesBar(String path) {
+    if (path.isEmpty || path == '/') return false;
+    if (path.startsWith('/mushaf') || path.startsWith('/onboarding')) {
+      return false;
+    }
+    // Every settings screen, and «صلواتي»: the reader is already there.
+    if (path.startsWith('/settings')) return false;
+    if (path.startsWith(prayerTrackerLocation)) return false;
+    return !path.startsWith('/splash');
+  }
+
   @override
   Widget build(BuildContext context) {
-    final path = _path;
-    // Home carries the card itself: never both at once. The mushaf is
-    // left alone too — the reader is reading.
-    if (path == '/' || path.isEmpty || path.startsWith('/mushaf')) {
-      return widget.child;
-    }
-    // It takes its own room at the top instead of covering the screen's
-    // own bar, so nothing is hidden behind it.
-    return Column(
+    // The app's tree is untouched: the bar floats above it instead of
+    // taking a strip at the top, so nothing shifts when it comes or goes.
+    return Stack(
       children: [
-        Material(
-          color: Theme.of(context).colorScheme.surface,
-          child: const SafeArea(bottom: false, child: PrayedAskBar()),
-        ),
-        Expanded(child: widget.child),
+        widget.child,
+        if (_takesBar(_path))
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: SafeArea(bottom: false, child: const PrayedAskBar()),
+          ),
       ],
     );
   }
 }
 
-/// The «هل صليت؟» bar over any screen but the mushaf: a slim row for the
-/// newest unanswered ask, its answers on the line under it, and «×». It
-/// waits while the mushaf is open and shows again when it closes, unless
-/// the prayer day has turned over.
+/// The «هل صليت؟» bar floating over the app's inner screens: a slim row for
+/// the newest unanswered ask, its answers on the line under it, and «×».
+/// It lies over the screen like a modal rather than taking a strip at the
+/// top, so nothing shifts when it comes or goes.
 class PrayedAskBar extends ConsumerWidget {
   const PrayedAskBar({super.key});
 
@@ -513,87 +534,95 @@ class PrayedAskBar extends ConsumerWidget {
     final prayer = prayerName(l, ask.prayer);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Material(
-        key: const ValueKey('prayed-bar'),
-        color: look.surface,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: look.line),
+          boxShadow: look.cardShadows,
         ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 6, 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.mosque_outlined, size: 18, color: look.accent),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l.prayedAskTitle(prayer),
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: look.ink,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  IconButton(
-                    key: const ValueKey('prayed-bar-close'),
-                    tooltip: l.prayedClose,
-                    onPressed: () => closeAsk(ref, ask),
-                    icon: const Icon(Icons.close, size: 18),
-                    visualDensity: VisualDensity.compact,
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size(30, 30),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      foregroundColor: look.sub,
-                    ),
-                  ),
-                ],
-              ),
-              // The four answers on their own line: they never squeeze the
-              // title, and each gets an equal share of any width.
-              Row(
-                children: [
-                  for (final (label, how) in [
-                    (l.prayedCardJamaah, PrayedHow.jamaah),
-                    (l.prayedCardOnTime, PrayedHow.onTime),
-                    (l.prayedCardLate, PrayedHow.late),
-                    (l.prayedCardMissed, PrayedHow.missed),
-                  ])
+        child: Material(
+          key: const ValueKey('prayed-bar'),
+          color: look.surface,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: look.line),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 6, 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.mosque_outlined, size: 18, color: look.accent),
+                    const SizedBox(width: 8),
                     Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: TextButton(
-                          key: ValueKey('prayed-bar-${how.name}'),
-                          // Answering takes the ask away at once; a toast on
-                          // top of that only covers the screen the reader
-                          // just came back to.
-                          onPressed: () => unawaited(answerAsk(ref, ask, how)),
-                          style: TextButton.styleFrom(
-                            foregroundColor: look.accent,
-                            padding: EdgeInsets.zero,
-                            minimumSize: const Size(0, 32),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,                            child: Text(
-                              label,
-                              maxLines: 1,
-                              style: const TextStyle(fontSize: 12),
+                      child: Text(
+                        l.prayedAskTitle(prayer),
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: look.ink,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    IconButton(
+                      key: const ValueKey('prayed-bar-close'),
+                      tooltip: l.prayedClose,
+                      onPressed: () => closeAsk(ref, ask),
+                      icon: const Icon(Icons.close, size: 18),
+                      visualDensity: VisualDensity.compact,
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(30, 30),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        foregroundColor: look.sub,
+                      ),
+                    ),
+                  ],
+                ),
+                // The four answers on their own line: they never squeeze the
+                // title, and each gets an equal share of any width.
+                Row(
+                  children: [
+                    for (final (label, how) in [
+                      (l.prayedCardJamaah, PrayedHow.jamaah),
+                      (l.prayedCardOnTime, PrayedHow.onTime),
+                      (l.prayedCardLate, PrayedHow.late),
+                      (l.prayedCardMissed, PrayedHow.missed),
+                    ])
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: TextButton(
+                            key: ValueKey('prayed-bar-${how.name}'),
+                            // Answering takes the ask away at once; a toast on
+                            // top of that only covers the screen the reader
+                            // just came back to.
+                            onPressed: () =>
+                                unawaited(answerAsk(ref, ask, how)),
+                            style: TextButton.styleFrom(
+                              foregroundColor: look.accent,
+                              padding: EdgeInsets.zero,
+                              minimumSize: const Size(0, 32),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                style: const TextStyle(fontSize: 12),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

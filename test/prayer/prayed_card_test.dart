@@ -261,7 +261,7 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             theme: tasmeeTheme(c),
             home: Scaffold(
-              body: PrayedAskCard(ask: ask, onAnswered: picked.add),
+              body: PrayedAskCard(ask: ask, radius: 18, onAnswered: picked.add),
             ),
           ),
         ),

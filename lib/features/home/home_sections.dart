@@ -32,19 +32,21 @@ class HomeBento extends StatelessWidget {
   final String secondHint;
 
   static const _gap = 12.0;
+
+  /// Before the column beside it is measured: rows of this height.
   static const _minRow = 128.0;
 
-  /// A row never grows past this: the mosaic is as tall as the reading
-  /// column beside it, and a tall window would otherwise stretch a few
-  /// cards into mostly-empty boxes.
-  static const _maxRow = 168.0;
+  /// The mosaic fills exactly the room it is given, so both columns end on
+  /// the same line; this is only the floor that keeps the cards legible at
+  /// a large text size.
+  static const _floorRow = 92.0;
 
   @override
   Widget build(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-    final min = _minRow * scale;
-    final row = ((height ?? 0) - 3 * _gap) / 4;
-    final rowHeight = row.clamp(min, _maxRow * scale);
+    final rowHeight = height == null
+        ? _minRow * scale
+        : ((height! - 3 * _gap) / 4).clamp(_floorRow * scale, 400.0);
     final s = sections;
     final rest = s.sublist(2);
     Widget small(HomeSection x) => Expanded(child: _BentoSmall(x));
