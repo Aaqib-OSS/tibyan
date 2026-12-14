@@ -4,6 +4,9 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import '../../../core/ui/settings_guide.dart';
+import '../../../core/ui/settings_guides.dart';
+
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -175,11 +178,27 @@ class _QiblaCameraViewState extends State<QiblaCameraView>
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: t.border),
           ),
-          child: Text(
-            _state == _Cam.denied
-                ? l.qiblaCameraDenied
-                : l.qiblaCameraUnavailable,
-            style: const TextStyle(height: 1.6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                _state == _Cam.denied
+                    ? l.qiblaCameraDenied
+                    : l.qiblaCameraUnavailable,
+                style: const TextStyle(height: 1.6),
+              ),
+              if (_state == _Cam.denied)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SettingsGuideButton(
+                    guide: (context) => buildSettingsGuide(
+                      context,
+                      GuideTopic.camera,
+                      open: openAppSystemSettings,
+                    ),
+                  ),
+                ),
+            ],
           ),
         );
       case _Cam.ready:

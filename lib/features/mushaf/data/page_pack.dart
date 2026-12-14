@@ -126,11 +126,12 @@ class PagePackSpec {
         sha256: sha256,
         bytes: bytes,
         format: PackFormat.svgXz,
+        // Same bytes and SHA-256 on the fallback mirror.
+        fallbacks: [
+          'https://$fallbackServerHost/mirror/packs/pages-$riwaya-v2.zip',
+        ],
         // Installed v1 packs go away by themselves once v2 lands.
         replaces: ['pages-$riwaya-v1'],
-        fallbacks: [
-          'https://$fallbackServerHost/mirror/packs/pages-$riwaya-v1.zip',
-        ],
       );
 
   static final warsh = _riwaya(
@@ -232,6 +233,18 @@ class PagePackInstaller {
 
   /// A pack that ships inside the app is always installed.
   bool get isInstalled => spec.assetDir != null || _done.existsSync();
+
+  /// Whether the reader may delete this pack: downloaded, not shipped
+  /// with the app.
+  bool get deletable => spec.assetDir == null && _done.existsSync();
+
+  /// Deletes the installed pages and any partial download, so the pack is
+  /// «available to download» again. A pack shipped with the app stays.
+  void uninstall() {
+    if (spec.assetDir != null) return;
+    if (dir.existsSync()) dir.deleteSync(recursive: true);
+    if (_part.existsSync()) _part.deleteSync();
+  }
 
   /// Stops the current download; the partial file is kept for resuming.
   void pause() => _cancelled = true;

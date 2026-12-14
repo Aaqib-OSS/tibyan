@@ -168,6 +168,27 @@ Future<void> saveVerseResults(
   });
 }
 
+/// A verse's strength now (null: not memorized).
+Future<int?> verseStrengthOf(UserDatabase db, VerseKey v) async {
+  final ref = verseRef(v.surah, v.ayah);
+  return (await db.verseStrengths([ref]))[ref];
+}
+
+/// Takes back a judgment: the verse's strength as it was before
+/// ([before] null: not memorized, so it is cleared).
+Future<void> restoreVerseStrength(
+  UserDatabase db,
+  VerseKey v,
+  int? before,
+) async {
+  final ref = verseRef(v.surah, v.ayah);
+  if (before == null) {
+    await db.clearVerseStrengths([ref]);
+  } else {
+    await db.setVerseStrengths({ref: before});
+  }
+}
+
 /// Grades a review unit: schedules its next review (FSRS) and sets the
 /// strength of its verses from the new stability; verses missed in this
 /// test stay weak.
@@ -243,12 +264,18 @@ final hifzProgressProvider = FutureProvider<HifzProgress>((ref) async {
   final strengths = await ref.watch(verseStrengthsProvider.future);
   final latest = await ref.watch(verseLatestProvider.future);
   final sessions = await ref.watch(recitationsProvider.future);
+  final cleared = await ref.watch(clearedVersesProvider.future);
   final since = DateTime.now().subtract(const Duration(days: 30));
   return HifzProgress.of(index, strengths, latest, [
     for (final s in sessions)
       if (s.endedAt.isAfter(since) && s.accuracy != null) s.accuracy!,
-  ]);
+  ], cleared: cleared);
 });
+
+/// Verses taken off by «امسح حفظ هذه الآيات», with when.
+final clearedVersesProvider = StreamProvider<Map<String, DateTime>>(
+  (ref) => ref.watch(userDatabaseProvider).watchClearedVerses(),
+);
 
 /// Goals not deleted, newest first.
 final hifzGoalRowsProvider = StreamProvider<List<HifzGoalRow>>(
@@ -293,6 +320,15 @@ final goalStatusesProvider = FutureProvider<List<(HifzGoalRow, GoalStatus)>>((
 typedef Journey = ({int memorized, int mastered});
 
 final journeyProvider = Provider<Journey>((ref) {
+  // Counted as «خريطة الحفظ» counts them once it is ready: a recited verse
+  // is memorized, and a cleared verse's older recitations no longer count.
+  final progress = ref.watch(hifzProgressProvider).value;
+  if (progress != null) {
+    return (
+      memorized: progress.overall.memorized,
+      mastered: progress.overall.mastered,
+    );
+  }
   final strengths = ref.watch(verseStrengthsProvider).value ?? const {};
   final latest = ref.watch(verseLatestProvider).value ?? const {};
   return (
@@ -333,6 +369,15 @@ JuzLadder juzLadder(
 }
 
 final juzLadderProvider = Provider<JuzLadder>((ref) {
+  // As «خريطة الحفظ» counts, once it is ready (a cleared verse's older
+  // recitations no longer count as mastered).
+  final progress = ref.watch(hifzProgressProvider).value;
+  if (progress != null) {
+    return (
+      memorized: [for (final j in progress.juzs) j.memorizedShare],
+      mastered: [for (final j in progress.juzs) j.masteredShare],
+    );
+  }
   final strengths = ref.watch(verseStrengthsProvider).value ?? const {};
   final latest = ref.watch(verseLatestProvider).value ?? const {};
   // Nothing memorized or recited: an empty ladder, without reading the

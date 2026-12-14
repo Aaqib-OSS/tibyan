@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tibyan/core/backup/backup.dart';
 import 'package:tibyan/core/db/user_database.dart';
@@ -10,12 +11,15 @@ import 'package:tibyan/features/hifz/data/recitation_service.dart';
 import 'package:tibyan/features/hifz/data/recitation_store.dart';
 import 'package:tibyan/features/hifz/domain/fsrs.dart';
 import 'package:tibyan/features/hifz/domain/hifz_goal.dart';
+import 'package:tibyan/features/hifz/hifz_providers.dart';
 import 'package:tibyan/features/hifz/domain/hifz_progress.dart';
 import 'package:tibyan/features/hifz/domain/recitation_record.dart';
 import 'package:tibyan/features/hifz/domain/strength.dart';
 import 'package:tibyan/features/khatma/domain/day.dart';
 import 'package:tibyan/features/khatma/domain/khatmah.dart';
 import 'package:tibyan/features/khatma/domain/quran_index.dart';
+import 'package:tibyan/features/khatma/khatma_providers.dart';
+import 'package:tibyan/features/mushaf/mushaf_providers.dart';
 
 import '../khatma/support.dart';
 
@@ -348,4 +352,94 @@ void main() {
     expect(p.accuracy30, closeTo(0.775, 1e-9));
     expect(p.juzMemorized, 0);
   });
+
+  test('«امسح حفظ هذه الآيات» clears verses, syncs, and drops their earlier recitations', () async {
+    final db = UserDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await db.setVerseStrengths({'112:1': 4, '112:2': 3});
+    await db.clearVerseStrengths(['112:1']);
+    expect(await db.verseStrengths(['112:1', '112:2']), {'112:2': 3});
+    final cleared = await db.watchClearedVerses().first;
+    expect(cleared.keys, ['112:1']);
+    final outbox = await db.select(db.outbox).get();
+    final sent = outbox.where((e) => e.entity == 'memorization');
+    expect(
+      sent.any(
+        (e) =>
+            e.payload.contains('"deletedAt"') &&
+            !e.payload.contains('"deletedAt":null'),
+      ),
+      isTrue,
+    );
+    // A mastered recitation before the clear no longer counts.
+    final id = index.idOf(112, 1);
+    final before = cleared['112:1']!.subtract(const Duration(minutes: 1));
+    final p = HifzProgress.of(
+      index,
+      {},
+      {id: (accuracy: 1.0, at: before)},
+      [],
+      cleared: cleared,
+    );
+    expect(p.states[id], isNull);
+    // Memorized again later: it comes back.
+    await db.setVerseStrengths({'112:1': 2});
+    expect(await db.watchClearedVerses().first, isEmpty);
+  });
+
+  test('taking back a judgment restores the strength before it', () async {
+    final db = UserDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    const v = (surah: 112, ayah: 1);
+    await saveVerseResults(db, {v: VerseResult.remembered});
+    await restoreVerseStrength(db, v, null);
+    expect(await verseStrengthOf(db, v), isNull);
+    await db.setVerseStrengths({'112:1': 2});
+    await saveVerseResults(db, {v: VerseResult.remembered});
+    await restoreVerseStrength(db, v, 2);
+    expect(await verseStrengthOf(db, v), 2);
+  });
+
+  // The home card read «محفوظ ٦ آيات، منها ٧ متقنة»: it counted
+  // strengths for memorized and recitations for mastered.
+  test(
+    'the journey counts as the hifz map: never more mastered than memorized',
+    () async {
+      final db = UserDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final id1 = index.idOf(112, 1);
+      final id2 = index.idOf(112, 2);
+      await recordRecitation(db, index, _record({id1: 1.0, id2: 1.0}));
+      await db.setVerseStrengths({'112:1': 4});
+      final c = ProviderContainer(
+        overrides: [
+          userDatabaseProvider.overrideWithValue(db),
+          quranIndexProvider.overrideWith((ref) async => index),
+        ],
+      );
+      addTearDown(c.dispose);
+      final sub = c.listen(journeyProvider, (_, _) {});
+      addTearDown(sub.close);
+      await c.read(hifzProgressProvider.future);
+      final j = c.read(journeyProvider);
+      expect(j.mastered, lessThanOrEqualTo(j.memorized));
+      expect(j, (memorized: 2, mastered: 2));
+      // A cleared verse's earlier recitation counts in neither.
+      await db.clearVerseStrengths(['112:1', '112:2']);
+      final c2 = ProviderContainer(
+        overrides: [
+          userDatabaseProvider.overrideWithValue(db),
+          quranIndexProvider.overrideWith((ref) async => index),
+        ],
+      );
+      addTearDown(c2.dispose);
+      final s1 = c2.listen(journeyProvider, (_, _) {});
+      final s2 = c2.listen(juzLadderProvider, (_, _) {});
+      addTearDown(s1.close);
+      addTearDown(s2.close);
+      await c2.read(hifzProgressProvider.future);
+      expect(c2.read(journeyProvider), (memorized: 0, mastered: 0));
+      expect(c2.read(juzLadderProvider).mastered[29], 0);
+    },
+  );
 }

@@ -41,10 +41,40 @@ String verseLabel(BuildContext context, WidgetRef ref, int surah, int ayah) {
   );
 }
 
+/// A note's verses: one verse as [verseLabel]; several in one surah as
+/// «سورة الفاتحة | الآيات ٢–٣».
+String noteVersesLabel(
+  BuildContext context,
+  WidgetRef ref,
+  int surah,
+  int ayah,
+  List<(int, int)> more,
+) {
+  final same = [
+    for (final (s, a) in more)
+      if (s == surah) a,
+  ];
+  if (same.isEmpty || same.length != more.length) {
+    return verseLabel(context, ref, surah, ayah);
+  }
+  final l = AppLocalizations.of(context);
+  final surahs = ref.watch(surahsProvider).value;
+  final digits = NumberFormatter(Localizations.localeOf(context));
+  final all = [ayah, ...same]..sort();
+  return l.journalVersesRef(
+    surahs == null ? '$surah' : surahName(context, surahs[surah - 1]),
+    digits(all.first),
+    digits(all.last),
+  );
+}
+
 /// The reader's notes on verses: newest first, searchable; each opens
 /// its verse.
 class JournalScreen extends ConsumerStatefulWidget {
-  const JournalScreen({super.key});
+  const JournalScreen({super.key, this.surah});
+
+  /// Only the notes on this surah (a suggestion's link); null: all.
+  final int? surah;
 
   @override
   ConsumerState<JournalScreen> createState() => _JournalScreenState();
@@ -57,7 +87,12 @@ class _JournalScreenState extends ConsumerState<JournalScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final t = context.tokens.colors;
-    final notes = ref.watch(_journalProvider(_query)).value;
+    final only = widget.surah;
+    final notes = ref
+        .watch(_journalProvider(_query))
+        .value
+        ?.where((n) => only == null || n.surah == only)
+        .toList();
     return LookScaffold(
       maxWidth: ContentWidth.text,
       body: SafeArea(
@@ -261,6 +296,159 @@ Future<void> showReflectionSheet(
   ),
 );
 
+/// One tap on a shaded verse: its reflection notes, each with an «×» that
+/// deletes the note (after a confirm) and with it the verse's shading.
+/// [onVerseMenu] (a long press): a button that opens the verse's menu.
+Future<void> showReflectionNotes(
+  BuildContext context, {
+  required int surah,
+  required int ayah,
+  VoidCallback? onVerseMenu,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  showDragHandle: true,
+  builder: (_) => LookTheme(
+    child: _ReflectionNotes(surah: surah, ayah: ayah, onVerseMenu: onVerseMenu),
+  ),
+);
+
+/// The page's «×» on a shaded verse: asks, then deletes every note on the
+/// verse (their shading goes with them).
+Future<void> removeReflectionsOn(
+  BuildContext context,
+  WidgetRef ref, {
+  required int surah,
+  required int ayah,
+}) async {
+  final l = AppLocalizations.of(context);
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      key: const ValueKey('reflection-remove-confirm'),
+      title: Text(l.reflectionRemoveTitle),
+      content: Text(l.reflectionRemoveBody),
+      actions: [
+        TextButton(
+          autofocus: true,
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l.deleteDownloadOk),
+        ),
+      ],
+    ),
+  );
+  if (ok != true) return;
+  final repo = ref.read(activityRepositoryProvider);
+  final notes = await repo.watchReflectionsOn(surah, ayah).first;
+  for (final n in notes) {
+    await repo.deleteReflection(n.uuid);
+  }
+}
+
+class _ReflectionNotes extends ConsumerWidget {
+  const _ReflectionNotes({
+    required this.surah,
+    required this.ayah,
+    this.onVerseMenu,
+  });
+
+  final int surah;
+  final int ayah;
+  final VoidCallback? onVerseMenu;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final t = context.tokens.colors;
+    final notes = ref.watch(_notesOnVerseProvider((surah, ayah))).value;
+    if (notes != null && notes.isEmpty) {
+      // The last one was deleted: nothing left to show.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) Navigator.of(context).maybePop();
+      });
+    }
+    return Padding(
+      key: const ValueKey('reflection-notes'),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l.journalEarlier,
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          ),
+          Text(
+            verseLabel(context, ref, surah, ayah),
+            style: TextStyle(color: t.muted, fontSize: 13),
+          ),
+          const SizedBox(height: 8),
+          for (final n in notes ?? const <ReflectionRow>[])
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(n.body),
+              subtitle: Text(formatDay(context, Day.of(n.createdAt))),
+              trailing: IconButton(
+                key: ValueKey('reflection-remove-${n.uuid}'),
+                tooltip: l.reflectionRemove,
+                icon: const Icon(Icons.close),
+                onPressed: () async {
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: Text(l.reflectionRemoveTitle),
+                      content: Text(l.reflectionRemoveBody),
+                      actions: [
+                        TextButton(
+                          autofocus: true,
+                          onPressed: () => Navigator.pop(context, false),
+                          child: Text(l.cancel),
+                        ),
+                        FilledButton(
+                          onPressed: () => Navigator.pop(context, true),
+                          child: Text(l.deleteDownloadOk),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (ok != true) return;
+                  await ref
+                      .read(activityRepositoryProvider)
+                      .deleteReflection(n.uuid);
+                },
+              ),
+            ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.of(context).pop();
+              showReflectionSheet(context, surah: surah, ayah: ayah);
+            },
+            icon: const Icon(Icons.edit_note),
+            label: Text(l.journalAdd),
+          ),
+          if (onVerseMenu != null) ...[
+            const SizedBox(height: 8),
+            TextButton.icon(
+              key: const ValueKey('reflection-verse-menu'),
+              onPressed: () {
+                Navigator.of(context).pop();
+                onVerseMenu!();
+              },
+              icon: const Icon(Icons.more_horiz),
+              label: Text(l.reflectionVerseMenu),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _ReflectionSheet extends ConsumerStatefulWidget {
   const _ReflectionSheet({
     required this.surah,
@@ -308,7 +496,14 @@ class _ReflectionSheetState extends ConsumerState<_ReflectionSheet> {
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
           ),
           Text(
-            verseLabel(context, ref, widget.surah, widget.ayah),
+            noteVersesLabel(
+              context,
+              ref,
+              widget.surah,
+              widget.ayah,
+              widget.additionalVerses,
+            ),
+            key: const ValueKey('reflection-sheet-verses'),
             style: TextStyle(color: t.muted, fontSize: 13),
           ),
           const SizedBox(height: 10),

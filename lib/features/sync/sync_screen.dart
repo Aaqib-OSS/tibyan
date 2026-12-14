@@ -32,9 +32,22 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
 
   Future<void> _toggle(bool on) async {
     final c = ref.read(cloudSyncProvider.notifier);
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     try {
       on ? await c.enable() : await c.disable();
+    } on CloudConnectException catch (e) {
+      final why = e.detail;
+      messenger.showSnackBar(
+        appToast(
+          content: Text(
+            e.cancelled && why == null
+                ? l.syncSignInCancelled
+                : l.syncSignInFailed(why ?? ''),
+          ),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }

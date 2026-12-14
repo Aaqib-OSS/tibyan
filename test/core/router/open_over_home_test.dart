@@ -52,4 +52,21 @@ void main() {
       expect(r.canPop(), isFalse);
     });
   }
+
+  testWidgets('the same link handed over twice opens once', (tester) async {
+    final r = router();
+    addTearDown(r.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: r));
+    await tester.pumpAndSettle();
+    final a = openOverHome(r, '/prayer?p=asr');
+    final b = openOverHome(r, '/prayer?p=asr');
+    await tester.pumpAndSettle();
+    await Future.wait([a, b]);
+    await tester.pumpAndSettle();
+    expect(find.text('/prayer'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
+    expect(r.canPop(), isFalse);
+  });
 }

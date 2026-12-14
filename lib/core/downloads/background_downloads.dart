@@ -51,9 +51,24 @@ class BackgroundDownloads {
   Future<void>? _started;
   final _held = <String>{};
 
+  /// Tasks being queued again by [requeueWaiting]: their cancellation is
+  /// not an end.
+  final _requeueing = <String>{};
+
+  /// Tasks the reader cancelled: their cancellation is an end, not a stop
+  /// by the system.
+  final _cancelling = <String>{};
+
   /// Called when the reader taps a download's notification (the app
   /// opens the Downloads screen; nothing is queued).
   void Function()? onNotificationTap;
+
+  /// Whether the network a failed task needs is gone right now (no
+  /// connection, or mobile data while downloads wait for Wi‑Fi). Android
+  /// stops a running download when its network goes and reports it as
+  /// failed; such a task is queued again, to go on when the network is
+  /// back, instead of being dropped.
+  Future<bool> Function()? networkGone;
 
   /// Every task not yet finished and installed, by task id.
   final tasks = ValueNotifier<Map<String, TaskRecord>>(const {});
@@ -107,7 +122,7 @@ class BackgroundDownloads {
           r.status == TaskStatus.complete &&
           r.task is DownloadTask) {
         await h.onFinishedWhileAway(r.task as DownloadTask);
-        away.add(r.task.displayName);
+        if (h.notifications != null) away.add(r.task.displayName);
       }
     }
     // One summary toast for all of them.
@@ -138,6 +153,7 @@ class BackgroundDownloads {
   /// Queues [task] (its handler takes over when it ends) and asks for
   /// notifications without holding the download on the answer.
   Future<bool> enqueue(DownloadTask task) async {
+    _cancelling.remove(task.taskId);
     task = await _safePriority(task);
     final ok = await dl.enqueue(task);
     if (ok) {
@@ -193,6 +209,7 @@ class BackgroundDownloads {
 
   Future<void> cancel(Iterable<String> ids) async {
     if (ids.isEmpty) return;
+    _cancelling.addAll(ids);
     await dl.cancelTasksWithIds(ids);
     for (final id in ids) {
       await forget(id);
@@ -208,6 +225,78 @@ class BackgroundDownloads {
     }
   }
 
+  /// Queues again every task still waiting to start, so it takes the
+  /// current Wi‑Fi rule. The downloader applies a new rule only to its
+  /// WorkManager tasks; a user-initiated job (the mushaf packs, the
+  /// tafsirs) keeps the network it was queued with, so «continue over
+  /// mobile data» left it waiting for Wi‑Fi.
+  Future<void> requeueWaiting() async {
+    final waiting = [
+      for (final r in tasks.value.values)
+        if (r.task is DownloadTask &&
+            !_held.contains(r.taskId) &&
+            (r.status == TaskStatus.enqueued ||
+                r.status == TaskStatus.waitingToRetry))
+          r,
+    ];
+    for (final r in waiting) {
+      _requeueing.add(r.taskId);
+      try {
+        await dl.cancelTasksWithIds([r.taskId]);
+        await dl.enqueue(r.task);
+        _set(TaskRecord(r.task, TaskStatus.enqueued, 0, r.expectedFileSize));
+      } catch (_) {
+        _requeueing.remove(r.taskId);
+      }
+    }
+  }
+
+  /// Queues again every task listed as still to run that the downloader
+  /// no longer knows: Android stopped it when the network changed and the
+  /// news of it did not reach the app. Called on every network change.
+  Future<void> recoverLost() async {
+    final pending = [
+      for (final r in tasks.value.values)
+        if (r.task is DownloadTask &&
+            !_held.contains(r.taskId) &&
+            !_cancelling.contains(r.taskId) &&
+            (r.status == TaskStatus.enqueued ||
+                r.status == TaskStatus.running ||
+                r.status == TaskStatus.waitingToRetry))
+          r,
+    ];
+    for (final r in pending) {
+      try {
+        if (await dl.taskForId(r.taskId) != null) continue;
+        if (!tasks.value.containsKey(r.taskId)) continue;
+        if (await dl.enqueue(r.task)) {
+          _set(TaskRecord(r.task, TaskStatus.enqueued, 0, r.expectedFileSize));
+          await _handlers[r.task.group]?.onUpdate(
+            TaskStatusUpdate(r.task, TaskStatus.enqueued),
+          );
+        }
+      } catch (_) {
+        // Tried again at the next network change.
+      }
+    }
+  }
+
+  /// Queues [task] again when it failed only because its network went.
+  Future<bool> _waitForNetwork(DownloadTask task, TaskRecord? old) async {
+    final gone = networkGone;
+    if (gone == null) return false;
+    try {
+      if (!await gone()) return false;
+      if (!await dl.enqueue(task)) return false;
+    } catch (_) {
+      return false;
+    }
+    _set(TaskRecord(task, TaskStatus.enqueued, 0, old?.expectedFileSize ?? -1));
+    final h = _handlers[task.group];
+    await h?.onUpdate(TaskStatusUpdate(task, TaskStatus.enqueued));
+    return true;
+  }
+
   void _set(TaskRecord r) => tasks.value = {...tasks.value, r.taskId: r};
 
   Future<void> _onUpdate(TaskUpdate update) async {
@@ -216,7 +305,25 @@ class BackgroundDownloads {
     if (h == null) return;
     // A held task's cancellation: it stays listed as paused.
     if (_held.contains(task.taskId)) return;
+    if (update is TaskStatusUpdate &&
+        update.status == TaskStatus.canceled &&
+        _requeueing.remove(task.taskId)) {
+      return;
+    }
     final old = tasks.value[task.taskId];
+    final userCancel =
+        update is TaskStatusUpdate &&
+        update.status == TaskStatus.canceled &&
+        _cancelling.remove(task.taskId);
+    // Android stops a running download when its network goes; the
+    // downloader reports that as failed or as cancelled.
+    if (update is TaskStatusUpdate &&
+        (update.status == TaskStatus.failed ||
+            (update.status == TaskStatus.canceled && !userCancel)) &&
+        task is DownloadTask &&
+        await _waitForNetwork(task, old)) {
+      return;
+    }
     switch (update) {
       case TaskProgressUpdate(:final progress, :final expectedFileSize):
         if (progress >= 0) {
@@ -247,6 +354,9 @@ class BackgroundDownloads {
         }
     }
     await h.onUpdate(update);
+    // A quiet kind (no notification, as the adhan fetched on its own)
+    // raises no toast either.
+    if (h.notifications == null) return;
     if (update is TaskStatusUpdate && task is DownloadTask) {
       final status = update.status;
       if (status == TaskStatus.complete) {

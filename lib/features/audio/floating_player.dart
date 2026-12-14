@@ -122,7 +122,11 @@ class _FloatingPlayerState extends ConsumerState<FloatingPlayer> {
                   },
                   child: AnimatedOpacity(
                     duration: const Duration(milliseconds: 150),
-                    opacity: _touched || _dragging != null ? 1 : 0.4,
+                    opacity: _touched || _dragging != null
+                        ? 1
+                        : ref.watch(
+                            settingsProvider.select((s) => s.playerIdleOpacity),
+                          ),
                     child: widget.style == PlayerStyle.pill
                         ? const _PlayerPill()
                         : const _PlayerButton(),

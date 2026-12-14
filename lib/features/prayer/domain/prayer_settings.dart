@@ -336,6 +336,15 @@ class PrayerSettings {
 
   /// A prayer's sound: its own when it has one, else the adhan (the tone
   /// until a recording is downloaded).
+  /// The muezzins an alert can play: the general one and any prayer's
+  /// own, for prayers set to the adhan. Empty while prayer times are off.
+  Set<String> get adhanMuezzins => {
+    if (enabled) ...[
+      for (final p in PrayerKind.values)
+        if (soundOf(p) == AlertSound.adhan) custom[p]?.muezzin ?? muezzin,
+    ],
+  };
+
   AlertSound soundOf(PrayerKind p) => custom[p]?.sound ?? AlertSound.adhan;
 
   PrayerAdhan? customOf(PrayerKind p) => custom[p];

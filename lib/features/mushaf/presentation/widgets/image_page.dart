@@ -827,6 +827,28 @@ class _ImageMushafPageState extends ConsumerState<ImageMushafPage> {
                   ),
                 );
             }
+            final remove = x.onShadeRemove;
+            if (remove != null && x.shaded.isNotEmpty) {
+              for (final k in shadeRunStarts([
+                for (final (k, _) in data.pieces) k,
+              ], x.shaded)) {
+                final r = layout.toScreenRect(
+                  data.pieces.firstWhere((p) => p.$1 == k).$2,
+                );
+                handles.add(
+                  Positioned(
+                    key: ValueKey('shade-remove-${k.surah}:${k.ayah}'),
+                    left: r.right - 19,
+                    top: r.top - 27,
+                    child: ShadeRemoveButton(
+                      color: tokens.colors.goldText,
+                      label: l.reflectionRemove,
+                      onTap: () => remove(k),
+                    ),
+                  ),
+                );
+              }
+            }
             return Stack(
               clipBehavior: Clip.none,
               children: [
@@ -927,6 +949,10 @@ class _ImageMushafPageState extends ConsumerState<ImageMushafPage> {
                               : tokens.colors.ink,
                           highlight: tokens.colors.highlight,
                           touchColor: x.touchColor,
+                          shadeColor: x.shadeColor,
+                          shaded: x.shaded.isEmpty
+                              ? const []
+                              : layout.frames(piecesOf(x.shaded.contains)),
                           touched: x.touched == null
                               ? const []
                               : layout.frames(piecesOf((k) => k == x.touched)),
@@ -1045,6 +1071,8 @@ class _ImagePagePainter extends CustomPainter {
     required this.word,
     required this.touched,
     required this.touchColor,
+    this.shaded = const [],
+    this.shadeColor,
     required this.selected,
     required this.rings,
     required this.look,
@@ -1095,11 +1123,18 @@ class _ImagePagePainter extends CustomPainter {
   final List<Rect> touched;
   final Color? touchColor;
 
+  /// Verses with a reflection note (screen pixels).
+  final List<Rect> shaded;
+  final Color? shadeColor;
+
   /// Marked verse-end markers and their mark colour.
   final List<(Rect, Color)> rings;
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (shadeColor != null) {
+      paintVerseBoxes(canvas, shaded, shadeColor!, stroke: 0.5, radius: 5);
+    }
     paintVerseBoxes(canvas, selected, highlight, stroke: 1.2, radius: 5);
     if (touchColor != null) {
       paintVerseBoxes(canvas, touched, touchColor!, stroke: 1.2, radius: 5);
@@ -1214,6 +1249,8 @@ class _ImagePagePainter extends CustomPainter {
       old.divineColor != divineColor ||
       old.look != look ||
       !listEquals(old.touched, touched) ||
+      !listEquals(old.shaded, shaded) ||
+      old.shadeColor != shadeColor ||
       !listEquals(old.selected, selected) ||
       !listEquals(old.rings, rings) ||
       !listEquals(old.hidden, hidden) ||

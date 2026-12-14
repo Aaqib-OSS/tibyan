@@ -153,7 +153,10 @@ void main() {
 
     // Step 6: a reciter, skipped; streaming needs no download.
     expect(location(tester), OnboardingStep.reciter.location);
-    expect(find.text('تقدر تسمع أي شيخ أونلاين من غير تحميل'), findsOneWidget);
+    expect(
+      find.text('يمكنك الاستماع إلى أي قارئ عبر الإنترنت دون تحميل'),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const ValueKey('onboarding-skip-step')));
     await settle(tester);
 

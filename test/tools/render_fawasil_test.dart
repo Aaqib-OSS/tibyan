@@ -9,6 +9,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tibyan/features/suggestions/suggestion_providers.dart';
+import 'package:tibyan/features/suggestions/presentation/home_plans_card.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tibyan/app.dart';
@@ -150,6 +152,8 @@ void main() {
             featureFlagsProvider.overrideWithValue(flags),
             sharedPreferencesProvider.overrideWithValue(shared),
             contentDatabaseProvider.overrideWithValue(db),
+            suggestionsProvider.overrideWith((ref) async => const []),
+            homePlansProvider.overrideWith((ref, s) async => const HomePlans()),
             userDatabaseProvider.overrideWithValue(user),
             packRootProvider.overrideWithValue(root),
             readingPositionProvider.overrideWith((ref) => Stream.value(null)),

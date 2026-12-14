@@ -34,6 +34,7 @@ import '../prayer/domain/prayer_settings.dart';
 import '../prayer/prayer_providers.dart';
 import '../prayer/services/prayer_desktop.dart';
 import '../prayer/services/prayer_runtime.dart' show prayerDesktopProvider;
+import '../../core/ui/app_toast.dart';
 
 /// What closing the window does.
 enum CloseAction {
@@ -487,7 +488,7 @@ class DesktopBackgroundTiles extends ConsumerWidget {
                   .create(l.appTitle);
               if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
+                appToast(
                   content: Text(
                     ok ? l.desktopShortcutDone : l.desktopShortcutFailed,
                   ),

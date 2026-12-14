@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ui/app_toast.dart';
+import '../../../core/ui/settings_guide.dart';
+import '../../../core/ui/settings_guides.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../khatma/khatma_providers.dart' show reminderSchedulerProvider;
 import '../../settings/desktop_background.dart';
@@ -64,16 +66,36 @@ Future<void> enablePrayerTimes(BuildContext context, WidgetRef ref) async {
   }
   final granted = await reminders.requestPermission();
   if (!granted && !PrayerDesktop.supported) {
-    messenger?.showSnackBar(appToast(content: Text(l.prayerNotifDenied)));
+    messenger?.showSnackBar(
+      appToast(
+        content: Text(l.prayerNotifDenied),
+        action: SnackBarAction(
+          label: l.guideHow,
+          onPressed: () async {
+            if (!context.mounted) return;
+            final g = await buildSettingsGuide(
+              context,
+              GuideTopic.notifications,
+              open: native.openNotificationSettings,
+              isFixed: reminders.requestPermission,
+            );
+            if (context.mounted) await showSettingsGuide(context, g);
+          },
+        ),
+      ),
+    );
   }
   await ctrl.update((x) => x.copyWith(enabled: true));
-  // The default muezzin downloads now; until it is in, the gentle tone.
+  // The default muezzin downloads now, quietly (no notification, no
+  // toast); until it is in, the gentle tone.
   if (!adhan.isInstalled(s.muezzin)) {
     unawaited(
-      adhan.download(
-        s.muezzin,
-        label: muezzinOf(s.muezzin).name(l.localeName == 'ar'),
-      ),
+      adhan
+          .ensure(
+            s.muezzin,
+            label: muezzinOf(s.muezzin).name(l.localeName == 'ar'),
+          )
+          .catchError((_) {}),
     );
   }
   if (!context.mounted) return;
@@ -85,6 +107,14 @@ Future<void> enablePrayerTimes(BuildContext context, WidgetRef ref) async {
           title: Text(l.prayerExactTitle),
           content: Text(l.prayerExactBody),
           actions: [
+            SettingsGuideButton(
+              guide: (context) => buildSettingsGuide(
+                context,
+                GuideTopic.exactAlarms,
+                open: native.requestExact,
+                isFixed: native.canScheduleExact,
+              ),
+            ),
             TextButton(
               onPressed: () => Navigator.pop(context, false),
               child: Text(l.prayerDesktopNo),
@@ -108,6 +138,14 @@ Future<void> enablePrayerTimes(BuildContext context, WidgetRef ref) async {
           title: Text(l.prayerFullScreenTitle),
           content: Text(l.prayerFullScreenBody),
           actions: [
+            SettingsGuideButton(
+              guide: (context) => buildSettingsGuide(
+                context,
+                GuideTopic.fullScreen,
+                open: native.requestFullScreen,
+                isFixed: native.canFullScreen,
+              ),
+            ),
             TextButton(
               onPressed: () => Navigator.pop(context, false),
               child: Text(l.prayerDesktopNo),

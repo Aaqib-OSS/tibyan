@@ -34,6 +34,7 @@ import '../../tasmee/presentation/tasmee_settings_screen.dart'
     show tasmeeModelInfoProvider;
 import '../data/page_pack.dart';
 import '../mushaf_providers.dart';
+import '../../../core/settings/settings_controller.dart';
 import 'background_downloads_list.dart';
 import 'widgets/illuminated_frame.dart';
 
@@ -1086,6 +1087,17 @@ class _CatalogBuilder extends ConsumerWidget {
                 bytes: PagePackSpec.of(e).bytes,
                 onStart: ref.read(editionDownloadProvider(e).notifier).start,
                 onPause: ref.read(editionDownloadProvider(e).notifier).pause,
+                // The bundled Madina 1441 has no delete; the edition being
+                // read asks to switch first.
+                onDelete:
+                    p.phase == PackPhase.installed &&
+                        PagePackSpec.of(e).assetDir == null
+                    ? () =>
+                          ref.read(editionDownloadProvider(e).notifier).delete()
+                    : null,
+                blocked: ref.read(editionProvider) == e
+                    ? (context) => _editionInUse(context, ref, e)
+                    : null,
               ),
             ),
         ];
@@ -1160,6 +1172,21 @@ class _CatalogBuilder extends ConsumerWidget {
                                   ),
                           ),
                         ),
+                        if (have.isNotEmpty)
+                          SizedBox(
+                            width: 48,
+                            child: Center(
+                              child: DeleteDownloadButton(
+                                key: ValueKey(
+                                  'downloads-delete-reciter-${r.id}',
+                                ),
+                                name: label,
+                                bytes: bytes,
+                                onDelete: () async =>
+                                    bg.files.deleteReciter(r.id),
+                              ),
+                            ),
+                          ),
                       ],
                     ),
             ),
@@ -1228,10 +1255,18 @@ class _CatalogBuilder extends ConsumerWidget {
                         width: 48,
                         child: Center(
                           child: modelHere
-                              ? Icon(
-                                  Icons.check_circle,
-                                  color: context.tokens.colors.control,
-                                  semanticLabel: l.downloadDone,
+                              ? DeleteDownloadButton(
+                                  key: const ValueKey(
+                                    'downloads-delete-tasmee-model',
+                                  ),
+                                  name: l.tasmeeModelTitle,
+                                  bytes: info!.$2,
+                                  onDelete: () async {
+                                    await ref
+                                        .read(tasmeeBackendProvider)
+                                        .deleteModel();
+                                    ref.invalidate(tasmeeModelInfoProvider);
+                                  },
                                 )
                               : IconButton(
                                   tooltip: l.downloadStart,
@@ -1281,6 +1316,7 @@ class _CatalogBuilder extends ConsumerWidget {
               onStart: () => unawaited(
                 ref.read(semanticDownloadProvider.notifier).start(),
               ),
+              onDelete: ref.read(semanticDownloadProvider.notifier).delete,
             ),
           ),
         ];
@@ -1330,17 +1366,11 @@ _Item _adhanItem(
         AdhanPhase.idle => l.downloadsAvailableShort,
       };
       final Widget action = switch (st.phase) {
-        AdhanPhase.installed => IconButton(
-          tooltip: l.adhanDelete(name),
-          onPressed: () async {
-            final ok = await confirmDeleteDownload(
-              context,
-              name: name,
-              bytes: st.bytes,
-            );
-            if (ok) await adhan.delete(slug);
-          },
-          icon: const Icon(Icons.delete_outline),
+        AdhanPhase.installed => DeleteDownloadButton(
+          key: ValueKey('downloads-delete-adhan-$slug'),
+          name: name,
+          bytes: st.bytes,
+          onDelete: () => adhan.delete(slug),
         ),
         AdhanPhase.downloading => IconButton(
           tooltip: l.downloadPause,
@@ -1439,6 +1469,49 @@ class _AdhanPlayButton extends ConsumerWidget {
   }
 }
 
+/// The edition being read cannot be deleted: say so, and offer to read
+/// in the bundled Madina 1441 and delete it then.
+Future<void> _editionInUse(
+  BuildContext context,
+  WidgetRef ref,
+  MushafEdition e,
+) async {
+  final l = AppLocalizations.of(context);
+  final fallback = editionName(l, MushafEdition.madina1441);
+  final name = editionName(l, e);
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      key: const ValueKey('edition-in-use'),
+      title: Text(l.deleteInUseTitle(name)),
+      content: Text(l.deleteInUseBody),
+      actions: [
+        TextButton(
+          autofocus: true,
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l.deleteInUseSwitch(fallback)),
+        ),
+      ],
+    ),
+  );
+  if (ok != true || !context.mounted) return;
+  if (!await confirmDeleteDownload(
+    context,
+    name: name,
+    bytes: PagePackSpec.of(e).bytes,
+  )) {
+    return;
+  }
+  await ref
+      .read(settingsProvider.notifier)
+      .setEdition(MushafEdition.madina1441);
+  await ref.read(editionDownloadProvider(e).notifier).delete();
+}
+
 String _mb(BuildContext context, int bytes) =>
     NumberFormatter(Localizations.localeOf(context))
         .decimal((bytes / 1e6).toStringAsFixed(1));
@@ -1452,6 +1525,8 @@ class _PackRow extends StatelessWidget {
     required this.bytes,
     required this.onStart,
     this.onPause,
+    this.onDelete,
+    this.blocked,
     this.leading,
   });
 
@@ -1460,6 +1535,12 @@ class _PackRow extends StatelessWidget {
   final int bytes;
   final VoidCallback onStart;
   final VoidCallback? onPause;
+
+  /// Deletes the installed pack; null for one shipped with the app.
+  final Future<void> Function()? onDelete;
+
+  /// Shown instead of deleting (the edition being read).
+  final Future<void> Function(BuildContext context)? blocked;
   final Widget? leading;
 
   @override
@@ -1489,6 +1570,12 @@ class _PackRow extends StatelessWidget {
       PackPhase.failed => l.downloadFailed(p.error ?? ''),
     };
     final Widget? action = switch (p.phase) {
+      PackPhase.installed when onDelete != null => DeleteDownloadButton(
+        name: title,
+        bytes: total,
+        onDelete: onDelete!,
+        blocked: blocked,
+      ),
       PackPhase.installed => Icon(
         Icons.check_circle,
         color: t.control,

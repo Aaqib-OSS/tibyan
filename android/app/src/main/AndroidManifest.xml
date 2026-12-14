@@ -171,6 +171,15 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>
             </intent-filter>
         </receiver>
+        <!-- «هل صليت؟» after each iqama, and its «نعم، صليت». -->
+        <receiver
+            android:name=".PrayedAskReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
         <!-- Khatma reminders (flutter_local_notifications). -->
         <receiver
             android:exported="false"

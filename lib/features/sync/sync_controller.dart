@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' show TableUpdateQuery;
 
+import '../prayer/prayer_providers.dart' show iqamaProvider;
 import '../../core/db/habit_tables.dart' show newUuid;
 import '../../core/settings/settings_controller.dart';
 import '../../core/sync/cloud/cloud_store.dart';
@@ -17,6 +18,8 @@ import '../khatma/khatma_providers.dart';
 import '../prayer/data/qibla_photo_sync.dart';
 import '../prayer/data/qibla_places_repository.dart';
 import '../mushaf/mushaf_providers.dart';
+import '../suggestions/suggestion_providers.dart'
+    show suggestionsRefreshProvider;
 
 /// The reader's own cloud on this platform: iCloud on Apple devices,
 /// Google Drive on Android; none elsewhere.
@@ -154,14 +157,21 @@ class CloudSyncController extends Notifier<CloudSyncState> {
   );
 
   /// Switches sync on, asking the reader to sign in when the store needs
-  /// it. Returns whether it is on.
+  /// it. Returns whether it is on. Throws [CloudConnectException] when the
+  /// sign-in did not finish, so the screen can say why.
   Future<bool> enable() async {
     final store = _store;
     if (store == null) return false;
-    final ok = await store.connect().catchError((Object e) {
+    bool ok;
+    try {
+      ok = await store.connect();
+    } on CloudConnectException {
+      await refresh();
+      rethrow;
+    } on Object catch (e) {
       debugPrint('sync connect: $e');
-      return false;
-    });
+      ok = false;
+    }
     if (!ok) {
       await refresh();
       return false;
@@ -241,8 +251,16 @@ class CloudSyncController extends Notifier<CloudSyncState> {
 
   /// What shows the synced records is worked out again, without a restart.
   Future<void> _afterApply(Set<String> changed) async {
+    // A snooze, a hidden kind or a clear from another device: the home
+    // card follows at once.
+    if (changed.contains('suggestion_state') ||
+        changed.contains('feature_usage')) {
+      ref.read(suggestionsRefreshProvider.notifier).bump();
+    }
     if (changed.contains(prefEntity)) {
-      ref.invalidate(settingsProvider);
+      ref
+        ..invalidate(settingsProvider)
+        ..invalidate(iqamaProvider);
     }
     if (changed.any(
       (e) =>

@@ -3,6 +3,9 @@ import 'dart:io' show Platform;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import '../../../core/ui/app_toast.dart';
+import '../../../core/ui/settings_guides.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -231,8 +234,46 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
       _suggest = false;
       _suggestDone = true;
     });
-    final fix =
-        await ref.read(prayerNativeProvider).locate(precise: true) ?? _fix;
+    // The live fix is often already fine; asking again waits for GPS (up
+    // to 20 s indoors), so only when it is not, with a toast meanwhile.
+    final live = _fix;
+    final ({double lat, double lon, double? accuracy})? located;
+    if (live != null && fixPreciseEnough(live.accuracy)) {
+      located = live;
+    } else {
+      final messenger = ScaffoldMessenger.maybeOf(context);
+      messenger?.showSnackBar(
+        appToast(
+          key: const ValueKey('qibla-locating'),
+          duration: const Duration(seconds: 30),
+          content: Row(
+            children: [
+              const SizedBox.square(
+                dimension: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              const SizedBox(width: 12),
+              Expanded(child: Text(l.qiblaLocating)),
+            ],
+          ),
+        ),
+      );
+      located = await ref.read(prayerNativeProvider).locate(precise: true);
+      messenger?.hideCurrentSnackBar();
+    }
+    if (located == null && mounted) {
+      // No location given: how to allow it in the settings.
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        appToast(
+          content: Text(l.prayerLocateFailed),
+          action: SnackBarAction(
+            label: l.guideHow,
+            onPressed: () => showLocationGuide(context),
+          ),
+        ),
+      );
+    }
+    final fix = located ?? _fix;
     if (mounted && fix != null) setState(() => _fix = fix);
     final id = await repo.addPlace(
       kind,
@@ -284,7 +325,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
     );
     overlay.dispose();
     await repo.setPhoto(id, jpeg);
-    messenger?.showSnackBar(SnackBar(content: Text(l.qiblaPhotoSaved)));
+    messenger?.showSnackBar(appToast(content: Text(l.qiblaPhotoSaved)));
     if (mounted) Navigator.of(context).pop();
   }
 

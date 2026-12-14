@@ -101,6 +101,13 @@ class SemanticDownloadController extends Notifier<PackProgress> {
     );
     await ref.read(backgroundPacksProvider).enqueue(spec, l.semanticPackName);
   }
+
+  /// Deletes the pack: search by meaning falls back to keywords.
+  Future<void> delete() async {
+    await ref.read(backgroundPacksProvider).remove(spec);
+    ref.read(packInstallsProvider.notifier).changed();
+    state = const PackProgress(PackPhase.idle);
+  }
 }
 
 final semanticDownloadProvider =

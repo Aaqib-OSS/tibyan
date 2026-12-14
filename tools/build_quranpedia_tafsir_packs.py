@@ -23,6 +23,8 @@ Runs on Python 3.8 (the mirror server) and later:
   python3 tools/build_quranpedia_tafsir_packs.py fetch DIR
   python3 tools/build_quranpedia_tafsir_packs.py build DIR OUT
   python3 tools/build_quranpedia_tafsir_packs.py dart OUT/packs.index.json
+  python3 tools/build_quranpedia_tafsir_packs.py check [manifest.json]
+      (before each release: fails if a library book is in `removed_books`)
 """
 import gzip
 import hashlib
@@ -45,6 +47,14 @@ PACK_URL = 'https://altibyan.app/mirror/packs/tafsir/'
 # books already shipped (al-Muyassar, al-Mukhtasar, al-Jalalayn) and the
 # three files over 30 MB (Ruh al-Ma'ani 301, al-Bahr al-Muhit 322,
 # Ghara'ib al-Quran 337).
+# Quranpedia took these out of its dumps (manifest `removed_books`, 30 Nov
+# 2026, for copyright): al-Tustari 329, al-Qushayri 347, al-Maturidi 468
+# (in the library), Ibn Ajiba 206 and al-Mazhari 284 (below the coverage
+# rule, never offered). `fetch`, `build`
+# and `dart` skip every id in the manifest's `removed_books`; `check` fails
+# when a spec in the app is one of them (run it before each release).
+REMOVED_BOOKS = {206, 284, 329, 347, 468}
+
 BOOKS = [
     (27755, 150, 'مقاتل بن سليمان'),
     (27758, 161, 'سفيان الثوري'),
@@ -53,20 +63,17 @@ BOOKS = [
     (351, 207, 'الفراء'),
     (348, 209, 'أبو عبيدة'),
     (341, 276, 'ابن قتيبة'),
-    (329, 283, 'التستري'),
     (27759, 303, 'النسائي'),
     (4, 310, 'الطبري'),
     (546, 311, 'الزجاج'),
     (295, 318, 'ابن المنذر'),
     (149, 327, 'ابن أبي حاتم'),
     (27760, 330, 'السجستاني'),
-    (468, 333, 'الماتريدي'),
     (324, 373, 'السمرقندي'),
     (520, 399, 'ابن أبي زمنين'),
     (313, 427, 'الثعلبي'),
     (367, 437, 'مكي بن أبي طالب'),
     (542, 450, 'الماوردي'),
-    (347, 465, 'القشيري'),
     (72, 468, 'الواحدي: الوجيز'),
     (475, 468, 'الواحدي: البسيط'),
     (134, 489, 'السمعاني'),
@@ -122,6 +129,21 @@ def get(url):
         return r.read()
 
 
+def removed_books(manifest):
+    """The book ids Quranpedia removed, from its manifest."""
+    out = set(REMOVED_BOOKS)
+    # A list of groups, each {'books': [ids], 'removed_at', 'reason', ...};
+    # plain ids or {'id': n} are read too.
+    for g in manifest.get('removed_books') or []:
+        ids = g.get('books', [g.get('id')]) if isinstance(g, dict) else [g]
+        for b in ids:
+            try:
+                out.add(int(b))
+            except (TypeError, ValueError):
+                pass
+    return out
+
+
 def fetch(out_dir):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -131,7 +153,10 @@ def fetch(out_dir):
     (out_dir / 'books.json.gz').write_bytes(get(DUMPS + 'books.json.gz'))
     manifest = json.loads(manifest_bytes)
     files = {f['name']: f for f in manifest['files']}
+    gone = removed_books(manifest)
     for book_id, _, _ in BOOKS:
+        if book_id in gone:
+            continue
         name = 'tafsir-book-%d.json.gz' % book_id
         want = files[name]['sha256']
         path = out_dir / name
@@ -144,7 +169,7 @@ def fetch(out_dir):
         print('fetched', name, path.stat().st_size, flush=True)
         time.sleep(2)
     names = ['manifest.json', 'LICENSE.md', 'books.json.gz'] + [
-        'tafsir-book-%d.json.gz' % b for b, _, _ in BOOKS]
+        'tafsir-book-%d.json.gz' % b for b, _, _ in BOOKS if b not in gone]
     (out_dir / 'SHA256SUMS').write_text(''.join(
         '%s  %s\n' % (sha256_file(out_dir / n), n) for n in names))
     print('version', manifest['version'])
@@ -170,8 +195,11 @@ def build(src_dir, out_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((src_dir / 'manifest.json').read_text(encoding='utf-8'))
     files = {f['name']: f for f in manifest['files']}
+    gone = removed_books(manifest)
     index = []
     for book_id, died, short in BOOKS:
+        if book_id in gone:
+            continue
         name = 'tafsir-book-%d.json.gz' % book_id
         src = src_dir / name
         with gzip.open(src) as f:
@@ -228,9 +256,9 @@ def dart_string(s):
 # mirror but are not offered (docs/DATA_SOURCES.md).
 MIN_VERSES = 5301
 
-# Kept below the rule, by Ahmed's choice: al-Tustari (4492) and al-Durr
-# al-Manthur (4427).
-LOW_COVERAGE_ALLOWED = {'tafsir-qp-329', 'tafsir-qp-273'}
+# Kept below the rule, by Ahmed's choice: al-Durr al-Manthur (4427).
+# (al-Tustari, 4492, was removed by Quranpedia on 30 Nov 2026.)
+LOW_COVERAGE_ALLOWED = {'tafsir-qp-273'}
 
 
 def dart(index_path):
@@ -247,6 +275,8 @@ def dart(index_path):
         'const quranpediaTafsirPacks = <TafsirTextPackSpec>[',
     ]
     for p in index['packs']:
+        if int(p['id'].rsplit('-', 1)[1]) in REMOVED_BOOKS:
+            continue
         if int(p['verses']) < MIN_VERSES and p['id'] not in LOW_COVERAGE_ALLOWED:
             continue
         lines += [
@@ -267,6 +297,25 @@ def dart(index_path):
     print('wrote', out)
 
 
+SPECS = Path(__file__).resolve().parents[1] / 'lib/features/content_extras/tafsir_library_specs.dart'
+
+
+def check(manifest_path=None):
+    """Fails when a library spec is a book Quranpedia removed: from the
+    live manifest, or from [manifest_path] when given."""
+    if manifest_path:
+        manifest = json.loads(Path(manifest_path).read_text(encoding='utf-8'))
+    else:
+        manifest = json.loads(get(DUMPS + 'manifest.json'))
+    gone = removed_books(manifest)
+    import re
+    ids = {int(m) for m in re.findall(r"id: 'tafsir-qp-(\d+)'", SPECS.read_text(encoding='utf-8'))}
+    bad = sorted(ids & gone)
+    if bad:
+        raise SystemExit('removed by Quranpedia but still in the library: %s' % bad)
+    print('ok: %d library books, none in removed_books (%d)' % (len(ids), len(gone)))
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1:2]
     if cmd == ['fetch']:
@@ -275,5 +324,7 @@ if __name__ == '__main__':
         build(sys.argv[2], sys.argv[3])
     elif cmd == ['dart']:
         dart(sys.argv[2])
+    elif cmd == ['check']:
+        check(sys.argv[2] if len(sys.argv) > 2 else None)
     else:
         raise SystemExit(__doc__)

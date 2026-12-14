@@ -51,7 +51,11 @@
     <string name="adhan_channel_name">الأذان</string>
     <string name="adhan_stop">إيقاف</string>
     <string name="adhan_play">تشغيل الأذان</string>
-    <string name="adhan_prayed">صليت</string>
     <string name="adhan_notice_channel_name">وقت الأذان (إشعار)</string>
     <string name="adhan_silent_channel_name">وقت الأذان (صامت)</string>
+    <string name="adhan_health_channel">فحص الأذان</string>
+    <string name="adhan_health_title">الأذان يحتاج إذنًا</string>
+    <string name="adhan_health_exact">الأذان لن يعمل في وقته: إذن المنبّهات مقفول. اضغط لإصلاحه.</string>
+    <string name="adhan_health_channel_off">إشعارات الأذان مكتومة أو مخفَّضة. اضغط لإصلاحها.</string>
+    <string name="adhan_health_full_screen">لن يظهر الأذان بملء الشاشة على شاشة القفل. اضغط لإصلاحه.</string>
 </resources>

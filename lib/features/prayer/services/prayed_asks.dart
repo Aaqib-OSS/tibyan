@@ -1,0 +1,174 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
+
+import '../../../l10n/app_localizations.dart';
+import '../data/prayer_log_repository.dart';
+import '../domain/iqama.dart';
+import '../domain/prayed_ask.dart';
+import '../domain/prayer_plan.dart';
+import '../domain/prayer_settings.dart';
+import 'prayer_alarms.dart' show prayerName;
+import 'prayer_native.dart';
+
+/// The Apple category of «هل صليت؟» (its «نعم، صليت» action).
+const prayedAskCategory = 'prayedAsk';
+
+/// The link of a «هل صليت؟»: its body opens the prayer times over home;
+/// [file] is where its «نعم، صليت» is kept when the app is not running.
+String prayedAskPayload({
+  required PrayerKind prayer,
+  required String day,
+  String? file,
+}) => Uri(
+  scheme: 'tibyan',
+  host: 'prayer',
+  path: '/times',
+  queryParameters: {'p': prayer.name, 'day': day, 'q': ?file},
+).toString();
+
+/// «نعم، صليت» from a notification: [payload]'s prayer and day added to
+/// its queue file, with dart:io only (it may run in the plugin's
+/// background isolate, where no other plugin is ready).
+bool keepPrayedFromPayload(String? payload) {
+  final u = Uri.tryParse(payload ?? '');
+  final q = u?.queryParameters;
+  final file = q?['q'];
+  final day = q?['day'];
+  final prayer = q?['p'];
+  if (file == null || day == null || prayer == null) return false;
+  try {
+    File(file).writeAsStringSync(
+      '${jsonEncode({'day': day, 'prayer': prayer})}\n',
+      mode: FileMode.append,
+      flush: true,
+    );
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+/// The plugin's background entry point (iOS, macOS): «نعم، صليت» without
+/// opening the app.
+@pragma('vm:entry-point')
+void prayedAskBackground(NotificationResponse r) {
+  if (r.actionId == prayedAskAction) keepPrayedFromPayload(r.payload);
+}
+
+/// The marks kept in [file], which is emptied.
+List<({String day, String prayer})> drainPrayedFile(File file) {
+  if (!file.existsSync()) return const [];
+  final lines = file.readAsLinesSync();
+  file.writeAsStringSync('');
+  return [
+    for (final l in lines)
+      if (l.trim().isNotEmpty) ...decodePrayedQueue('[$l]'),
+  ];
+}
+
+/// «هل صليت؟» five minutes after each iqama, and taking in what
+/// «نعم، صليت» marked into «صلواتي».
+class PrayedAsks {
+  PrayedAsks({
+    required this.native,
+    required this.plugin,
+    required this.queueFile,
+  });
+
+  final PrayerNative native;
+  final Future<FlutterLocalNotificationsPlugin?> Function() plugin;
+
+  /// Where the Apple and Windows «نعم، صليت» is kept until taken in.
+  final Future<File?> Function() queueFile;
+
+  @visibleForTesting
+  static bool? androidForTest;
+
+  bool get _android => androidForTest ?? Platform.isAndroid;
+
+  Future<List<PrayedAskPlan>> sync(
+    List<PlannedAlert> plan,
+    IqamaDelays iqama,
+    AppLocalizations l, {
+    DateTime? now,
+  }) async {
+    final asks = planPrayedAsks(plan, iqama, now ?? DateTime.now());
+    if (_android) {
+      await native.schedulePrayedAsks([
+        for (final a in asks)
+          {
+            'id': a.id,
+            'at': a.at.millisecondsSinceEpoch,
+            'day': a.day,
+            'prayer': a.prayer.name,
+            'title': l.prayedAskTitle(prayerName(l, a.prayer)),
+            'body': l.prayedAskBody,
+            'yes': l.prayedAskYes,
+            'channel': l.prayedAskChannel,
+          },
+      ]);
+      return asks;
+    }
+    if (Platform.isLinux) return asks;
+    final fln = await plugin();
+    if (fln == null) return asks;
+    final file = (await queueFile())?.path;
+    for (var id = prayedAskIdBase; id < prayedAskIdLimit; id++) {
+      try {
+        await fln.cancel(id: id);
+      } catch (_) {}
+    }
+    for (final a in asks) {
+      try {
+        await fln.zonedSchedule(
+          id: a.id,
+          scheduledDate: tz.TZDateTime.from(a.at, tz.UTC),
+          notificationDetails: NotificationDetails(
+            iOS: const DarwinNotificationDetails(
+              categoryIdentifier: prayedAskCategory,
+            ),
+            macOS: const DarwinNotificationDetails(
+              categoryIdentifier: prayedAskCategory,
+            ),
+            windows: WindowsNotificationDetails(
+              actions: [
+                WindowsAction(
+                  content: l.prayedAskYes,
+                  arguments: prayedAskAction,
+                ),
+              ],
+            ),
+          ),
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          title: l.prayedAskTitle(prayerName(l, a.prayer)),
+          body: l.prayedAskBody,
+          payload: prayedAskPayload(prayer: a.prayer, day: a.day, file: file),
+        );
+      } catch (_) {}
+    }
+    return asks;
+  }
+
+  /// Marks every prayer «نعم، صليت» kept, unless it is already marked
+  /// (another way of praying chosen in «صلواتي» stays). Returns how many.
+  Future<int> takeIn(PrayerLogRepository log) async {
+    final marks = [
+      ...await native.drainPrayed(),
+      if (await queueFile() case final File f) ...drainPrayedFile(f),
+    ];
+    var n = 0;
+    for (final m in marks) {
+      final p = PrayerKind.values.where((k) => k.name == m.prayer).firstOrNull;
+      final d = DateTime.tryParse(m.day);
+      if (p == null || d == null) continue;
+      if ((await log.dayMarks(d)).containsKey(p)) continue;
+      await log.mark(d, p, PrayedHow.onTime);
+      n++;
+    }
+    return n;
+  }
+}

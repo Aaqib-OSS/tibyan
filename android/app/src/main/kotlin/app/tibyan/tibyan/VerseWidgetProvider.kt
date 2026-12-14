@@ -72,7 +72,7 @@ class VerseWidgetProvider : AsyncWidgetProvider() {
       views.applyDirection(R.id.verse_root, widgetData, alwaysRtl = true)
       views.setTextViewText(
           R.id.verse_title,
-          widgetData.getString("vod_title", null) ?: context.getString(R.string.verse_widget_label),
+          widgetData.getString("vod_title", null) ?: context.inAppLanguage(widgetData).getString(R.string.verse_widget_label),
       )
       views.setTextViewText(R.id.verse_text, text ?: context.inAppLanguage(widgetData).getString(R.string.khatma_widget_open))
       if (reference.isNullOrEmpty()) {

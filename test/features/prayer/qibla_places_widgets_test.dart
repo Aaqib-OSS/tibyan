@@ -68,7 +68,7 @@ void main() {
   ) async {
     await pump(tester, 2);
     expect(find.text('أماكني'), findsOneWidget);
-    expect(find.text('٢ من الأماكن المحفوظة'), findsOneWidget);
+    expect(find.text('مكانان محفوظان'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('qibla-places-card')));
     await settle(tester);
     expect(find.text('places-screen'), findsOneWidget);

@@ -79,6 +79,7 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kFocus = 'settings.focusMode';
   static const _kFocusTools = 'settings.focusTools';
   static const _kFocusToolsShown = 'settings.focusToolsShown';
+  static const _kFocusSystemBars = 'settings.focusSystemBars';
   static const _kAutoScrollSpeed = 'settings.autoScrollSpeed';
   static const _kPageFill = 'settings.pageFill';
   static const _kPageTurn = 'settings.pageTurn';
@@ -94,6 +95,7 @@ class SettingsController extends Notifier<AppSettings> {
   /// inside the «تبيان» (zakhrafa) ornamented frame.
   static const _oldDefaults = {_kPageTurn: 'fold', _kStyle: 'zakhrafa'};
   static const _kPlayerStyle = 'settings.playerStyle';
+  static const _kPlayerIdleOpacity = 'settings.playerIdleOpacity';
   static const _kPlayerX = 'settings.playerX';
   static const _kPlayerY = 'settings.playerY';
   static const _kSajdahTimer = 'settings.sajdahTimer';
@@ -109,6 +111,12 @@ class SettingsController extends Notifier<AppSettings> {
   static const _kFasilMaterial = 'settings.fasilMaterial';
   static const _kFasilTassel = 'settings.fasilTassel';
   static const _kCellularDownloads = 'settings.cellularDownloads';
+  static const _kHomeSuggestions = 'settings.home.suggestions';
+  static const _kHomePlans = 'settings.home.plans';
+  static const _kHomeWird = 'settings.home.wird';
+  static const _kHomeHifz = 'settings.home.hifz';
+  static const _kHomeNextPrayer = 'settings.home.nextPrayer';
+  static const _kHomePrayed = 'settings.home.prayed';
 
   SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
 
@@ -212,6 +220,7 @@ class SettingsController extends Notifier<AppSettings> {
           _enumByName(FocusTools.values, _prefs.getString(_kFocusTools)) ??
           FocusTools.button,
       focusToolsShown: _prefs.getBool(_kFocusToolsShown) ?? false,
+      focusSystemBars: _prefs.getBool(_kFocusSystemBars) ?? false,
       autoScrollSpeed: (_prefs.getInt(_kAutoScrollSpeed) ?? 3).clamp(1, 10),
       pageFill:
           _enumByName(PageFill.values, _prefs.getString(_kPageFill)) ??
@@ -222,6 +231,9 @@ class SettingsController extends Notifier<AppSettings> {
       playerStyle:
           _enumByName(PlayerStyle.values, _prefs.getString(_kPlayerStyle)) ??
           PlayerStyle.auto,
+      playerIdleOpacity:
+          (_prefs.getDouble(_kPlayerIdleOpacity) ?? defaultPlayerIdleOpacity)
+              .clamp(minPlayerIdleOpacity, 1.0),
       playerPosition: switch ((
         _prefs.getDouble(_kPlayerX),
         _prefs.getDouble(_kPlayerY),
@@ -261,8 +273,29 @@ class SettingsController extends Notifier<AppSettings> {
           FasilMaterial.silk,
       fasilTassel: _prefs.getBool(_kFasilTassel) ?? true,
       cellularDownloads: _prefs.getBool(_kCellularDownloads) ?? false,
+      homeSuggestions:
+          _prefs.getBool(_kHomeSuggestions) ??
+          _migratedToggle(_oldSuggestionsCardKey, fallback: true),
+      homePlans:
+          _prefs.getBool(_kHomePlans) ??
+          _migratedToggle(_oldPlansCardKey, fallback: true),
+      homeWird: _prefs.getBool(_kHomeWird) ?? true,
+      homeHifz: _prefs.getBool(_kHomeHifz) ?? true,
+      homeNextPrayer: _prefs.getBool(_kHomeNextPrayer) ?? true,
+      homePrayed: _prefs.getBool(_kHomePrayed) ?? true,
     );
   }
+
+  /// The two card switches kept before «كروت الرئيسية», as they were
+  /// (plain preferences, not synced). Spelled here so this file stays free
+  /// of the suggestions feature.
+  static const _oldSuggestionsCardKey = 'suggestions.card';
+  static const _oldPlansCardKey = 'home.plansCard';
+
+  /// A card switch kept under [oldKey] moves to the setting, so nothing the
+  /// reader turned off turns back on.
+  bool _migratedToggle(String oldKey, {required bool fallback}) =>
+      _prefs.getBool(oldKey) ?? fallback;
 
   /// A kept length, or the default (20) when it is not one offered.
   static int _sajdahLength(int? seconds) =>
@@ -420,6 +453,20 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setTafsirChoice(String key) async {
     state = state.copyWith(tafsirChoice: key);
     await _prefs.setString(_kTafsirChoice, key);
+  }
+
+  /// Drops [keys] (texts no longer offered) from the chip bar's choice and
+  /// the hidden set.
+  Future<void> forgetTafsirKeys(Set<String> keys) async {
+    if (keys.contains(state.tafsirChoice)) {
+      state = state.copyWith(clearTafsirChoice: true);
+      await _prefs.remove(_kTafsirChoice);
+    }
+    if (state.hiddenBookTafsirs.any(keys.contains)) {
+      final hidden = {...state.hiddenBookTafsirs}..removeAll(keys);
+      state = state.copyWith(hiddenBookTafsirs: hidden);
+      await _prefs.setStringList(_kHiddenBookTafsirs, [...hidden]);
+    }
   }
 
   /// «قارن» in the tafsir: all shown texts at once.
@@ -591,6 +638,11 @@ class SettingsController extends Notifier<AppSettings> {
     await _prefs.setBool(_kFocusToolsShown, value);
   }
 
+  Future<void> setFocusSystemBars(bool value) async {
+    state = state.copyWith(focusSystemBars: value);
+    await _prefs.setBool(_kFocusSystemBars, value);
+  }
+
   Future<void> setAutoScrollSpeed(int value) async {
     final speed = value.clamp(1, 10);
     state = state.copyWith(autoScrollSpeed: speed);
@@ -605,6 +657,12 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setPageFill(PageFill value) async {
     state = state.copyWith(pageFill: value);
     await _prefs.setString(_kPageFill, value.name);
+  }
+
+  Future<void> setPlayerIdleOpacity(double value) async {
+    final v = value.clamp(minPlayerIdleOpacity, 1.0);
+    state = state.copyWith(playerIdleOpacity: v);
+    await _prefs.setDouble(_kPlayerIdleOpacity, v);
   }
 
   Future<void> setPlayerStyle(PlayerStyle value) async {
@@ -690,6 +748,24 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setCellularDownloads(bool value) async {
     state = state.copyWith(cellularDownloads: value);
     await _prefs.setBool(_kCellularDownloads, value);
+  }
+
+  /// Settings › المظهر › «كروت الرئيسية»: one card on home on or off. The
+  /// old card switches (a plain preference) are written too, so a device on
+  /// an older build still follows the same choice.
+  Future<void> setHomeCard(HomeCard card, bool value) async {
+    state = switch (card) {
+      HomeCard.suggestions => state.copyWith(homeSuggestions: value),
+      HomeCard.plans => state.copyWith(homePlans: value),
+      HomeCard.wird => state.copyWith(homeWird: value),
+      HomeCard.hifz => state.copyWith(homeHifz: value),
+      HomeCard.nextPrayer => state.copyWith(homeNextPrayer: value),
+      HomeCard.prayed => state.copyWith(homePrayed: value),
+    };
+    await _prefs.setBool(card.storageKey, value);
+    if (card.oldKey case final old? when old != card.storageKey) {
+      await _prefs.setBool(old, value);
+    }
   }
 
   static T? _enumByName<T extends Enum>(List<T> values, String? name) {

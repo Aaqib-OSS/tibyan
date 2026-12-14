@@ -110,14 +110,14 @@ class SimilarVersesView extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 4),
-          _VerseText(verses: p.verses),
+          SimilarVerseText(verses: p.verses),
           if (p.next != null) ...[
             const SizedBox(height: 4),
             Text(
               l.similarFollowing,
               style: TextStyle(fontSize: 12, color: t.muted),
             ),
-            Opacity(opacity: 0.6, child: _VerseText(verses: [p.next!])),
+            Opacity(opacity: 0.6, child: SimilarVerseText(verses: [p.next!])),
           ],
         ],
       ),
@@ -151,10 +151,14 @@ class SimilarVersesView extends ConsumerWidget {
 }
 
 /// Verses in the KFGQPC Hafs font, each with its number glyph, verbatim.
-class _VerseText extends StatelessWidget {
-  const _VerseText({required this.verses});
+class SimilarVerseText extends StatelessWidget {
+  const SimilarVerseText({super.key, required this.verses, this.marked});
 
   final List<AyahRow> verses;
+
+  /// Words (by their text) to mark: the ones that differ from a similar
+  /// verse.
+  final Set<String>? marked;
 
   @override
   Widget build(BuildContext context) {
@@ -163,7 +167,20 @@ class _VerseText extends StatelessWidget {
       TextSpan(
         children: [
           for (final a in verses) ...[
-            TextSpan(text: '${a.displayBody} '),
+            if (marked == null)
+              TextSpan(text: '${a.displayBody} ')
+            else
+              for (final w in a.displayBody.split(' '))
+                TextSpan(
+                  text: '$w ',
+                  style: marked!.contains(w)
+                      ? TextStyle(
+                          color: t.control,
+                          decoration: TextDecoration.underline,
+                          decorationColor: t.control,
+                        )
+                      : null,
+                ),
             TextSpan(
               text: '${a.displayNumber} ',
               style: TextStyle(color: t.marker),

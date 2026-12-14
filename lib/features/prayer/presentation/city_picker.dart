@@ -5,6 +5,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/app_toast.dart';
 import '../../../core/ui/look_kit.dart';
 import '../../../core/ui/responsive.dart';
+import '../../../core/ui/settings_guides.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/prayer_settings.dart';
 import '../prayer_providers.dart';
@@ -30,8 +31,15 @@ class _CityPickerScreenState extends ConsumerState<CityPickerScreen> {
     if (!mounted) return;
     setState(() => _locating = false);
     if (place == null) {
-      ScaffoldMessenger.maybeOf(context)
-          ?.showSnackBar(appToast(content: Text(l.prayerLocateFailed)));
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        appToast(
+          content: Text(l.prayerLocateFailed),
+          action: SnackBarAction(
+            label: l.guideHow,
+            onPressed: () => showLocationGuide(context),
+          ),
+        ),
+      );
       return;
     }
     Navigator.pop(context, place);

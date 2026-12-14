@@ -56,7 +56,7 @@ class ActionsWidgetProvider : AsyncWidgetProvider() {
       views.applyDirection(R.id.actions_root, widgetData)
       views.setTextViewText(
           R.id.actions_title,
-          widgetData.getString("title", null) ?: context.getString(R.string.actions_widget_label),
+          widgetData.getString("title", null) ?: context.inAppLanguage(widgetData).getString(R.string.actions_widget_label),
       )
       views.setOnClickPendingIntent(R.id.action_continue, launch(context, "continue"))
       views.setOnClickPendingIntent(R.id.action_listen, launch(context, "listen"))

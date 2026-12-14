@@ -48,11 +48,46 @@ Future<bool> confirmDeleteDownload(
               foregroundColor: scheme.onError,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: Text(l.delete),
+            child: Text(l.deleteDownloadOk),
           ),
         ],
       );
     },
   );
   return ok ?? false;
+}
+
+/// The one delete button of an installed download (the downloads center
+/// and the libraries): asks with [confirmDeleteDownload], then runs
+/// [onDelete]. [blocked], when set, is shown instead (the edition being
+/// read, for one).
+class DeleteDownloadButton extends StatelessWidget {
+  const DeleteDownloadButton({
+    super.key,
+    required this.name,
+    required this.bytes,
+    required this.onDelete,
+    this.blocked,
+  });
+
+  final String name;
+  final int? bytes;
+  final Future<void> Function() onDelete;
+  final Future<void> Function(BuildContext context)? blocked;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return IconButton(
+      tooltip: l.deleteDownloadButton(name),
+      icon: const Icon(Icons.delete_outline),
+      onPressed: () async {
+        final b = blocked;
+        if (b != null) return b(context);
+        if (await confirmDeleteDownload(context, name: name, bytes: bytes)) {
+          await onDelete();
+        }
+      },
+    );
+  }
 }

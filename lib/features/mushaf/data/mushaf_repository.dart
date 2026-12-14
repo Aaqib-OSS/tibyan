@@ -426,8 +426,15 @@ class MushafRepository {
     _db.commentary,
   )..where((t) => t.sourceId.isIn(sourceIds))).get();
 
-  Future<List<ReciterRow>> reciters() =>
-      (_db.select(_db.reciter)..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
+  /// Every reciter, in the order of the lists: by id, except that a
+  /// second recording of the same reciter sits right after the first
+  /// (al-Husary qasr al-munfasil after his madd al-munfasil).
+  Future<List<ReciterRow>> reciters() async {
+    final rows = await (_db.select(
+      _db.reciter,
+    )..orderBy([(t) => OrderingTerm.asc(t.id)])).get();
+    return sortReciters(rows);
+  }
 
   /// Verse timings of one surah file, in order; empty when the source has
   /// none for this reciter or surah.
@@ -542,4 +549,17 @@ extension on MushafEdition {
     MushafEdition.shamarly => 'page_shamarly',
     _ => 'page',
   };
+}
+
+/// A recording listed right after another of the same reciter.
+const reciterListedAfter = {17: 2};
+
+/// [rows] by id, each of [reciterListedAfter] right after its sibling.
+List<ReciterRow> sortReciters(List<ReciterRow> rows) {
+  double key(ReciterRow r) {
+    final after = reciterListedAfter[r.id];
+    return after == null ? r.id.toDouble() : after + 0.5;
+  }
+
+  return [...rows]..sort((a, b) => key(a).compareTo(key(b)));
 }

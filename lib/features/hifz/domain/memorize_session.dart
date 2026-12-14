@@ -158,6 +158,13 @@ class MemorizeSession {
     hideAll();
   }
 
+  /// Each judged verse's strength before its first judgment this session
+  /// (null: not memorized), so a judgment can be taken back.
+  final Map<TestVerse, int?> strengthBefore = {};
+
+  /// The reader tapped the chosen judgment again: [v] is unjudged.
+  void ungrade(TestVerse v) => results.remove(v);
+
   /// The reader judged [v]: it is shown whole and kept for the record.
   void grade(TestVerse v, VerseResult r) {
     results[v] = r;

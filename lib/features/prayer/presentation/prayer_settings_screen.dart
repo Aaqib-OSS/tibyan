@@ -8,11 +8,15 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/ui/app_toast.dart';
 import '../../../core/ui/look_kit.dart';
 import '../../../core/ui/responsive.dart';
+import '../../../core/ui/settings_guide.dart';
+import '../../../core/ui/settings_guides.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../mushaf/presentation/widgets/illuminated_frame.dart'
     show NumberFormatter;
+import '../../suggestions/presentation/adhan_health_row.dart';
 import '../data/adhan_catalog.dart';
 import '../data/adhan_downloads.dart';
+import '../domain/iqama.dart';
 import '../domain/prayer_settings.dart';
 import '../prayer_providers.dart';
 import '../../settings/desktop_background.dart';
@@ -132,6 +136,7 @@ class PrayerSettingsScreen extends ConsumerWidget {
             ? const EdgeInsets.fromLTRB(8, 0, 8, 8)
             : const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
+          const AdhanHealthRow(),
           SwitchListTile(
             key: const ValueKey('prayer-enabled'),
             title: Text(l.prayerEnabledSwitch),
@@ -491,6 +496,15 @@ class PrayerSettingsScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+          header(l.iqamaSection),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+            child: Text(
+              l.iqamaNote,
+              style: TextStyle(color: t.muted, fontSize: 12, height: 1.6),
+            ),
+          ),
+          for (final p in obligatoryPrayers) IqamaRow(prayer: p),
           header(l.prayerSectionExtra),
           SwitchListTile(
             key: const ValueKey('prayer-shuruq'),
@@ -616,6 +630,14 @@ class _FullScreenAdhanTileState extends ConsumerState<FullScreenAdhanTile> {
                 ),
               ),
               const SizedBox(width: 8),
+              SettingsGuideButton(
+                guide: (context) => buildSettingsGuide(
+                  context,
+                  GuideTopic.fullScreen,
+                  open: ref.read(prayerNativeProvider).requestFullScreen,
+                  isFixed: ref.read(prayerNativeProvider).canFullScreen,
+                ),
+              ),
               FilledButton(
                 key: const ValueKey('prayer-fullscreen-on'),
                 onPressed: () =>
@@ -658,4 +680,78 @@ class _Option extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// «الإقامة»: one prayer's minutes from the adhan to the iqama (0–60),
+/// with «استعادة الافتراضي» once changed.
+class IqamaRow extends ConsumerWidget {
+  const IqamaRow({super.key, required this.prayer});
+
+  final PrayerKind prayer;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final t = context.tokens.colors;
+    final digits = NumberFormatter(Localizations.localeOf(context));
+    final d = ref.watch(iqamaProvider);
+    final ctrl = ref.read(iqamaProvider.notifier);
+    final m = d.of(prayer);
+    final name = prayerName(l, prayer);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 2, 4, 2),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name),
+                if (!d.isDefault(prayer))
+                  TextButton(
+                    key: ValueKey('iqama-reset-${prayer.name}'),
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(0, 32),
+                      foregroundColor: t.goldText,
+                    ),
+                    onPressed: () => ctrl.reset(prayer),
+                    child: Text(
+                      l.iqamaReset(
+                        l.reminderMinutes(digits(defaultIqama[prayer]!)),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          IconButton(
+            key: ValueKey('iqama-less-${prayer.name}'),
+            tooltip: l.iqamaLess(name),
+            onPressed: m <= 0 ? null : () => ctrl.set(prayer, m - 1),
+            icon: const Icon(Icons.remove_circle_outline),
+          ),
+          Semantics(
+            label: l.iqamaValue(name, l.reminderMinutes(digits(m))),
+            excludeSemantics: true,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 44),
+              child: Text(
+                l.reminderMinutes(digits(m)),
+                key: ValueKey('iqama-value-${prayer.name}'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+          IconButton(
+            key: ValueKey('iqama-more-${prayer.name}'),
+            tooltip: l.iqamaMore(name),
+            onPressed: m >= maxIqama ? null : () => ctrl.set(prayer, m + 1),
+            icon: const Icon(Icons.add_circle_outline),
+          ),
+        ],
+      ),
+    );
+  }
 }

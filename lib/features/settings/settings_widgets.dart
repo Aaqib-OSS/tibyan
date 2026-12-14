@@ -1,10 +1,11 @@
 import 'dart:convert';
-
-import '../../core/ui/app_toast.dart';
-
 import 'dart:io';
 
+import '../prayer/prayer_providers.dart' show iqamaProvider;
+import '../../core/ui/app_toast.dart';
+
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -30,6 +31,7 @@ import '../mushaf/presentation/widgets/theme_art.dart';
 import '../tasmee/data/tasmee_settings.dart';
 import 'theme_picker.dart';
 import '../../core/ui/meta_separator.dart';
+import '../audio/player_bar.dart' show PlayerOpacitySlider;
 
 // The settings' own controls, placed by settings_catalog.dart into the
 // sections of the settings grid.
@@ -100,6 +102,50 @@ class InterfaceStylePicker extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Settings › المظهر › «كروت الرئيسية»: a switch for each home card. All on
+/// by default. They only take the card off home — alerts and notifications
+/// stay. One source of truth: the suggestions screen's own card switches
+/// are these same settings.
+class HomeCardsGroup extends ConsumerWidget {
+  const HomeCardsGroup({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final look = context.look;
+    final s = ref.watch(settingsProvider);
+    final titles = {
+      HomeCard.suggestions: l.homeCardSuggestions,
+      HomeCard.plans: l.homeCardPlans,
+      HomeCard.wird: l.homeCardWird,
+      HomeCard.hifz: l.homeCardHifz,
+      HomeCard.nextPrayer: l.homeCardNextPrayer,
+      HomeCard.prayed: l.homeCardPrayed,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final card in HomeCard.values)
+          SwitchListTile(
+            key: ValueKey('homeCard.${card.name}'),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+            title: Text(titles[card]!),
+            value: card.of(s),
+            onChanged: (v) =>
+                ref.read(settingsProvider.notifier).setHomeCard(card, v),
+          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+          child: Text(
+            l.homeCardsHint,
+            style: TextStyle(fontSize: 13, height: 1.5, color: look.sub),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -275,6 +321,7 @@ Future<void> importBackup(BuildContext context, WidgetRef ref) async {
     if (r.settings > 0) {
       ref
         ..invalidate(settingsProvider)
+        ..invalidate(iqamaProvider)
         ..invalidate(tasmeeSettingsProvider)
         ..invalidate(streakNotesProvider);
     }
@@ -321,6 +368,19 @@ class FocusModeCard extends ConsumerWidget {
           value: settings.focusMode,
           onChanged: controller.setFocusMode,
         ),
+        // Android's own navigation bar (home, back, recents): hidden in
+        // focus mode until the reader taps, or always there. iOS has no
+        // such bar to keep.
+        if (settings.focusMode &&
+            defaultTargetPlatform == TargetPlatform.android)
+          SwitchListTile(
+            key: const ValueKey('settings.focusSystemBars'),
+            secondary: const Icon(Icons.smartphone_outlined),
+            title: Text(l.focusSystemBarsTitle),
+            subtitle: Text(l.focusSystemBarsHint, style: muted),
+            value: settings.focusSystemBars,
+            onChanged: controller.setFocusSystemBars,
+          ),
         const Divider(height: 1),
         label(l.focusToolsLabel),
         RadioGroup<FocusTools>(
@@ -632,6 +692,10 @@ class PlayerStyleCard extends ConsumerWidget {
               title: Text(name),
               subtitle: hint == null ? null : Text(hint, style: muted),
             ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: PlayerOpacitySlider(),
+          ),
         ],
       ),
     );

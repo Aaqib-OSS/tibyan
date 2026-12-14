@@ -3,6 +3,11 @@ import 'dart:ui' show Color;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+
+import '../../prayer/domain/prayed_ask.dart' show prayedAskAction;
+import '../../prayer/services/prayed_asks.dart'
+    show keepPrayedFromPayload, prayedAskBackground, prayedAskCategory;
+
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -116,6 +121,13 @@ class LocalReminderScheduler implements ReminderScheduler {
   Future<void>? _ready;
   void Function(String payload)? _onTap;
 
+  /// After «نعم، صليت» was kept with the app running.
+  static void Function()? onPrayed;
+
+  /// The words of «نعم، صليت» on Apple, set before the first use (the
+  /// category is registered once).
+  static String prayedYesLabel = 'نعم، صليت';
+
   @override
   set onTap(void Function(String payload)? handler) => _onTap = handler;
 
@@ -168,6 +180,16 @@ class LocalReminderScheduler implements ReminderScheduler {
     return _plugin;
   }
 
+  /// «هل صليت؟»'s «نعم، صليت»: done in the background.
+  static List<DarwinNotificationCategory> _categories() => [
+    DarwinNotificationCategory(
+      prayedAskCategory,
+      actions: [
+        DarwinNotificationAction.plain(prayedAskAction, prayedYesLabel),
+      ],
+    ),
+  ];
+
   Future<void> _init() => _ready ??= () async {
     tzdata.initializeTimeZones();
     try {
@@ -178,17 +200,19 @@ class LocalReminderScheduler implements ReminderScheduler {
       // closely enough for a daily reminder.
     }
     await _plugin.initialize(
-      settings: const InitializationSettings(
+      settings: InitializationSettings(
         android: AndroidInitializationSettings('ic_stat_tibyan'),
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,
           requestBadgePermission: false,
           requestSoundPermission: false,
+          notificationCategories: _categories(),
         ),
         macOS: DarwinInitializationSettings(
           requestAlertPermission: false,
           requestBadgePermission: false,
           requestSoundPermission: false,
+          notificationCategories: _categories(),
         ),
         linux: LinuxInitializationSettings(defaultActionName: 'Open'),
         windows: WindowsInitializationSettings(
@@ -198,9 +222,16 @@ class LocalReminderScheduler implements ReminderScheduler {
         ),
       ),
       onDidReceiveNotificationResponse: (r) {
+        // «نعم، صليت» with the app running: kept, then taken in; no screen.
+        if (r.actionId == prayedAskAction) {
+          keepPrayedFromPayload(r.payload);
+          onPrayed?.call();
+          return;
+        }
         final p = r.payload;
         if (p != null) _onTap?.call(p);
       },
+      onDidReceiveBackgroundNotificationResponse: prayedAskBackground,
     );
   }();
 

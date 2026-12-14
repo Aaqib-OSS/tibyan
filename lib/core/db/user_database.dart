@@ -7,12 +7,14 @@ import 'habit_tables.dart';
 import 'hifz_tables.dart';
 import 'prayer_log_tables.dart';
 import 'qibla_tables.dart';
+import 'suggestion_tables.dart';
 import 'tasbih_tables.dart';
 
 export 'habit_tables.dart';
 export 'hifz_tables.dart';
 export 'prayer_log_tables.dart';
 export 'qibla_tables.dart';
+export 'suggestion_tables.dart';
 export 'tasbih_tables.dart';
 
 part 'user_database.g.dart';
@@ -147,6 +149,8 @@ class ReadingPositions extends Table {
     QadaCounts,
     QiblaPlaces,
     QiblaSpots,
+    SuggestionStates,
+    FeatureUsages,
   ],
 )
 class UserDatabase extends _$UserDatabase {
@@ -155,7 +159,7 @@ class UserDatabase extends _$UserDatabase {
   UserDatabase.open() : super(driftDatabase(name: 'user'));
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -262,6 +266,22 @@ class UserDatabase extends _$UserDatabase {
           (row) => row.read<String>('name') == 'additional_verses',
         )) {
           await m.addColumn(reflections, reflections.additionalVerses);
+        }
+      }
+      if (from < 14) {
+        // «الاقتراحات»: what the app learned, and features used. New
+        // tables only, created only if missing.
+        final have = {
+          for (final r in await customSelect(
+            "SELECT name FROM sqlite_master WHERE type = 'table'",
+          ).get())
+            r.read<String>('name'),
+        };
+        if (!have.contains('suggestion_state')) {
+          await m.createTable(suggestionStates);
+        }
+        if (!have.contains('feature_usage')) {
+          await m.createTable(featureUsages);
         }
       }
     },

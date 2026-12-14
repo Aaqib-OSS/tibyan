@@ -12667,7 +12667,7 @@ class PrayerLogRow extends DataClass implements Insertable<PrayerLogRow> {
   /// `PrayerKind.name` of one of the five.
   final String prayer;
 
-  /// `PrayedHow.name`: onTime, late or jamaah.
+  /// `PrayedHow.name`: onTime, late, jamaah or missed.
   final String how;
   const PrayerLogRow({
     required this.uuid,
@@ -14514,6 +14514,1024 @@ class QiblaSpotsCompanion extends UpdateCompanion<QiblaSpotRow> {
   }
 }
 
+class $SuggestionStatesTable extends SuggestionStates
+    with TableInfo<$SuggestionStatesTable, SuggestionStateRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SuggestionStatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _suggestionKeyMeta = const VerificationMeta(
+    'suggestionKey',
+  );
+  @override
+  late final GeneratedColumn<String> suggestionKey = GeneratedColumn<String>(
+    'suggestion_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shownAtMeta = const VerificationMeta(
+    'shownAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> shownAt = GeneratedColumn<DateTime>(
+    'shown_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dismissedAtMeta = const VerificationMeta(
+    'dismissedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> dismissedAt = GeneratedColumn<DateTime>(
+    'dismissed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _actedAtMeta = const VerificationMeta(
+    'actedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> actedAt = GeneratedColumn<DateTime>(
+    'acted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _snoozeUntilMeta = const VerificationMeta(
+    'snoozeUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> snoozeUntil = GeneratedColumn<DateTime>(
+    'snooze_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _snoozesMeta = const VerificationMeta(
+    'snoozes',
+  );
+  @override
+  late final GeneratedColumn<int> snoozes = GeneratedColumn<int>(
+    'snoozes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _enabledMeta = const VerificationMeta(
+    'enabled',
+  );
+  @override
+  late final GeneratedColumn<bool> enabled = GeneratedColumn<bool>(
+    'enabled',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("enabled" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _seenFeatureMeta = const VerificationMeta(
+    'seenFeature',
+  );
+  @override
+  late final GeneratedColumn<bool> seenFeature = GeneratedColumn<bool>(
+    'seen_feature',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("seen_feature" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    suggestionKey,
+    kind,
+    shownAt,
+    dismissedAt,
+    actedAt,
+    snoozeUntil,
+    snoozes,
+    enabled,
+    seenFeature,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'suggestion_state';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SuggestionStateRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('suggestion_key')) {
+      context.handle(
+        _suggestionKeyMeta,
+        suggestionKey.isAcceptableOrUnknown(
+          data['suggestion_key']!,
+          _suggestionKeyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_suggestionKeyMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('shown_at')) {
+      context.handle(
+        _shownAtMeta,
+        shownAt.isAcceptableOrUnknown(data['shown_at']!, _shownAtMeta),
+      );
+    }
+    if (data.containsKey('dismissed_at')) {
+      context.handle(
+        _dismissedAtMeta,
+        dismissedAt.isAcceptableOrUnknown(
+          data['dismissed_at']!,
+          _dismissedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('acted_at')) {
+      context.handle(
+        _actedAtMeta,
+        actedAt.isAcceptableOrUnknown(data['acted_at']!, _actedAtMeta),
+      );
+    }
+    if (data.containsKey('snooze_until')) {
+      context.handle(
+        _snoozeUntilMeta,
+        snoozeUntil.isAcceptableOrUnknown(
+          data['snooze_until']!,
+          _snoozeUntilMeta,
+        ),
+      );
+    }
+    if (data.containsKey('snoozes')) {
+      context.handle(
+        _snoozesMeta,
+        snoozes.isAcceptableOrUnknown(data['snoozes']!, _snoozesMeta),
+      );
+    }
+    if (data.containsKey('enabled')) {
+      context.handle(
+        _enabledMeta,
+        enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta),
+      );
+    }
+    if (data.containsKey('seen_feature')) {
+      context.handle(
+        _seenFeatureMeta,
+        seenFeature.isAcceptableOrUnknown(
+          data['seen_feature']!,
+          _seenFeatureMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {suggestionKey};
+  @override
+  SuggestionStateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SuggestionStateRow(
+      suggestionKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}suggestion_key'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      shownAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}shown_at'],
+      ),
+      dismissedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}dismissed_at'],
+      ),
+      actedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}acted_at'],
+      ),
+      snoozeUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}snooze_until'],
+      ),
+      snoozes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}snoozes'],
+      )!,
+      enabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}enabled'],
+      ),
+      seenFeature: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}seen_feature'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SuggestionStatesTable createAlias(String alias) {
+    return $SuggestionStatesTable(attachedDatabase, alias);
+  }
+}
+
+class SuggestionStateRow extends DataClass
+    implements Insertable<SuggestionStateRow> {
+  /// `<kind>:<subject>`, or `kind:<kind>` for a kind's switch.
+  final String suggestionKey;
+
+  /// The kind's name (`SuggestionKind.name`).
+  final String kind;
+  final DateTime? shownAt;
+  final DateTime? dismissedAt;
+  final DateTime? actedAt;
+  final DateTime? snoozeUntil;
+
+  /// «لاحقًا» presses in a row: each doubles the next snooze (24 h, 48 h …).
+  final int snoozes;
+
+  /// A kind's row: whether the kind is on. Null on a suggestion's row.
+  final bool? enabled;
+
+  /// «اكتشف تبيان»: the feature was suggested once; it never returns.
+  final bool seenFeature;
+  final DateTime updatedAt;
+  const SuggestionStateRow({
+    required this.suggestionKey,
+    required this.kind,
+    this.shownAt,
+    this.dismissedAt,
+    this.actedAt,
+    this.snoozeUntil,
+    required this.snoozes,
+    this.enabled,
+    required this.seenFeature,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['suggestion_key'] = Variable<String>(suggestionKey);
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || shownAt != null) {
+      map['shown_at'] = Variable<DateTime>(shownAt);
+    }
+    if (!nullToAbsent || dismissedAt != null) {
+      map['dismissed_at'] = Variable<DateTime>(dismissedAt);
+    }
+    if (!nullToAbsent || actedAt != null) {
+      map['acted_at'] = Variable<DateTime>(actedAt);
+    }
+    if (!nullToAbsent || snoozeUntil != null) {
+      map['snooze_until'] = Variable<DateTime>(snoozeUntil);
+    }
+    map['snoozes'] = Variable<int>(snoozes);
+    if (!nullToAbsent || enabled != null) {
+      map['enabled'] = Variable<bool>(enabled);
+    }
+    map['seen_feature'] = Variable<bool>(seenFeature);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  SuggestionStatesCompanion toCompanion(bool nullToAbsent) {
+    return SuggestionStatesCompanion(
+      suggestionKey: Value(suggestionKey),
+      kind: Value(kind),
+      shownAt: shownAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shownAt),
+      dismissedAt: dismissedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dismissedAt),
+      actedAt: actedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(actedAt),
+      snoozeUntil: snoozeUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(snoozeUntil),
+      snoozes: Value(snoozes),
+      enabled: enabled == null && nullToAbsent
+          ? const Value.absent()
+          : Value(enabled),
+      seenFeature: Value(seenFeature),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory SuggestionStateRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SuggestionStateRow(
+      suggestionKey: serializer.fromJson<String>(json['suggestionKey']),
+      kind: serializer.fromJson<String>(json['kind']),
+      shownAt: serializer.fromJson<DateTime?>(json['shownAt']),
+      dismissedAt: serializer.fromJson<DateTime?>(json['dismissedAt']),
+      actedAt: serializer.fromJson<DateTime?>(json['actedAt']),
+      snoozeUntil: serializer.fromJson<DateTime?>(json['snoozeUntil']),
+      snoozes: serializer.fromJson<int>(json['snoozes']),
+      enabled: serializer.fromJson<bool?>(json['enabled']),
+      seenFeature: serializer.fromJson<bool>(json['seenFeature']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'suggestionKey': serializer.toJson<String>(suggestionKey),
+      'kind': serializer.toJson<String>(kind),
+      'shownAt': serializer.toJson<DateTime?>(shownAt),
+      'dismissedAt': serializer.toJson<DateTime?>(dismissedAt),
+      'actedAt': serializer.toJson<DateTime?>(actedAt),
+      'snoozeUntil': serializer.toJson<DateTime?>(snoozeUntil),
+      'snoozes': serializer.toJson<int>(snoozes),
+      'enabled': serializer.toJson<bool?>(enabled),
+      'seenFeature': serializer.toJson<bool>(seenFeature),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  SuggestionStateRow copyWith({
+    String? suggestionKey,
+    String? kind,
+    Value<DateTime?> shownAt = const Value.absent(),
+    Value<DateTime?> dismissedAt = const Value.absent(),
+    Value<DateTime?> actedAt = const Value.absent(),
+    Value<DateTime?> snoozeUntil = const Value.absent(),
+    int? snoozes,
+    Value<bool?> enabled = const Value.absent(),
+    bool? seenFeature,
+    DateTime? updatedAt,
+  }) => SuggestionStateRow(
+    suggestionKey: suggestionKey ?? this.suggestionKey,
+    kind: kind ?? this.kind,
+    shownAt: shownAt.present ? shownAt.value : this.shownAt,
+    dismissedAt: dismissedAt.present ? dismissedAt.value : this.dismissedAt,
+    actedAt: actedAt.present ? actedAt.value : this.actedAt,
+    snoozeUntil: snoozeUntil.present ? snoozeUntil.value : this.snoozeUntil,
+    snoozes: snoozes ?? this.snoozes,
+    enabled: enabled.present ? enabled.value : this.enabled,
+    seenFeature: seenFeature ?? this.seenFeature,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  SuggestionStateRow copyWithCompanion(SuggestionStatesCompanion data) {
+    return SuggestionStateRow(
+      suggestionKey: data.suggestionKey.present
+          ? data.suggestionKey.value
+          : this.suggestionKey,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      shownAt: data.shownAt.present ? data.shownAt.value : this.shownAt,
+      dismissedAt: data.dismissedAt.present
+          ? data.dismissedAt.value
+          : this.dismissedAt,
+      actedAt: data.actedAt.present ? data.actedAt.value : this.actedAt,
+      snoozeUntil: data.snoozeUntil.present
+          ? data.snoozeUntil.value
+          : this.snoozeUntil,
+      snoozes: data.snoozes.present ? data.snoozes.value : this.snoozes,
+      enabled: data.enabled.present ? data.enabled.value : this.enabled,
+      seenFeature: data.seenFeature.present
+          ? data.seenFeature.value
+          : this.seenFeature,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SuggestionStateRow(')
+          ..write('suggestionKey: $suggestionKey, ')
+          ..write('kind: $kind, ')
+          ..write('shownAt: $shownAt, ')
+          ..write('dismissedAt: $dismissedAt, ')
+          ..write('actedAt: $actedAt, ')
+          ..write('snoozeUntil: $snoozeUntil, ')
+          ..write('snoozes: $snoozes, ')
+          ..write('enabled: $enabled, ')
+          ..write('seenFeature: $seenFeature, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    suggestionKey,
+    kind,
+    shownAt,
+    dismissedAt,
+    actedAt,
+    snoozeUntil,
+    snoozes,
+    enabled,
+    seenFeature,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SuggestionStateRow &&
+          other.suggestionKey == this.suggestionKey &&
+          other.kind == this.kind &&
+          other.shownAt == this.shownAt &&
+          other.dismissedAt == this.dismissedAt &&
+          other.actedAt == this.actedAt &&
+          other.snoozeUntil == this.snoozeUntil &&
+          other.snoozes == this.snoozes &&
+          other.enabled == this.enabled &&
+          other.seenFeature == this.seenFeature &&
+          other.updatedAt == this.updatedAt);
+}
+
+class SuggestionStatesCompanion extends UpdateCompanion<SuggestionStateRow> {
+  final Value<String> suggestionKey;
+  final Value<String> kind;
+  final Value<DateTime?> shownAt;
+  final Value<DateTime?> dismissedAt;
+  final Value<DateTime?> actedAt;
+  final Value<DateTime?> snoozeUntil;
+  final Value<int> snoozes;
+  final Value<bool?> enabled;
+  final Value<bool> seenFeature;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const SuggestionStatesCompanion({
+    this.suggestionKey = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.shownAt = const Value.absent(),
+    this.dismissedAt = const Value.absent(),
+    this.actedAt = const Value.absent(),
+    this.snoozeUntil = const Value.absent(),
+    this.snoozes = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.seenFeature = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SuggestionStatesCompanion.insert({
+    required String suggestionKey,
+    required String kind,
+    this.shownAt = const Value.absent(),
+    this.dismissedAt = const Value.absent(),
+    this.actedAt = const Value.absent(),
+    this.snoozeUntil = const Value.absent(),
+    this.snoozes = const Value.absent(),
+    this.enabled = const Value.absent(),
+    this.seenFeature = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : suggestionKey = Value(suggestionKey),
+       kind = Value(kind);
+  static Insertable<SuggestionStateRow> custom({
+    Expression<String>? suggestionKey,
+    Expression<String>? kind,
+    Expression<DateTime>? shownAt,
+    Expression<DateTime>? dismissedAt,
+    Expression<DateTime>? actedAt,
+    Expression<DateTime>? snoozeUntil,
+    Expression<int>? snoozes,
+    Expression<bool>? enabled,
+    Expression<bool>? seenFeature,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (suggestionKey != null) 'suggestion_key': suggestionKey,
+      if (kind != null) 'kind': kind,
+      if (shownAt != null) 'shown_at': shownAt,
+      if (dismissedAt != null) 'dismissed_at': dismissedAt,
+      if (actedAt != null) 'acted_at': actedAt,
+      if (snoozeUntil != null) 'snooze_until': snoozeUntil,
+      if (snoozes != null) 'snoozes': snoozes,
+      if (enabled != null) 'enabled': enabled,
+      if (seenFeature != null) 'seen_feature': seenFeature,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SuggestionStatesCompanion copyWith({
+    Value<String>? suggestionKey,
+    Value<String>? kind,
+    Value<DateTime?>? shownAt,
+    Value<DateTime?>? dismissedAt,
+    Value<DateTime?>? actedAt,
+    Value<DateTime?>? snoozeUntil,
+    Value<int>? snoozes,
+    Value<bool?>? enabled,
+    Value<bool>? seenFeature,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return SuggestionStatesCompanion(
+      suggestionKey: suggestionKey ?? this.suggestionKey,
+      kind: kind ?? this.kind,
+      shownAt: shownAt ?? this.shownAt,
+      dismissedAt: dismissedAt ?? this.dismissedAt,
+      actedAt: actedAt ?? this.actedAt,
+      snoozeUntil: snoozeUntil ?? this.snoozeUntil,
+      snoozes: snoozes ?? this.snoozes,
+      enabled: enabled ?? this.enabled,
+      seenFeature: seenFeature ?? this.seenFeature,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (suggestionKey.present) {
+      map['suggestion_key'] = Variable<String>(suggestionKey.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (shownAt.present) {
+      map['shown_at'] = Variable<DateTime>(shownAt.value);
+    }
+    if (dismissedAt.present) {
+      map['dismissed_at'] = Variable<DateTime>(dismissedAt.value);
+    }
+    if (actedAt.present) {
+      map['acted_at'] = Variable<DateTime>(actedAt.value);
+    }
+    if (snoozeUntil.present) {
+      map['snooze_until'] = Variable<DateTime>(snoozeUntil.value);
+    }
+    if (snoozes.present) {
+      map['snoozes'] = Variable<int>(snoozes.value);
+    }
+    if (enabled.present) {
+      map['enabled'] = Variable<bool>(enabled.value);
+    }
+    if (seenFeature.present) {
+      map['seen_feature'] = Variable<bool>(seenFeature.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SuggestionStatesCompanion(')
+          ..write('suggestionKey: $suggestionKey, ')
+          ..write('kind: $kind, ')
+          ..write('shownAt: $shownAt, ')
+          ..write('dismissedAt: $dismissedAt, ')
+          ..write('actedAt: $actedAt, ')
+          ..write('snoozeUntil: $snoozeUntil, ')
+          ..write('snoozes: $snoozes, ')
+          ..write('enabled: $enabled, ')
+          ..write('seenFeature: $seenFeature, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FeatureUsagesTable extends FeatureUsages
+    with TableInfo<$FeatureUsagesTable, FeatureUsageRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FeatureUsagesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _featureMeta = const VerificationMeta(
+    'feature',
+  );
+  @override
+  late final GeneratedColumn<String> feature = GeneratedColumn<String>(
+    'feature',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _firstUsedAtMeta = const VerificationMeta(
+    'firstUsedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> firstUsedAt = GeneratedColumn<DateTime>(
+    'first_used_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastUsedAtMeta = const VerificationMeta(
+    'lastUsedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastUsedAt = GeneratedColumn<DateTime>(
+    'last_used_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _usesMeta = const VerificationMeta('uses');
+  @override
+  late final GeneratedColumn<int> uses = GeneratedColumn<int>(
+    'uses',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    clientDefault: DateTime.now,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    feature,
+    firstUsedAt,
+    lastUsedAt,
+    uses,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'feature_usage';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FeatureUsageRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('feature')) {
+      context.handle(
+        _featureMeta,
+        feature.isAcceptableOrUnknown(data['feature']!, _featureMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_featureMeta);
+    }
+    if (data.containsKey('first_used_at')) {
+      context.handle(
+        _firstUsedAtMeta,
+        firstUsedAt.isAcceptableOrUnknown(
+          data['first_used_at']!,
+          _firstUsedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_firstUsedAtMeta);
+    }
+    if (data.containsKey('last_used_at')) {
+      context.handle(
+        _lastUsedAtMeta,
+        lastUsedAt.isAcceptableOrUnknown(
+          data['last_used_at']!,
+          _lastUsedAtMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_lastUsedAtMeta);
+    }
+    if (data.containsKey('uses')) {
+      context.handle(
+        _usesMeta,
+        uses.isAcceptableOrUnknown(data['uses']!, _usesMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {feature};
+  @override
+  FeatureUsageRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FeatureUsageRow(
+      feature: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}feature'],
+      )!,
+      firstUsedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}first_used_at'],
+      )!,
+      lastUsedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_used_at'],
+      )!,
+      uses: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}uses'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $FeatureUsagesTable createAlias(String alias) {
+    return $FeatureUsagesTable(attachedDatabase, alias);
+  }
+}
+
+class FeatureUsageRow extends DataClass implements Insertable<FeatureUsageRow> {
+  final String feature;
+  final DateTime firstUsedAt;
+  final DateTime lastUsedAt;
+  final int uses;
+  final DateTime updatedAt;
+  const FeatureUsageRow({
+    required this.feature,
+    required this.firstUsedAt,
+    required this.lastUsedAt,
+    required this.uses,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['feature'] = Variable<String>(feature);
+    map['first_used_at'] = Variable<DateTime>(firstUsedAt);
+    map['last_used_at'] = Variable<DateTime>(lastUsedAt);
+    map['uses'] = Variable<int>(uses);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  FeatureUsagesCompanion toCompanion(bool nullToAbsent) {
+    return FeatureUsagesCompanion(
+      feature: Value(feature),
+      firstUsedAt: Value(firstUsedAt),
+      lastUsedAt: Value(lastUsedAt),
+      uses: Value(uses),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory FeatureUsageRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FeatureUsageRow(
+      feature: serializer.fromJson<String>(json['feature']),
+      firstUsedAt: serializer.fromJson<DateTime>(json['firstUsedAt']),
+      lastUsedAt: serializer.fromJson<DateTime>(json['lastUsedAt']),
+      uses: serializer.fromJson<int>(json['uses']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'feature': serializer.toJson<String>(feature),
+      'firstUsedAt': serializer.toJson<DateTime>(firstUsedAt),
+      'lastUsedAt': serializer.toJson<DateTime>(lastUsedAt),
+      'uses': serializer.toJson<int>(uses),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  FeatureUsageRow copyWith({
+    String? feature,
+    DateTime? firstUsedAt,
+    DateTime? lastUsedAt,
+    int? uses,
+    DateTime? updatedAt,
+  }) => FeatureUsageRow(
+    feature: feature ?? this.feature,
+    firstUsedAt: firstUsedAt ?? this.firstUsedAt,
+    lastUsedAt: lastUsedAt ?? this.lastUsedAt,
+    uses: uses ?? this.uses,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  FeatureUsageRow copyWithCompanion(FeatureUsagesCompanion data) {
+    return FeatureUsageRow(
+      feature: data.feature.present ? data.feature.value : this.feature,
+      firstUsedAt: data.firstUsedAt.present
+          ? data.firstUsedAt.value
+          : this.firstUsedAt,
+      lastUsedAt: data.lastUsedAt.present
+          ? data.lastUsedAt.value
+          : this.lastUsedAt,
+      uses: data.uses.present ? data.uses.value : this.uses,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FeatureUsageRow(')
+          ..write('feature: $feature, ')
+          ..write('firstUsedAt: $firstUsedAt, ')
+          ..write('lastUsedAt: $lastUsedAt, ')
+          ..write('uses: $uses, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(feature, firstUsedAt, lastUsedAt, uses, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FeatureUsageRow &&
+          other.feature == this.feature &&
+          other.firstUsedAt == this.firstUsedAt &&
+          other.lastUsedAt == this.lastUsedAt &&
+          other.uses == this.uses &&
+          other.updatedAt == this.updatedAt);
+}
+
+class FeatureUsagesCompanion extends UpdateCompanion<FeatureUsageRow> {
+  final Value<String> feature;
+  final Value<DateTime> firstUsedAt;
+  final Value<DateTime> lastUsedAt;
+  final Value<int> uses;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const FeatureUsagesCompanion({
+    this.feature = const Value.absent(),
+    this.firstUsedAt = const Value.absent(),
+    this.lastUsedAt = const Value.absent(),
+    this.uses = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FeatureUsagesCompanion.insert({
+    required String feature,
+    required DateTime firstUsedAt,
+    required DateTime lastUsedAt,
+    this.uses = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : feature = Value(feature),
+       firstUsedAt = Value(firstUsedAt),
+       lastUsedAt = Value(lastUsedAt);
+  static Insertable<FeatureUsageRow> custom({
+    Expression<String>? feature,
+    Expression<DateTime>? firstUsedAt,
+    Expression<DateTime>? lastUsedAt,
+    Expression<int>? uses,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (feature != null) 'feature': feature,
+      if (firstUsedAt != null) 'first_used_at': firstUsedAt,
+      if (lastUsedAt != null) 'last_used_at': lastUsedAt,
+      if (uses != null) 'uses': uses,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FeatureUsagesCompanion copyWith({
+    Value<String>? feature,
+    Value<DateTime>? firstUsedAt,
+    Value<DateTime>? lastUsedAt,
+    Value<int>? uses,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return FeatureUsagesCompanion(
+      feature: feature ?? this.feature,
+      firstUsedAt: firstUsedAt ?? this.firstUsedAt,
+      lastUsedAt: lastUsedAt ?? this.lastUsedAt,
+      uses: uses ?? this.uses,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (feature.present) {
+      map['feature'] = Variable<String>(feature.value);
+    }
+    if (firstUsedAt.present) {
+      map['first_used_at'] = Variable<DateTime>(firstUsedAt.value);
+    }
+    if (lastUsedAt.present) {
+      map['last_used_at'] = Variable<DateTime>(lastUsedAt.value);
+    }
+    if (uses.present) {
+      map['uses'] = Variable<int>(uses.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FeatureUsagesCompanion(')
+          ..write('feature: $feature, ')
+          ..write('firstUsedAt: $firstUsedAt, ')
+          ..write('lastUsedAt: $lastUsedAt, ')
+          ..write('uses: $uses, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$UserDatabase extends GeneratedDatabase {
   _$UserDatabase(QueryExecutor e) : super(e);
   $UserDatabaseManager get managers => $UserDatabaseManager(this);
@@ -14555,6 +15573,10 @@ abstract class _$UserDatabase extends GeneratedDatabase {
   late final $QadaCountsTable qadaCounts = $QadaCountsTable(this);
   late final $QiblaPlacesTable qiblaPlaces = $QiblaPlacesTable(this);
   late final $QiblaSpotsTable qiblaSpots = $QiblaSpotsTable(this);
+  late final $SuggestionStatesTable suggestionStates = $SuggestionStatesTable(
+    this,
+  );
+  late final $FeatureUsagesTable featureUsages = $FeatureUsagesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -14585,6 +15607,8 @@ abstract class _$UserDatabase extends GeneratedDatabase {
     qadaCounts,
     qiblaPlaces,
     qiblaSpots,
+    suggestionStates,
+    featureUsages,
   ];
 }
 
@@ -22012,6 +23036,547 @@ typedef $$QiblaSpotsTableProcessedTableManager =
       QiblaSpotRow,
       PrefetchHooks Function()
     >;
+typedef $$SuggestionStatesTableCreateCompanionBuilder =
+    SuggestionStatesCompanion Function({
+      required String suggestionKey,
+      required String kind,
+      Value<DateTime?> shownAt,
+      Value<DateTime?> dismissedAt,
+      Value<DateTime?> actedAt,
+      Value<DateTime?> snoozeUntil,
+      Value<int> snoozes,
+      Value<bool?> enabled,
+      Value<bool> seenFeature,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$SuggestionStatesTableUpdateCompanionBuilder =
+    SuggestionStatesCompanion Function({
+      Value<String> suggestionKey,
+      Value<String> kind,
+      Value<DateTime?> shownAt,
+      Value<DateTime?> dismissedAt,
+      Value<DateTime?> actedAt,
+      Value<DateTime?> snoozeUntil,
+      Value<int> snoozes,
+      Value<bool?> enabled,
+      Value<bool> seenFeature,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$SuggestionStatesTableFilterComposer
+    extends Composer<_$UserDatabase, $SuggestionStatesTable> {
+  $$SuggestionStatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get suggestionKey => $composableBuilder(
+    column: $table.suggestionKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get shownAt => $composableBuilder(
+    column: $table.shownAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get dismissedAt => $composableBuilder(
+    column: $table.dismissedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get actedAt => $composableBuilder(
+    column: $table.actedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get snoozeUntil => $composableBuilder(
+    column: $table.snoozeUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get snoozes => $composableBuilder(
+    column: $table.snoozes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get seenFeature => $composableBuilder(
+    column: $table.seenFeature,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SuggestionStatesTableOrderingComposer
+    extends Composer<_$UserDatabase, $SuggestionStatesTable> {
+  $$SuggestionStatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get suggestionKey => $composableBuilder(
+    column: $table.suggestionKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get shownAt => $composableBuilder(
+    column: $table.shownAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get dismissedAt => $composableBuilder(
+    column: $table.dismissedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get actedAt => $composableBuilder(
+    column: $table.actedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get snoozeUntil => $composableBuilder(
+    column: $table.snoozeUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get snoozes => $composableBuilder(
+    column: $table.snoozes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get enabled => $composableBuilder(
+    column: $table.enabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get seenFeature => $composableBuilder(
+    column: $table.seenFeature,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SuggestionStatesTableAnnotationComposer
+    extends Composer<_$UserDatabase, $SuggestionStatesTable> {
+  $$SuggestionStatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get suggestionKey => $composableBuilder(
+    column: $table.suggestionKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get shownAt =>
+      $composableBuilder(column: $table.shownAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dismissedAt => $composableBuilder(
+    column: $table.dismissedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get actedAt =>
+      $composableBuilder(column: $table.actedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get snoozeUntil => $composableBuilder(
+    column: $table.snoozeUntil,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get snoozes =>
+      $composableBuilder(column: $table.snoozes, builder: (column) => column);
+
+  GeneratedColumn<bool> get enabled =>
+      $composableBuilder(column: $table.enabled, builder: (column) => column);
+
+  GeneratedColumn<bool> get seenFeature => $composableBuilder(
+    column: $table.seenFeature,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$SuggestionStatesTableTableManager
+    extends
+        RootTableManager<
+          _$UserDatabase,
+          $SuggestionStatesTable,
+          SuggestionStateRow,
+          $$SuggestionStatesTableFilterComposer,
+          $$SuggestionStatesTableOrderingComposer,
+          $$SuggestionStatesTableAnnotationComposer,
+          $$SuggestionStatesTableCreateCompanionBuilder,
+          $$SuggestionStatesTableUpdateCompanionBuilder,
+          (
+            SuggestionStateRow,
+            BaseReferences<
+              _$UserDatabase,
+              $SuggestionStatesTable,
+              SuggestionStateRow
+            >,
+          ),
+          SuggestionStateRow,
+          PrefetchHooks Function()
+        > {
+  $$SuggestionStatesTableTableManager(
+    _$UserDatabase db,
+    $SuggestionStatesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SuggestionStatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SuggestionStatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SuggestionStatesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> suggestionKey = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<DateTime?> shownAt = const Value.absent(),
+                Value<DateTime?> dismissedAt = const Value.absent(),
+                Value<DateTime?> actedAt = const Value.absent(),
+                Value<DateTime?> snoozeUntil = const Value.absent(),
+                Value<int> snoozes = const Value.absent(),
+                Value<bool?> enabled = const Value.absent(),
+                Value<bool> seenFeature = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SuggestionStatesCompanion(
+                suggestionKey: suggestionKey,
+                kind: kind,
+                shownAt: shownAt,
+                dismissedAt: dismissedAt,
+                actedAt: actedAt,
+                snoozeUntil: snoozeUntil,
+                snoozes: snoozes,
+                enabled: enabled,
+                seenFeature: seenFeature,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String suggestionKey,
+                required String kind,
+                Value<DateTime?> shownAt = const Value.absent(),
+                Value<DateTime?> dismissedAt = const Value.absent(),
+                Value<DateTime?> actedAt = const Value.absent(),
+                Value<DateTime?> snoozeUntil = const Value.absent(),
+                Value<int> snoozes = const Value.absent(),
+                Value<bool?> enabled = const Value.absent(),
+                Value<bool> seenFeature = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SuggestionStatesCompanion.insert(
+                suggestionKey: suggestionKey,
+                kind: kind,
+                shownAt: shownAt,
+                dismissedAt: dismissedAt,
+                actedAt: actedAt,
+                snoozeUntil: snoozeUntil,
+                snoozes: snoozes,
+                enabled: enabled,
+                seenFeature: seenFeature,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SuggestionStatesTable, SuggestionStateRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$UserDatabase,
+                    $SuggestionStatesTable,
+                    SuggestionStateRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SuggestionStatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$UserDatabase,
+      $SuggestionStatesTable,
+      SuggestionStateRow,
+      $$SuggestionStatesTableFilterComposer,
+      $$SuggestionStatesTableOrderingComposer,
+      $$SuggestionStatesTableAnnotationComposer,
+      $$SuggestionStatesTableCreateCompanionBuilder,
+      $$SuggestionStatesTableUpdateCompanionBuilder,
+      (
+        SuggestionStateRow,
+        BaseReferences<
+          _$UserDatabase,
+          $SuggestionStatesTable,
+          SuggestionStateRow
+        >,
+      ),
+      SuggestionStateRow,
+      PrefetchHooks Function()
+    >;
+typedef $$FeatureUsagesTableCreateCompanionBuilder =
+    FeatureUsagesCompanion Function({
+      required String feature,
+      required DateTime firstUsedAt,
+      required DateTime lastUsedAt,
+      Value<int> uses,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$FeatureUsagesTableUpdateCompanionBuilder =
+    FeatureUsagesCompanion Function({
+      Value<String> feature,
+      Value<DateTime> firstUsedAt,
+      Value<DateTime> lastUsedAt,
+      Value<int> uses,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$FeatureUsagesTableFilterComposer
+    extends Composer<_$UserDatabase, $FeatureUsagesTable> {
+  $$FeatureUsagesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get feature => $composableBuilder(
+    column: $table.feature,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get firstUsedAt => $composableBuilder(
+    column: $table.firstUsedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastUsedAt => $composableBuilder(
+    column: $table.lastUsedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get uses => $composableBuilder(
+    column: $table.uses,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FeatureUsagesTableOrderingComposer
+    extends Composer<_$UserDatabase, $FeatureUsagesTable> {
+  $$FeatureUsagesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get feature => $composableBuilder(
+    column: $table.feature,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get firstUsedAt => $composableBuilder(
+    column: $table.firstUsedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastUsedAt => $composableBuilder(
+    column: $table.lastUsedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get uses => $composableBuilder(
+    column: $table.uses,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FeatureUsagesTableAnnotationComposer
+    extends Composer<_$UserDatabase, $FeatureUsagesTable> {
+  $$FeatureUsagesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get feature =>
+      $composableBuilder(column: $table.feature, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get firstUsedAt => $composableBuilder(
+    column: $table.firstUsedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastUsedAt => $composableBuilder(
+    column: $table.lastUsedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get uses =>
+      $composableBuilder(column: $table.uses, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$FeatureUsagesTableTableManager
+    extends
+        RootTableManager<
+          _$UserDatabase,
+          $FeatureUsagesTable,
+          FeatureUsageRow,
+          $$FeatureUsagesTableFilterComposer,
+          $$FeatureUsagesTableOrderingComposer,
+          $$FeatureUsagesTableAnnotationComposer,
+          $$FeatureUsagesTableCreateCompanionBuilder,
+          $$FeatureUsagesTableUpdateCompanionBuilder,
+          (
+            FeatureUsageRow,
+            BaseReferences<
+              _$UserDatabase,
+              $FeatureUsagesTable,
+              FeatureUsageRow
+            >,
+          ),
+          FeatureUsageRow,
+          PrefetchHooks Function()
+        > {
+  $$FeatureUsagesTableTableManager(_$UserDatabase db, $FeatureUsagesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FeatureUsagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FeatureUsagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FeatureUsagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> feature = const Value.absent(),
+                Value<DateTime> firstUsedAt = const Value.absent(),
+                Value<DateTime> lastUsedAt = const Value.absent(),
+                Value<int> uses = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FeatureUsagesCompanion(
+                feature: feature,
+                firstUsedAt: firstUsedAt,
+                lastUsedAt: lastUsedAt,
+                uses: uses,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String feature,
+                required DateTime firstUsedAt,
+                required DateTime lastUsedAt,
+                Value<int> uses = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FeatureUsagesCompanion.insert(
+                feature: feature,
+                firstUsedAt: firstUsedAt,
+                lastUsedAt: lastUsedAt,
+                uses: uses,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FeatureUsagesTable, FeatureUsageRow>(table),
+                  BaseReferences<
+                    _$UserDatabase,
+                    $FeatureUsagesTable,
+                    FeatureUsageRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FeatureUsagesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$UserDatabase,
+      $FeatureUsagesTable,
+      FeatureUsageRow,
+      $$FeatureUsagesTableFilterComposer,
+      $$FeatureUsagesTableOrderingComposer,
+      $$FeatureUsagesTableAnnotationComposer,
+      $$FeatureUsagesTableCreateCompanionBuilder,
+      $$FeatureUsagesTableUpdateCompanionBuilder,
+      (
+        FeatureUsageRow,
+        BaseReferences<_$UserDatabase, $FeatureUsagesTable, FeatureUsageRow>,
+      ),
+      FeatureUsageRow,
+      PrefetchHooks Function()
+    >;
 
 class $UserDatabaseManager {
   final _$UserDatabase _db;
@@ -22066,4 +23631,8 @@ class $UserDatabaseManager {
       $$QiblaPlacesTableTableManager(_db, _db.qiblaPlaces);
   $$QiblaSpotsTableTableManager get qiblaSpots =>
       $$QiblaSpotsTableTableManager(_db, _db.qiblaSpots);
+  $$SuggestionStatesTableTableManager get suggestionStates =>
+      $$SuggestionStatesTableTableManager(_db, _db.suggestionStates);
+  $$FeatureUsagesTableTableManager get featureUsages =>
+      $$FeatureUsagesTableTableManager(_db, _db.featureUsages);
 }

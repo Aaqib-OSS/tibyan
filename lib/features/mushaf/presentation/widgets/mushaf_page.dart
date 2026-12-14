@@ -879,6 +879,20 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                     halfHeight: layout.pitch * 0.42,
                     band: (j) => (layout._bandTop(j), layout._bandBottom(j)),
                   );
+            final shadedBoxes = [
+              for (final v in verses)
+                if (x.shaded.contains(v.key))
+                  ...widget.page <= 2
+                      ? openingRects(v)
+                      : lineBoxes(
+                          v.rects,
+                          lineOf: (r) => layout._lineOf(r.center.dy),
+                          centre: layout._centre,
+                          halfHeight: layout.pitch * 0.42,
+                          band: (j) =>
+                              (layout._bandTop(j), layout._bandBottom(j)),
+                        ),
+            ];
             final touchedBoxes = [
               for (final v in verses)
                 if (v.key == x.touched)
@@ -947,6 +961,32 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                     ),
                   ),
                 );
+            }
+            final remove = x.onShadeRemove;
+            if (remove != null && x.shaded.isNotEmpty) {
+              final byKey = {for (final v in verses) v.key: v};
+              for (final k in shadeRunStarts([
+                for (final v in verses) v.key,
+              ], x.shaded)) {
+                final r = byKey[k]!.rects.first;
+                // Right-to-left: the run's first line starts at the right.
+                final a = layout.toScreen(
+                  r.topRight,
+                  line: layout._lineOf(r.center.dy),
+                );
+                handles.add(
+                  Positioned(
+                    key: ValueKey('shade-remove-${k.surah}:${k.ayah}'),
+                    left: a.dx - 19,
+                    top: a.dy - 27,
+                    child: ShadeRemoveButton(
+                      color: tokens.colors.goldText,
+                      label: l.reflectionRemove,
+                      onTap: () => remove(k),
+                    ),
+                  ),
+                );
+              }
             }
             final look = x.markerLook;
             final ink = tokens.mode.isLight ? null : tokens.colors.ink;
@@ -1172,6 +1212,21 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                                 radius: 3,
                               ),
                             );
+                          }
+                          if (x.shadeColor != null) {
+                            for (final e in byLine(shadedBoxes).entries) {
+                              also(
+                                underItems,
+                                e.key,
+                                (c) => paintVerseBoxes(
+                                  c,
+                                  e.value,
+                                  x.shadeColor!,
+                                  stroke: 0.5,
+                                  radius: 3,
+                                ),
+                              );
+                            }
                           }
                           if (x.touchColor != null) {
                             for (final e in byLine(touchedBoxes).entries) {

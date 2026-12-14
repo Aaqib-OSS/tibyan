@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../core/theme/interface_style.dart';
@@ -34,13 +32,21 @@ class HomeBento extends StatelessWidget {
   final String secondHint;
 
   static const _gap = 12.0;
+
+  /// Before the column beside it is measured: rows of this height.
   static const _minRow = 128.0;
+
+  /// The mosaic fills the room it is given so both columns end on the same
+  /// line; this is only the floor that keeps the small card's emblem and
+  /// two lines of its name inside it.
+  static const _floorRow = 128.0;
 
   @override
   Widget build(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-    final min = _minRow * scale;
-    final row = math.max(min, ((height ?? 0) - 3 * _gap) / 4);
+    final rowHeight = height == null
+        ? _minRow * scale
+        : ((height! - 3 * _gap) / 4).clamp(_floorRow * scale, 400.0);
     final s = sections;
     final rest = s.sublist(2);
     Widget small(HomeSection x) => Expanded(child: _BentoSmall(x));
@@ -56,11 +62,11 @@ class HomeBento extends StatelessWidget {
       ),
     );
     return SizedBox(
-      height: row * 4 + _gap * 3,
+      height: rowHeight * 4 + _gap * 3,
       child: Column(
         children: [
           SizedBox(
-            height: row * 2 + _gap,
+            height: rowHeight * 2 + _gap,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

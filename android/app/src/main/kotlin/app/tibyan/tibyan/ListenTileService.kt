@@ -18,7 +18,7 @@ class ListenTileService : TileService() {
   override fun onStartListening() {
     qsTile?.apply {
       state = Tile.STATE_INACTIVE
-      label = getString(R.string.tile_listen_label)
+      label = inAppLanguage().getString(R.string.tile_listen_label)
       updateTile()
     }
   }

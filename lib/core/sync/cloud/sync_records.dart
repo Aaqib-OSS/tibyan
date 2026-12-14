@@ -88,7 +88,8 @@ String hashRow(Map<String, Object?> row) {
 /// land there —, goals and the recitation record), the misbaha (the
 /// reader's own adhkar and the daily log, one row a device so a day's
 /// counts add up), «صلواتي» (the prayer log and qada counts), «أماكني» (the
-/// qibla places and their rooms; their photos sync apart, as files), the
+/// qibla places and their rooms; their photos sync apart, as files), what
+/// the suggestions learned (`suggestion_state`, `feature_usage`), the
 /// tadabbur notes and the last reading position (by
 /// surah and ayah, so it holds in any edition). The khatmas' caches
 /// (khatma_coverage, daily_stat) are rebuilt from the record instead.
@@ -114,6 +115,9 @@ const syncedEntities = <String, List<String>>{
   'qada_count': ['prayer'],
   'qibla_place': ['uuid'],
   'qibla_spot': ['uuid'],
+  // «الاقتراحات»: what the app learned and the features used.
+  'suggestion_state': ['suggestion_key'],
+  'feature_usage': ['feature'],
 };
 
 /// The entity of synced settings.
@@ -137,6 +141,8 @@ const syncedPrefs = {
   'settings.fasilPlace',
   'settings.fasilMaterial',
   'settings.fasilTassel',
+  // The minutes from each adhan to its iqama.
+  'settings.prayerIqama',
 };
 
 /// The khatma tables: a change in one of them means the khatmas' caches

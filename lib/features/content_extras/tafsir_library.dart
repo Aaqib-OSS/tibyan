@@ -35,9 +35,24 @@ const jamiWajizPack = TafsirTextPackSpec(
 );
 
 /// Library books kept although they cover less than 85% of the Quran
-/// (Ahmed's choice, docs/DATA_SOURCES.md): al-Tustari and al-Durr
-/// al-Manthur.
-const lowCoverageAllowed = {'tafsir-qp-329', 'tafsir-qp-273'};
+/// (Ahmed's choice, docs/DATA_SOURCES.md): al-Durr al-Manthur.
+const lowCoverageAllowed = {'tafsir-qp-273'};
+
+/// Library books Quranpedia removed from its dumps on 30 Nov 2026
+/// (`removed_books` in its manifest): al-Tustari, al-Qushayri and
+/// al-Maturidi. Their files are gone from the mirror; an installed copy is
+/// deleted on start and a choice of one is cleared.
+const quranpediaRemovedPackIds = {
+  'tafsir-qp-329',
+  'tafsir-qp-347',
+  'tafsir-qp-468',
+};
+
+/// Forgets a removed book chosen in the tafsir's chip bar, or hidden.
+Future<void> forgetRemovedTafsirPacks(SettingsController settings) async {
+  final keys = {for (final id in quranpediaRemovedPackIds) 'pack:$id'};
+  await settings.forgetTafsirKeys(keys);
+}
 
 /// The Arabic tafsir packs the reader can download (the tafsir library):
 /// al-Jami' al-Wajiz, then the classical books from Quranpedia by the

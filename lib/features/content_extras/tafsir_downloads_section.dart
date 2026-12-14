@@ -215,19 +215,17 @@ class _TafsirDownloadsSectionState
   String _size(int bytes) => downloadSizeLabel(context, bytes);
 
   Future<void> _remove(TafsirDownloadItem item) async {
-    if (!await confirmDeleteDownload(
-      context,
-      name: item.title,
-      bytes: item.bytes,
-    )) {
-      return;
-    }
-    if (!mounted) return;
-    // A pack folder is one file and a stamp: removed at once.
+    // A pack folder is one file and a stamp: removed at once, with its
+    // download record, so a new download starts from zero.
     if (item.installDir.existsSync()) {
       item.installDir.deleteSync(recursive: true);
     }
     ref.read(packInstallsProvider.notifier).changed();
+    try {
+      await ref.read(backgroundPacksProvider).cancel(item.pack);
+    } catch (_) {
+      // No downloader here (tests) or no record: nothing to forget.
+    }
   }
 
   Future<void> _downloadAll(List<TafsirDownloadItem> items) async {
@@ -353,10 +351,11 @@ class _TafsirDownloadsSectionState
                 .setBookTafsirShown(showKey, v),
           ),
         if (item.installed)
-          IconButton(
-            tooltip: l.tafsirPackDeleteLabel(item.title),
-            icon: const Icon(Icons.delete_outline),
-            onPressed: () => _remove(item),
+          DeleteDownloadButton(
+            key: ValueKey('downloads-delete-tafsir-${item.id}'),
+            name: item.title,
+            bytes: item.bytes,
+            onDelete: () => _remove(item),
           )
         else if (item.busy)
           IconButton(

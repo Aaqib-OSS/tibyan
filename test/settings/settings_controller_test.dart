@@ -357,6 +357,9 @@ void main() {
       expect(s.pageFill, PageFill.lines);
       expect(s.playerStyle, PlayerStyle.auto);
       expect(s.playerPosition, isNull);
+      // Focus mode hides the system's own bar until the reader taps; the
+      // switch keeps it there instead (off by default).
+      expect(s.focusSystemBars, isFalse);
       // Automatic: the normal bar, and the pill in focus mode.
       expect(s.effectivePlayerStyle, PlayerStyle.normal);
       expect(
@@ -377,6 +380,7 @@ void main() {
       await ctrl.setPlayerStyle(PlayerStyle.button);
       await ctrl.setPlayerPosition(const Offset(0.25, 1.4));
       await ctrl.setFocusToolsShown(true);
+      await ctrl.setFocusSystemBars(true);
       await ctrl.setAutoScrollSpeed(12);
       final sp = await SharedPreferences.getInstance();
       final restored = await containerWith({
@@ -390,6 +394,7 @@ void main() {
       // Kept inside the screen.
       expect(r.playerPosition, const Offset(0.25, 1));
       expect(r.focusToolsShown, isTrue);
+      expect(r.focusSystemBars, isTrue);
       // Kept within 1–10.
       expect(r.autoScrollSpeed, 10);
     },
@@ -421,4 +426,22 @@ void main() {
     expect(odd.read(settingsProvider).sajdahSeconds, 20);
     expect(sajdahTimerLengths, [10, 15, 20, 30, 45, 60]);
   });
+
+  test(
+    'the floating player\'s idle visibility is kept, within its range',
+    () async {
+      final c = await containerWith({});
+      expect(
+        c.read(settingsProvider).playerIdleOpacity,
+        defaultPlayerIdleOpacity,
+      );
+      await c.read(settingsProvider.notifier).setPlayerIdleOpacity(0.8);
+      final again = await containerWith({'settings.playerIdleOpacity': 0.8});
+      expect(again.read(settingsProvider).playerIdleOpacity, 0.8);
+      await c.read(settingsProvider.notifier).setPlayerIdleOpacity(0.01);
+      expect(c.read(settingsProvider).playerIdleOpacity, minPlayerIdleOpacity);
+      final odd = await containerWith({'settings.playerIdleOpacity': 5.0});
+      expect(odd.read(settingsProvider).playerIdleOpacity, 1.0);
+    },
+  );
 }

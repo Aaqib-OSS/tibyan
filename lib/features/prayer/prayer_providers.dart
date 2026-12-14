@@ -2,10 +2,38 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/settings/settings_controller.dart';
 import 'data/cities.dart';
+import 'domain/iqama.dart';
 import 'domain/prayer_settings.dart';
 
 /// The preferences key of [PrayerSettings].
 const prayerSettingsKey = 'prayer.settings.v1';
+
+/// «الإقامة»: the minutes between each adhan and its iqama.
+class IqamaController extends Notifier<IqamaDelays> {
+  @override
+  IqamaDelays build() => IqamaDelays.decode(
+    ref.read(sharedPreferencesProvider).getString(iqamaPrefKey),
+  );
+
+  Future<void> _save(IqamaDelays d) async {
+    state = d;
+    await ref
+        .read(sharedPreferencesProvider)
+        .setString(iqamaPrefKey, d.encode());
+  }
+
+  Future<void> set(PrayerKind p, int minutes) =>
+      _save(state.withMinutes(p, minutes));
+
+  Future<void> reset(PrayerKind p) => _save(state.reset(p));
+
+  /// After a sync or a restore changed the stored value.
+  void reload() => ref.invalidateSelf();
+}
+
+final iqamaProvider = NotifierProvider<IqamaController, IqamaDelays>(
+  IqamaController.new,
+);
 
 /// «مواقيت الصلاة»: every choice, kept on the device.
 class PrayerSettingsController extends Notifier<PrayerSettings> {

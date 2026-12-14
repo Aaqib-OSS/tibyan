@@ -83,7 +83,7 @@ void main() {
     expect(find.text('العمل'), findsOneWidget);
     expect(find.text('غرفة المعيشة'), findsOneWidget);
     expect(find.text('القبلة ناحية الشباك'), findsOneWidget);
-    expect(find.text('١ من الغرف'), findsOneWidget);
+    expect(find.text('غرفة واحدة'), findsOneWidget);
   });
 
   testWidgets('«أضف غرفة»: kind, name, then the room opens', (tester) async {

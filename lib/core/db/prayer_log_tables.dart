@@ -16,7 +16,7 @@ class PrayerLogs extends Table with SyncColumns {
   /// `PrayerKind.name` of one of the five.
   TextColumn get prayer => text()();
 
-  /// `PrayedHow.name`: onTime, late or jamaah.
+  /// `PrayedHow.name`: onTime, late, jamaah or missed.
   TextColumn get how => text()();
 
   @override

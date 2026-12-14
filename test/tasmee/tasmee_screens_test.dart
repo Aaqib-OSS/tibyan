@@ -694,7 +694,7 @@ void main() {
     await settle(tester);
     // The shared «حذف «X»؟» dialog.
     expect(find.text('حذف «نموذج التسميع»؟'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'حذف'));
+    await tester.tap(find.widgetWithText(FilledButton, 'احذف'));
     await settle(tester);
     expect(b.deleted, 1);
 

@@ -64,7 +64,7 @@ class KhatmaWidgetProvider : AsyncWidgetProvider() {
       views.applyDirection(R.id.khatma_root, widgetData)
       views.setTextViewText(
           R.id.khatma_title,
-          title ?: context.getString(R.string.khatma_widget_label),
+          title ?: context.inAppLanguage(widgetData).getString(R.string.khatma_widget_label),
       )
       views.setTextViewText(
           R.id.khatma_portion,

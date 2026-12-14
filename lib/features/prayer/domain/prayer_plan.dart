@@ -116,6 +116,12 @@ Set<String> recordLate(
 /// gentle tone. [readyFor]: per prayer (its own muezzin, the general one
 /// or the default is on the device); [adhanReady] when absent. [limit]
 /// keeps only the earliest ones.
+/// Whether the plan has an adhan at a prayer's time: the reader has the
+/// adhan on, even when it falls back to a notification (exact alarms off),
+/// so a reboot or an update still checks what blocks it.
+bool plansAdhan(List<PlannedAlert> plan) =>
+    plan.any((a) => a.kind == AlertKind.atTime && a.sound == AlertSound.adhan);
+
 List<PlannedAlert> planAlerts({
   required PrayerSettings settings,
   required DateTime now,

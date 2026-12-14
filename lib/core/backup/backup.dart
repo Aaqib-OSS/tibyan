@@ -84,6 +84,8 @@ class Backup {
     'tasbih_day',
     'prayer_log',
     'qada_count',
+    'suggestion_state',
+    'feature_usage',
   ];
 
   /// The backup as JSON text.
@@ -306,6 +308,17 @@ class Backup {
         if (v['prayer'] is! String) return null;
         return _Where('prayer = ?', [
           Variable.withString(v['prayer']! as String),
+        ]);
+      // «الاقتراحات»: one row a key; one a feature.
+      case 'suggestion_state':
+        if (v['suggestion_key'] is! String) return null;
+        return _Where('suggestion_key = ?', [
+          Variable.withString(v['suggestion_key']! as String),
+        ]);
+      case 'feature_usage':
+        if (v['feature'] is! String) return null;
+        return _Where('feature = ?', [
+          Variable.withString(v['feature']! as String),
         ]);
       default:
         final uuid = v['uuid'];

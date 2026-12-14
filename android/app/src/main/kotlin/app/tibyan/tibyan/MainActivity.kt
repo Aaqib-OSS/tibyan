@@ -74,10 +74,15 @@ class MainActivity : AudioServiceActivity() {
             .setMethodCallHandler { call, result ->
                 // «إعدادات إمكانية الوصول في الجهاز» from the settings screen.
                 val intent = when (call.method) {
-                    "openAppSettings" -> Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.fromParts("package", packageName, null),
-                    )
+                    // The guide sheets' OEM wording (Samsung, Xiaomi, Huawei…).
+                    "manufacturer" -> {
+                        result.success(Build.MANUFACTURER ?: "")
+                        return@setMethodCallHandler
+                    }
+                    "openAppSettings" -> {
+                        result.success(SettingsLinks.open(this, SettingsLinks.Link.APP))
+                        return@setMethodCallHandler
+                    }
                     "openAccessibilitySettings" ->
                         Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
                     else -> {
@@ -242,7 +247,7 @@ class MainActivity : AudioServiceActivity() {
     }
 
     companion object {
-        private const val SAVE_REQUEST = 7301
+        const val SAVE_REQUEST = 7301
         const val EXTRA_LOCK_SCREEN = "app.tibyan.ADHAN_LOCK_SCREEN"
     }
 }

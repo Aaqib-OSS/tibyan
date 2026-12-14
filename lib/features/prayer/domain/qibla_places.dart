@@ -35,6 +35,10 @@ double distanceMeters(double lat1, double lon1, double lat2, double lon2) {
 /// About 100 m: what is kept of a location.
 double roundCoord(double v) => (v * 1000).round() / 1000;
 
+/// A fix good enough to save a place with no new reading: within 100 m,
+/// finer than the place is kept at ([roundCoord]).
+bool fixPreciseEnough(double? accuracy) => accuracy != null && accuracy <= 100;
+
 /// How far a saved place still counts as «here» for a fix of [accuracy]
 /// metres: 150 m, or the fix's own error when larger (an approximate
 /// location), at most 3 km.

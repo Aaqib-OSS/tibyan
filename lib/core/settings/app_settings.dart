@@ -103,6 +103,12 @@ enum FasilMaterial { silk, linen, velvet }
 /// «شكل المشغل»: the player over the mushaf. [auto]: the normal bar, and
 /// the pill in focus mode; [normal]: the bar everywhere; [pill]: the small
 /// floating pill everywhere; [button]: one small round button everywhere.
+/// The untouched floating player's default visibility.
+const defaultPlayerIdleOpacity = 0.4;
+
+/// The faintest it may be set: still findable.
+const minPlayerIdleOpacity = 0.15;
+
 enum PlayerStyle { auto, normal, pill, button }
 
 /// «مؤقت سجدات التلاوة»: the lengths offered for the pause at a verse of
@@ -150,7 +156,35 @@ const markerTints = <int>[
   0xFFC9A45C,
 ];
 
-@immutable
+/// A home card the reader can hide from Settings › المظهر › «كروت الرئيسية».
+/// Hiding one only takes it off home; its alerts and notifications stay.
+enum HomeCard {
+  suggestions('settings.home.suggestions', 'suggestions.card'),
+  plans('settings.home.plans', 'home.plansCard'),
+  wird('settings.home.wird', null),
+  hifz('settings.home.hifz', null),
+  nextPrayer('settings.home.nextPrayer', null),
+  prayed('settings.home.prayed', null);
+
+  const HomeCard(this.storageKey, this.oldKey);
+
+  /// The preference it is kept in (a `settings.` key: backed up and synced).
+  final String storageKey;
+
+  /// The plain preference it was kept in before «كروت الرئيسية», when there
+  /// was one; kept in step so an older build on another device agrees.
+  final String? oldKey;
+
+  bool of(AppSettings s) => switch (this) {
+    HomeCard.suggestions => s.homeSuggestions,
+    HomeCard.plans => s.homePlans,
+    HomeCard.wird => s.homeWird,
+    HomeCard.hifz => s.homeHifz,
+    HomeCard.nextPrayer => s.homeNextPrayer,
+    HomeCard.prayed => s.homePrayed,
+  };
+}
+
 class AppSettings {
   const AppSettings({
     required this.styleId,
@@ -200,10 +234,12 @@ class AppSettings {
     this.focusMode = false,
     this.focusTools = FocusTools.button,
     this.focusToolsShown = false,
+    this.focusSystemBars = false,
     this.autoScrollSpeed = 3,
     this.pageFill = PageFill.lines,
     this.pageTurn = PageTurn.normal,
     this.playerStyle = PlayerStyle.auto,
+    this.playerIdleOpacity = defaultPlayerIdleOpacity,
     this.playerPosition,
     this.sajdahTimer = false,
     this.sajdahSeconds = 20,
@@ -218,6 +254,12 @@ class AppSettings {
     this.fasilMaterial = FasilMaterial.silk,
     this.fasilTassel = true,
     this.cellularDownloads = false,
+    this.homeSuggestions = true,
+    this.homePlans = true,
+    this.homeWird = true,
+    this.homeHifz = true,
+    this.homeNextPrayer = true,
+    this.homePrayed = true,
   });
 
   final String styleId;
@@ -378,6 +420,11 @@ class AppSettings {
   /// bar's tools button); kept until the reader hides them.
   final bool focusToolsShown;
 
+  /// «إظهار شريط الأدوات»: focus mode keeps the top bar on the page instead
+  /// of hiding it until the reader taps. Off by default, as the mode has
+  /// always been; the reader asked (14 Dec) to be able to keep it.
+  final bool focusSystemBars;
+
   /// Auto-scroll's speed, 1 (slowest) to 10, as the reader last left it.
   final int autoScrollSpeed;
 
@@ -389,6 +436,11 @@ class AppSettings {
 
   /// How the player over the mushaf looks.
   final PlayerStyle playerStyle;
+
+  /// How visible the floating player (focus mode's pill or the single
+  /// button) is while untouched, from [minPlayerIdleOpacity] to 1; a touch
+  /// shows it fully.
+  final double playerIdleOpacity;
 
   /// Where the floating player (the pill or the single button) was left:
   /// its centre as a fraction of the screen's width and height, so it is
@@ -443,6 +495,16 @@ class AppSettings {
   /// Wi‑Fi and the reader is asked first (phones only).
   final bool cellularDownloads;
 
+  /// Settings › المظهر › «كروت الرئيسية»: which home cards show. They only
+  /// hide the card on home; alerts and notifications are untouched. All on
+  /// by default, and synced with the rest of the reader's settings.
+  final bool homeSuggestions;
+  final bool homePlans;
+  final bool homeWird;
+  final bool homeHifz;
+  final bool homeNextPrayer;
+  final bool homePrayed;
+
   /// The player style in effect: [PlayerStyle.auto] is the normal bar, or
   /// the pill while focus mode is on.
   PlayerStyle get effectivePlayerStyle => playerStyle != PlayerStyle.auto
@@ -471,6 +533,7 @@ class AppSettings {
     bool? englishTafsirVisibilityOverride,
     bool? tafsirKashida,
     String? tafsirChoice,
+    bool clearTafsirChoice = false,
     bool? tafsirCompare,
     int? reciterId,
     Map<Riwaya, int>? riwayaReciters,
@@ -499,10 +562,12 @@ class AppSettings {
     bool? focusMode,
     FocusTools? focusTools,
     bool? focusToolsShown,
+    bool? focusSystemBars,
     int? autoScrollSpeed,
     PageFill? pageFill,
     PageTurn? pageTurn,
     PlayerStyle? playerStyle,
+    double? playerIdleOpacity,
     Offset? Function()? playerPosition,
     bool? sajdahTimer,
     int? sajdahSeconds,
@@ -517,6 +582,12 @@ class AppSettings {
     FasilMaterial? fasilMaterial,
     bool? fasilTassel,
     bool? cellularDownloads,
+    bool? homeSuggestions,
+    bool? homePlans,
+    bool? homeWird,
+    bool? homeHifz,
+    bool? homeNextPrayer,
+    bool? homePrayed,
   }) => AppSettings(
     styleId: styleId ?? this.styleId,
     mode: mode ?? this.mode,
@@ -537,7 +608,7 @@ class AppSettings {
     englishTafsirVisibilityOverride:
         englishTafsirVisibilityOverride ?? this.englishTafsirVisibilityOverride,
     tafsirKashida: tafsirKashida ?? this.tafsirKashida,
-    tafsirChoice: tafsirChoice ?? this.tafsirChoice,
+    tafsirChoice: clearTafsirChoice ? null : tafsirChoice ?? this.tafsirChoice,
     tafsirCompare: tafsirCompare ?? this.tafsirCompare,
     reciterId: reciterId ?? this.reciterId,
     riwayaReciters: riwayaReciters ?? this.riwayaReciters,
@@ -566,10 +637,12 @@ class AppSettings {
     focusMode: focusMode ?? this.focusMode,
     focusTools: focusTools ?? this.focusTools,
     focusToolsShown: focusToolsShown ?? this.focusToolsShown,
+    focusSystemBars: focusSystemBars ?? this.focusSystemBars,
     autoScrollSpeed: autoScrollSpeed ?? this.autoScrollSpeed,
     pageFill: pageFill ?? this.pageFill,
     pageTurn: pageTurn ?? this.pageTurn,
     playerStyle: playerStyle ?? this.playerStyle,
+    playerIdleOpacity: playerIdleOpacity ?? this.playerIdleOpacity,
     playerPosition: playerPosition == null
         ? this.playerPosition
         : playerPosition(),
@@ -586,6 +659,12 @@ class AppSettings {
     fasilMaterial: fasilMaterial ?? this.fasilMaterial,
     fasilTassel: fasilTassel ?? this.fasilTassel,
     cellularDownloads: cellularDownloads ?? this.cellularDownloads,
+    homeSuggestions: homeSuggestions ?? this.homeSuggestions,
+    homePlans: homePlans ?? this.homePlans,
+    homeWird: homeWird ?? this.homeWird,
+    homeHifz: homeHifz ?? this.homeHifz,
+    homeNextPrayer: homeNextPrayer ?? this.homeNextPrayer,
+    homePrayed: homePrayed ?? this.homePrayed,
   );
 
   /// Resolves the colour mode. A dark device maps to Night (never pure

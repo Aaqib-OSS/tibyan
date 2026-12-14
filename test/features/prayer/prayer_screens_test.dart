@@ -302,7 +302,10 @@ void main() {
       100,
     );
     expect(find.byKey(const ValueKey('prayer-test-adhan')), findsOneWidget);
-    expect(find.byIcon(Icons.volume_up_outlined), findsOneWidget);
+    expect(
+      find.byIcon(Icons.volume_up_outlined, skipOffstage: false),
+      findsOneWidget,
+    );
 
     native.playing.value = true;
     await tester.pump();
@@ -352,6 +355,33 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
     expect(find.byType(AdhanScreen), findsNothing);
+  });
+
+  testWidgets('after the fallback tone the scene stays until closed', (
+    tester,
+  ) async {
+    final container = await openAdhanScene(tester);
+    final native = container.read(prayerNativeProvider);
+    native.playing.value = true;
+    await tester.pump();
+    // The tone alone played (no muezzin file), to its end.
+    native.toneEnded.value = true;
+    native.playing.value = false;
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(find.byType(AdhanScreen), findsOneWidget);
+    native.toneEnded.value = false;
+  });
+
+  testWidgets('the adhan scene has no «صليت»: it is asked after the iqama', (
+    tester,
+  ) async {
+    await openAdhanScene(tester);
+    await tester.pump();
+    expect(find.byType(AdhanScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhan-prayed')), findsNothing);
+    expect(find.text('صليت'), findsNothing);
   });
 
   testWidgets('the adhan scene never stays more than three minutes', (

@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 
+import '../../khatm_dua/khatm_dua.dart';
 import '../../../core/review/review_prompt.dart';
 import '../../../core/ui/app_toast.dart';
 import '../../../core/ui/meta_separator.dart';
@@ -142,7 +143,12 @@ class MushafScreen extends ConsumerStatefulWidget {
     this.memorize = false,
     this.entry = EntryPoint.other,
     this.visit,
+    this.study = false,
   });
+
+  /// Open the reflection space on the selected verse (a suggestion's
+  /// link, `study=1`): the study sheet in the preview, else the note.
+  final bool study;
 
   /// The address's visit counter (`v=`): a new one asks the open page view
   /// to go to [initialPage] again, even the same page.
@@ -402,10 +408,10 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
   }
 
   /// The system's bars show with the menus; focus mode keeps them hidden
-  /// (immersive) all the time.
+  /// (immersive) all the time, unless the reader asked them always shown.
   void _applySystemBars() {
     SystemChrome.setEnabledSystemUIMode(
-      _chrome && !_focus
+      _chrome || (ref.read(settingsProvider).focusSystemBars && _focus)
           ? SystemUiMode.edgeToEdge
           : SystemUiMode.immersiveSticky,
     );
@@ -652,6 +658,16 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       setState(() => _selA = _selB = k);
     }
     var page = widget.initialPage;
+    // A verse named without its page (a suggestion's link): its page in
+    // this edition.
+    if (page == null &&
+        widget.selectSurah != null &&
+        widget.selectAyah != null) {
+      page = await ref.read(
+        versePageProvider((widget.selectSurah!, widget.selectAyah!)).future,
+      );
+      if (!mounted) return;
+    }
     if (page == null && saved != null) {
       page = saved.edition == edition.name
           ? saved.page
@@ -676,6 +692,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     });
     _trackPage();
     if (_placeholder != null) unawaited(_revealPage(start));
+    if (widget.study) unawaited(_openStudyFromLink());
     if (widget.listen) {
       // After the page's verses are loaded.
       await ref.read(pageAyahsProvider(_page).future);
@@ -694,6 +711,40 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       } else {
         _listenFromPage();
       }
+    }
+  }
+
+  /// `study=1`: the reflection space on the selected verse, once the page
+  /// is open.
+  Future<void> _openStudyFromLink() async {
+    final s = widget.selectSurah;
+    final a = widget.selectAyah;
+    await WidgetsBinding.instance.endOfFrame;
+    if (s == null || a == null || !mounted) return;
+    if (!studyPreviewEnabled) {
+      await showReflectionSheet(context, surah: s, ayah: a);
+      return;
+    }
+    final row = ref
+        .read(surahsProvider)
+        .value
+        ?.where((r) => r.id == s)
+        .firstOrNull;
+    final name = row == null ? '$s' : surahName(context, row);
+    final action = await showStudyPreview(
+      context,
+      reference:
+          '$name · ${studyText(context, 'الآية', 'Verse')} '
+          '${NumberFormatter(Localizations.localeOf(context))(a)}',
+    );
+    if (!mounted || action == null) return;
+    switch (action) {
+      case StudyAction.tafsir:
+        unawaited(context.push('/mushaf/tafsir?s=$s&a=$a'));
+      case StudyAction.words:
+        await showVerseMeanings(context, verses: [(surah: s, ayah: a)]);
+      case StudyAction.note:
+        await showReflectionSheet(context, surah: s, ayah: a);
     }
   }
 
@@ -892,6 +943,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
   bool _onPagerScroll(ScrollNotification n) {
     if (n.depth != 0) return false;
     if (n is ScrollStartNotification) {
+      if (n.dragDetails != null) _userTurn = true;
       _barHold ??= _indexOf(_page);
     } else if (n is ScrollEndNotification) {
       final settled = _pendingIndex;
@@ -914,6 +966,12 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
   /// position wait for the turn to finish, so the animation keeps the
   /// frame budget.
   Future<void> _onPageChanged(int index) async {
+    // The khatm dua after the last page: the reading place stays on the
+    // last page.
+    if (index >= _spreads.count) {
+      _pendingIndex = null;
+      return;
+    }
     if (_barHold != null) {
       _pendingIndex = index;
       return;
@@ -921,7 +979,15 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     await _showPage(_pagesAt(index).first);
   }
 
+  /// The congratulation sheet was shown in this reading.
+  bool _khatmCongratsShown = false;
+
+  /// The reader turned the page (a swipe, a key, the wheel), not a jump
+  /// from the index or a link.
+  bool _userTurn = false;
+
   Future<void> _showPage(int page) async {
+    final before = _page;
     setState(() {
       _page = page;
       // Turning the page while selecting keeps the selection, so it can be
@@ -936,6 +1002,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     _trackPage();
     _scheduleSnapshot();
     unawaited(_memoPageTurned());
+    _maybeKhatmCongrats(before, page);
     if (_page < 1) return;
     final ayahs = await ref.read(pageAyahsProvider(_page).future);
     if (ayahs.isEmpty) return;
@@ -963,6 +1030,20 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
           ayah: hafs.ayah,
           page: _page,
         );
+  }
+
+  /// Turning onto the last page (al-Nas) from the page before it: the
+  /// congratulation sheet, with the khatm dua, once per reading.
+  void _maybeKhatmCongrats(int before, int page) {
+    final last = ref.read(editionProvider).pageCount;
+    final turned = _userTurn;
+    _userTurn = false;
+    if (!turned || _khatmCongratsShown || _testing || page == before) return;
+    if (!_pagesAt(_indexOf(page)).contains(last)) return;
+    if (before >= page || before < last - 3) return;
+    _khatmCongratsShown = true;
+    final l = AppLocalizations.of(context);
+    unawaited(showKhatmCongrats(context, title: l.khatmDuaEndTitle));
   }
 
   /// The riwaya data of the edition being read, once loaded; null in the
@@ -1054,11 +1135,12 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     final pageCount = edition.pageCount;
     // Page numbers differ between editions: reopen at the same verse.
     ref.listen(editionProvider, (_, _) => _open());
-    // Focus mode turned on or off (here, or in the settings): the system's
-    // bars follow.
-    ref.listen(settingsProvider.select((s) => s.focusMode), (_, _) {
-      _applySystemBars();
-    });
+    // Focus mode turned on or off (here, or in the settings), or the
+    // reader asking the system's own bar to stay: the bars follow.
+    ref.listen(
+      settingsProvider.select((s) => (s.focusMode, s.focusSystemBars)),
+      (_, _) => _applySystemBars(),
+    );
 
     // Bookmarks are kept in Hafs numbers; a riwaya page shows each on the
     // riwaya verse that holds it.
@@ -1077,18 +1159,20 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     final marks = fasilTints(allMarks, fasilLook, (m) {
       return editionKeyOf(riwaya, m.surah, m.ayah);
     });
-    final reflectionColor = context.look.accent.withValues(alpha: .14);
-    for (final (surah, ayah)
-        in ref.watch(_reflectionMarkersProvider).value ??
-            const <(int, int)>{}) {
-      if (riwaya == null) {
-        marks.putIfAbsent((surah: surah, ayah: ayah), () => reflectionColor);
-      } else {
-        for (final verse in riwaya.versesOnHafs(surah, ayah)) {
-          marks.putIfAbsent(verse, () => reflectionColor);
-        }
-      }
-    }
+    // Verses with a reflection note: their text shaded (not their
+    // numbers), in every edition; a tap shows the note.
+    final reflected = <VerseKey>{
+      for (final (surah, ayah)
+          in ref.watch(_reflectionMarkersProvider).value ??
+              const <(int, int)>{})
+        if (riwaya == null)
+          (surah: surah, ayah: ayah)
+        else
+          ...riwaya.versesOnHafs(surah, ayah),
+    };
+    final reflectionColor = context.look.accent.withValues(
+      alpha: context.tokens.mode.isLight ? .16 : .22,
+    );
     final fawasil = fasilMarksOf(
       allMarks,
       fasilLook,
@@ -1153,24 +1237,20 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     );
     // The verses of prostration, at hand for touch reading.
     if (settings.sajdahTimer) ref.watch(sajdahPositionsProvider);
-    ref.listen(recitationProvider.select((r) => (r.surah, r.ayah, r.word)), (
-      before,
-      now,
-    ) {
-      if (now.$2 == null) return;
-      // A recitation of another riwaya (from the listening screen): its
-      // verse numbers are not this mushaf's.
-      if (ref.read(recitationProvider).foreign) return;
-      // While a file loads, the verse reported is the new file's start
-      // until it is placed at the verse: following it turned the page to
-      // the surah's first page whenever the reader changed reciter.
-      if (ref.read(recitationProvider).loading) return;
-      // Words matter only where a verse can run over a page break.
-      final verse = before?.$1 != now.$1 || before?.$2 != now.$2;
-      if (verse || edition == MushafEdition.shamarly) {
+    ref.listen(
+      recitationProvider.select((r) => (r.surah, r.ayah, r.word, r.loading)),
+      (before, now) {
+        if (now.$2 == null) return;
+        // A recitation of another riwaya (from the listening screen): its
+        // verse numbers are not this mushaf's.
+        if (ref.read(recitationProvider).foreign) return;
+        // While a file loads, the verse reported is the new file's start
+        // until it is placed at the verse: following it turned the page to
+        // the surah's first page whenever the reader changed reciter.
+        if (!recitationTurnsPage(before, now, edition)) return;
         _follow((surah: now.$1, ayah: now.$2!), now.$3);
-      }
-    });
+      },
+    );
     final markerImages = ref.watch(markerImagesProvider).value;
     // «Follows the theme»: the theme's own marker, or Zakhrafa's rosette.
     final themeArt = settings.markerStyle == MarkerStyle.theme
@@ -1243,6 +1323,34 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
         marks: marks,
         onTap: _onPageTap,
         onVerseLongPress: (v) {
+          void openMenu() {
+            if (menu) {
+              unawaited(_openFocusMenu(pg, v));
+              return;
+            }
+            _setChrome(false);
+            setState(() {
+              _selA = _selB = v;
+              _pageA = _pageB = pg;
+              _pickWord = false;
+            });
+          }
+
+          // A verse with a reflection note: the note first, the verse's
+          // menu one tap away.
+          if (reflected.contains(v) && !_multi) {
+            HapticFeedback.selectionClick();
+            final h = hafsKeyOf(_riwaya, v);
+            unawaited(
+              showReflectionNotes(
+                context,
+                surah: h.surah,
+                ayah: h.ayah,
+                onVerseMenu: openMenu,
+              ),
+            );
+            return;
+          }
           if (menu) {
             unawaited(_openFocusMenu(pg, v));
             return;
@@ -1270,8 +1378,20 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
             ? (_, _) => setState(() => _selA = _selB = null)
             : jumps
             ? (v, point) => _listenFrom(v, pg, point)
-            : _touchReading
-            ? (v, _) => _touch(v)
+            : reflected.isNotEmpty || _touchReading
+            ? (v, _) {
+                // A verse with a reflection note shows it, in touch
+                // reading too.
+                if (reflected.contains(v)) {
+                  final h = hafsKeyOf(_riwaya, v);
+                  unawaited(
+                    showReflectionNotes(context, surah: h.surah, ayah: h.ayah),
+                  );
+                  return;
+                }
+                if (_touchReading) return _touch(v);
+                _onPageTap();
+              }
             : null,
         // Screen readers: while listening, the action moves the
         // recitation to the verse; otherwise it starts it there.
@@ -1293,6 +1413,21 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
           );
         },
         touched: _touchReading ? _touched : null,
+        shaded: reflected,
+        shadeColor: reflected.isEmpty ? null : reflectionColor,
+        onShadeRemove: _selA != null || _multi
+            ? null
+            : (v) {
+                final h = hafsKeyOf(_riwaya, v);
+                unawaited(
+                  removeReflectionsOn(
+                    context,
+                    ref,
+                    surah: h.surah,
+                    ayah: h.ayah,
+                  ),
+                );
+              },
         touchColor: _touchReading
             ? (context.tokens.mode.isLight
                   ? const Color(0x33D0453B)
@@ -1494,7 +1629,9 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       );
     }
 
-    Widget pageAt(int i) => pageOf(i + _first);
+    // Past the last page: the khatm dua, in every edition.
+    Widget pageAt(int i) =>
+        i + _first > pageCount ? const KhatmDuaPage() : pageOf(i + _first);
 
     bool isCover(int pg) =>
         pg == 0 || (edition == MushafEdition.shamarly && pg == 1);
@@ -1621,7 +1758,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
                                             return ListView.builder(
                                               controller: _vertical,
                                               itemExtent: box.maxHeight,
-                                              itemCount: pageCount + 1 - _first,
+                                              itemCount: pageCount + 2 - _first,
                                               itemBuilder: (context, i) =>
                                                   pageAt(i),
                                             );
@@ -1703,8 +1840,10 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
                                                                             ),
                                                                             controller:
                                                                                 _controller,
+                                                                            // One more index after the last page: the khatm dua.
                                                                             itemCount:
-                                                                                _spreads.count,
+                                                                                _spreads.count +
+                                                                                1,
                                                                             // The pages either side are built and their images
                                                                             // decoded before they are turned to, so a page turn
                                                                             // does not stop on a spinner.
@@ -1720,6 +1859,9 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
                                                                                 j,
                                                                               ) => _spread && j >= 0 && j < _spreads.count && _pagesAt(j).length == 2,
                                                                               child: () {
+                                                                                if (i >= _spreads.count) {
+                                                                                  return const KhatmDuaPage();
+                                                                                }
                                                                                 final pages = _pagesAt(i);
                                                                                 if (pages.length == 1) {
                                                                                   final one = pageOf(pages.single);
@@ -2193,7 +2335,8 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       final name = surah == null
           ? studyText(context, 'السورة', 'Surah')
           : surahName(context, surah);
-      return '$name · ${studyText(context, 'الآية', 'Verse')} ${verse.ayah}';
+      final n = NumberFormatter(Localizations.localeOf(context))(verse.ayah);
+      return '$name · ${studyText(context, 'الآية', 'Verse')} $n';
     }
 
     void openTafsir({bool compare = false}) {
@@ -2439,6 +2582,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
   void _turn(int by) {
     final c = _controller;
     if (c == null || _autoScroll) return;
+    _userTurn = true;
     c.animateToPage(
       (c.page?.round() ?? 0) + by,
       duration: const Duration(milliseconds: 250),
@@ -3188,6 +3332,17 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     final memo = _memo;
     if (memo == null) return;
     unawaited(HapticFeedback.selectionClick());
+    final db = ref.read(userDatabaseProvider);
+    final hafs = hafsKeyOf(_riwaya, v);
+    if (memo.results[v] == r) {
+      // The chosen judgment tapped again: taken back.
+      setState(() => memo.ungrade(v));
+      await restoreVerseStrength(db, hafs, memo.strengthBefore.remove(v));
+      return;
+    }
+    if (!memo.strengthBefore.containsKey(v)) {
+      memo.strengthBefore[v] = await verseStrengthOf(db, hafs);
+    }
     setState(() {
       memo.grade(v, r);
       // On to the next verse in scope, if any.
@@ -3195,9 +3350,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       final i = order.indexOf(v);
       memo.current = i >= 0 && i + 1 < order.length ? order[i + 1] : v;
     });
-    await saveVerseResults(ref.read(userDatabaseProvider), {
-      hafsKeyOf(_riwaya, v): r,
-    });
+    await saveVerseResults(db, {hafs: r});
   }
 
   /// Puts the verses judged in the recitation record, once, as a touch
@@ -3606,4 +3759,23 @@ class _WithoutKeyboard extends StatelessWidget {
     removeBottom: true,
     child: child,
   );
+}
+
+/// Whether a recitation update ([before] → [now]: surah, verse, word,
+/// loading) should turn the page in [edition]. Nothing while a file loads
+/// (the verse is the new file's start until it is placed); the end of a
+/// load counts as a new verse: the next surah's first verse is reported
+/// while its file loads and does not change once loaded, so the page did
+/// not turn from al-Fatiha to al-Baqarah. Words matter only where a verse
+/// can run over a page break (Shamarly).
+@visibleForTesting
+bool recitationTurnsPage(
+  (int, int?, int?, bool)? before,
+  (int, int?, int?, bool) now,
+  MushafEdition edition,
+) {
+  if (now.$2 == null || now.$4) return false;
+  final verse =
+      before?.$1 != now.$1 || before?.$2 != now.$2 || before?.$4 == true;
+  return verse || edition == MushafEdition.shamarly;
 }

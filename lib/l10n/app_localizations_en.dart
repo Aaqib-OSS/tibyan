@@ -1601,6 +1601,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalOpenVerse => 'Open the verse';
 
   @override
+  String journalVersesRef(String surah, String from, String to) {
+    return '$surah | verses $from–$to';
+  }
+
+  @override
   String journalVerseRef(String surah, String ayah) {
     return '$surah | verse $ayah';
   }
@@ -1770,6 +1775,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hifzStartTest => 'Start a test';
+
+  @override
+  String get hifzClear => 'Clear memorization of these verses';
+
+  @override
+  String hifzClearBody(int n, String count, String where) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count verses in $where go back to «not memorized».',
+      one: '$count verse in $where goes back to «not memorized».',
+    );
+    return '$_temp0 It is cleared on your other devices at the next sync.';
+  }
+
+  @override
+  String get hifzClearDone => 'Memorization cleared';
+
+  @override
+  String get hifzClearNone => 'No memorized verses here';
 
   @override
   String get hifzMap => 'Hifz map';
@@ -2540,6 +2565,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'The page alone, with no frame and nothing under it, and a thin bar at the top';
 
   @override
+  String get focusSystemBarsTitle => 'Always show the navigation bar';
+
+  @override
+  String get focusSystemBarsHint =>
+      'Android\'s bottom bar (home, back, recents) stays on in focus mode instead of hiding until the page is tapped';
+
+  @override
   String get focusToolsLabel => 'Showing the tools';
 
   @override
@@ -2640,6 +2672,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get playerStyleButtonHint =>
       'A small button: tap to play or pause, long press for the menu';
+
+  @override
+  String get playerOpacityLabel => 'Floating player visibility';
+
+  @override
+  String get playerOpacityHint =>
+      'In focus mode and the single button, while you aren\'t touching it. It shows fully when touched.';
+
+  @override
+  String playerOpacityValue(String percent) {
+    return '$percent%';
+  }
 
   @override
   String get focusExit => 'Exit focus';
@@ -3400,6 +3444,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get interfaceStyleMakhtuta => 'Manuscript';
 
   @override
+  String get homeCardsTitle => 'Home cards';
+
+  @override
+  String get homeCardsHint =>
+      'Hides the card on home only; alerts and notifications are not affected';
+
+  @override
+  String get homeCardSuggestions => 'Suggestions';
+
+  @override
+  String get homeCardPlans => 'Plan, map and journey';
+
+  @override
+  String get homeCardWird => 'Today\'s portion';
+
+  @override
+  String get homeCardHifz => 'Memorization journey';
+
+  @override
+  String get homeCardNextPrayer => 'Next prayer';
+
+  @override
+  String get homeCardPrayed => 'Did you pray? question';
+
+  @override
   String get interfaceStyleHandasi => 'Geometric';
 
   @override
@@ -4049,6 +4118,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get widgetActionsHint =>
       'Continue reading, listen, search, mark today\'s portion read';
+
+  @override
+  String get widgetPrayerHint =>
+      'The next prayer, its time and countdown; a tap opens the prayer times';
+
+  @override
+  String get widgetTasbihHint => 'The tasbih counter; a tap opens the misbaha';
 
   @override
   String get widgetAdd => 'Add';
@@ -4935,6 +5011,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not reach the cloud, so nothing was deleted.';
 
   @override
+  String get syncSignInCancelled =>
+      'Google sign-in was not completed, so sync is still off.';
+
+  @override
+  String syncSignInFailed(String reason) {
+    return 'Couldn\'t sign in to Google, so sync is still off. Reason: $reason';
+  }
+
+  @override
   String get shareVerseVideo => 'Share as video';
 
   @override
@@ -5406,6 +5491,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'They continue on their own once you\'re on Wi‑Fi.';
 
   @override
+  String get offlinePausedTitle => 'Downloads paused: no internet connection';
+
+  @override
+  String get offlinePausedBody =>
+      'They continue on their own when the connection is back.';
+
+  @override
   String get cellularContinue => 'Continue on mobile data';
 
   @override
@@ -5502,13 +5594,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String prayerHoursMinutes(String h, String m) {
-    return '$h h $m min';
+  String prayerHoursMinutes(int hc, String h, int mc, String m) {
+    String _temp0 = intl.Intl.pluralLogic(
+      mc,
+      locale: localeName,
+      other: ' $m min',
+      zero: '',
+    );
+    return '$h h$_temp0';
   }
 
   @override
-  String prayerMinutesOnly(String m) {
-    return '$m min';
+  String prayerMinutesOnly(int mc, String m) {
+    String _temp0 = intl.Intl.pluralLogic(
+      mc,
+      locale: localeName,
+      other: '$m min',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6032,6 +6135,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String occasionNameIn(int count, String name, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name in $n days',
+      one: '$name tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get occasionNewYear => 'Islamic New Year';
 
   @override
@@ -6210,6 +6324,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayedJamaah => 'In congregation';
+
+  @override
+  String get prayedMissed => 'Did not pray';
+
+  @override
+  String get prayedCardJamaah => 'Congregation';
+
+  @override
+  String get prayedCardOnTime => 'On time';
+
+  @override
+  String get prayedCardLate => 'Late';
+
+  @override
+  String get prayedCardMissed => 'Did not pray';
+
+  @override
+  String prayedAfterIqama(String prayer) {
+    return 'After the iqama of $prayer';
+  }
+
+  @override
+  String get prayedClose => 'Close';
+
+  @override
+  String prayedSaved(String prayer) {
+    return '$prayer is recorded in your prayers';
+  }
+
+  @override
+  String get prayedBarDismiss => 'Later';
 
   @override
   String get prayedClear => 'Clear';
@@ -6424,8 +6569,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qiblaPlacesTitle => 'My places';
 
   @override
-  String qiblaPlacesCount(String n) {
-    return '$n saved places';
+  String qiblaPlacesCount(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n saved places',
+      one: '1 saved place',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6512,14 +6663,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'The photo hasn\'t arrived from your other device yet.';
 
   @override
+  String get qiblaLocating => 'Finding your precise location…';
+
+  @override
   String get qiblaPhotoSaved => 'Photo saved';
 
   @override
   String get qiblaPhotoInstruction => 'The qibla is where the arrow points';
 
   @override
-  String qiblaRooms(String n) {
-    return '$n rooms';
+  String qiblaRooms(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n rooms',
+      one: '1 room',
+      zero: 'No rooms yet',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6678,7 +6839,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String deleteDownloadSize(String size) {
-    return 'Size: $size';
+    return 'Frees $size.';
   }
 
   @override
@@ -7045,4 +7206,1117 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeListenHint => 'Recitations and reciters';
+
+  @override
+  String sgDays(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sgPages(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count pages',
+      one: '$count page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sgPagesObl(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count pages',
+      one: '$count page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sgDaysObl(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sgDaysBy(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sgWords(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count words',
+      one: '$count word',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sgSessions(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count sessions',
+      one: '$count session',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sgNotes(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count notes',
+      one: '$count note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sgMinutes(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count minutes',
+      one: '$count minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sgTimes(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count times',
+      one: '$count time',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sgSurahs(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count surahs',
+      one: '$count surah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sgKindMemoryReview => 'Memory review';
+
+  @override
+  String get sgKindMutashabihat => 'Similar verses';
+
+  @override
+  String get sgKindWirdPace => 'Wird';
+
+  @override
+  String get sgKindKhatmaSchedule => 'Khatma on schedule';
+
+  @override
+  String get sgKindAdhanIqama => 'Between adhan and iqama';
+
+  @override
+  String get sgKindReflectVerses => 'Verses to reflect on';
+
+  @override
+  String get sgKindAfterLapse => 'After a break';
+
+  @override
+  String get sgKindWeeklySummary => 'Weekly summary';
+
+  @override
+  String get sgKindReflectionNotes => 'Reflection notes';
+
+  @override
+  String get sgKindTafsir => 'Tafsir';
+
+  @override
+  String get sgKindAdhkar => 'Tasbih and adhkar';
+
+  @override
+  String get sgKindDiscover => 'Discover Tibyan';
+
+  @override
+  String get sgLater => 'Later';
+
+  @override
+  String get sgWhy => 'Why?';
+
+  @override
+  String get sgWhyTitle => 'Why this suggestion?';
+
+  @override
+  String get sgKindOff => 'Don\'t suggest this kind again';
+
+  @override
+  String get sgKindOffDone =>
+      'This kind is off. You can turn it back on in Settings.';
+
+  @override
+  String get sgOnDevice =>
+      'This is worked out on your device only; nothing is sent to any server.';
+
+  @override
+  String sgVerse(String surah, String ayah) {
+    return '$surah $ayah';
+  }
+
+  @override
+  String sgMemoryTitle(String surah) {
+    return 'Surah $surah needs review';
+  }
+
+  @override
+  String sgMemoryDueBody(String days) {
+    return 'Its review has been due for $days.';
+  }
+
+  @override
+  String get sgMemoryDueToday => 'Its review is due today.';
+
+  @override
+  String sgMemorySlipsBody(String words) {
+    return '$words slipped in your last tasmee of it.';
+  }
+
+  @override
+  String get sgTasmeeNow => 'Recite now';
+
+  @override
+  String get sgMutTitle => 'You mix up two similar verses';
+
+  @override
+  String sgMutBody(String a, String b) {
+    return '$a and $b.';
+  }
+
+  @override
+  String get sgMutAction => 'Compare the verses';
+
+  @override
+  String sgWirdTitle(String pages, String juz) {
+    return '$pages left to finish juz $juz';
+  }
+
+  @override
+  String sgWirdTitleNoJuz(String pages) {
+    return '$pages of today\'s wird left';
+  }
+
+  @override
+  String sgWirdBody(String minutes) {
+    return 'About $minutes at your usual pace.';
+  }
+
+  @override
+  String get sgReadNow => 'Read now';
+
+  @override
+  String sgLateTitle(String days) {
+    return 'At your pace you will finish $days late';
+  }
+
+  @override
+  String sgLateBody(String pages) {
+    return 'You are $pages behind; you can adjust the pace.';
+  }
+
+  @override
+  String get sgLateAction => 'Adjust the pace';
+
+  @override
+  String sgIqamaTitle(String minutes, String pages) {
+    return 'About $minutes: $pages of your wird';
+  }
+
+  @override
+  String get sgIqamaBody => 'Shown only after the adhan.';
+
+  @override
+  String get sgReflectTitle => 'A verse close in meaning to your latest note';
+
+  @override
+  String sgReflectBody(String verse) {
+    return '$verse, found by the app\'s meaning search.';
+  }
+
+  @override
+  String get sgReflectAction => 'Reflect on the verse';
+
+  @override
+  String get sgLapseTitle => 'A lighter wird for two days, to get back into it';
+
+  @override
+  String sgLapseBody(String pages, String usual) {
+    return '$pages instead of $usual.';
+  }
+
+  @override
+  String get sgStart => 'Start';
+
+  @override
+  String get sgWeekTitle => 'Your week with the Quran';
+
+  @override
+  String sgWeekBody(String pages, String days, String surahs) {
+    return '$pages over $days; you recited $surahs.';
+  }
+
+  @override
+  String sgWeekBodyRead(String pages, String days) {
+    return '$pages over $days.';
+  }
+
+  @override
+  String sgSurahsObl(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count surahs',
+      one: '$count surah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sgWeekWeakest(String surah) {
+    return 'Surah $surah needs review this week.';
+  }
+
+  @override
+  String sgWeekAction(String surah) {
+    return 'Start with $surah';
+  }
+
+  @override
+  String get sgWeekOpen => 'Open the summary';
+
+  @override
+  String sgNotesTitle(String notes, String surah) {
+    return 'You have $notes on Surah $surah';
+  }
+
+  @override
+  String get sgNotesBody => 'Read them before today\'s wird.';
+
+  @override
+  String get sgNotesAction => 'Open the notes';
+
+  @override
+  String get sgTafsirTitle => 'Tafsir of today\'s wird is ready';
+
+  @override
+  String sgTafsirBody(String verse) {
+    return 'It starts at $verse.';
+  }
+
+  @override
+  String get sgTafsirAction => 'Open the tafsir';
+
+  @override
+  String get sgAdhkarMorningTitle => 'You have not read the morning adhkar yet';
+
+  @override
+  String get sgAdhkarEveningTitle => 'You have not read the evening adhkar yet';
+
+  @override
+  String get sgAdhkarBody => 'Your usual time for them has passed.';
+
+  @override
+  String get sgAdhkarAction => 'Read the adhkar';
+
+  @override
+  String get sgDiscTasmeeTitle =>
+      'Tibyan listens to your recitation and corrects it';
+
+  @override
+  String get sgDiscTasmeeBody =>
+      'Recite from memory and the app shows your slips word by word, on your device and offline.';
+
+  @override
+  String get sgDiscTasmeeAction => 'Try tasmee';
+
+  @override
+  String get sgDiscWidgetTitle =>
+      'Put the verse of the day on your home screen';
+
+  @override
+  String get sgDiscWidgetBody =>
+      'Tibyan widgets show the verse and today\'s wird without opening the app.';
+
+  @override
+  String get sgDiscWidgetAction => 'See how';
+
+  @override
+  String get sgDiscNightTitle =>
+      'Try the night mode for reading in the evening';
+
+  @override
+  String get sgDiscNightBody => 'You read at night in the light look.';
+
+  @override
+  String get sgDiscNightAction => 'Open appearance';
+
+  @override
+  String get sgDiscTafsirTitle => 'Download tafsir to read offline';
+
+  @override
+  String get sgDiscTafsirBody =>
+      'You open tafsir often; more tafsirs can be downloaded to your device.';
+
+  @override
+  String get sgDiscTafsirAction => 'Open downloads';
+
+  @override
+  String get sgDiscQiblaTitle => 'Save the qibla for your places';
+
+  @override
+  String get sgDiscQiblaBody =>
+      'You open the qibla often; save its direction in My places.';
+
+  @override
+  String get sgDiscQiblaAction => 'Open My places';
+
+  @override
+  String sgRsSrsDue(String days) {
+    return 'Its spaced review has been due for $days.';
+  }
+
+  @override
+  String get sgRsSrsToday => 'Its spaced review is due today.';
+
+  @override
+  String sgRsMistakes(String surah, String words) {
+    return 'Your last tasmee of Surah $surah: $words slipped.';
+  }
+
+  @override
+  String sgRsConfused(String sessions) {
+    return 'The two verses were mixed up in $sessions of tasmee.';
+  }
+
+  @override
+  String sgRsWirdLeft(String pages, String minutes) {
+    return '$pages of today\'s wird are left, about $minutes.';
+  }
+
+  @override
+  String sgRsLate(String days) {
+    return 'At your current pace the khatma ends $days late.';
+  }
+
+  @override
+  String get sgRsAdhan =>
+      'The adhan was just called, and your wird has pages left.';
+
+  @override
+  String sgRsLatestNote(String verse) {
+    return 'Your latest note is on $verse.';
+  }
+
+  @override
+  String get sgRsMeaning =>
+      'The verse was found by the app\'s meaning search, on your device.';
+
+  @override
+  String sgRsNoReading(String days) {
+    return 'You have not read for $days.';
+  }
+
+  @override
+  String get sgRsFriday => 'It is Friday: this is your week.';
+
+  @override
+  String sgRsNotes(String notes, String surah) {
+    return 'You wrote $notes on Surah $surah, where today\'s wird is.';
+  }
+
+  @override
+  String sgRsTafsir(String uses) {
+    return 'You opened tafsir $uses.';
+  }
+
+  @override
+  String get sgRsAdhkarMorning =>
+      'Your usual time for the morning adhkar has passed.';
+
+  @override
+  String get sgRsAdhkarEvening =>
+      'Your usual time for the evening adhkar has passed.';
+
+  @override
+  String get sgRsUnused =>
+      'You have not used this feature yet; it is suggested only once.';
+
+  @override
+  String get sgSettingsTitle => 'Suggestions';
+
+  @override
+  String get sgSettingsHint =>
+      'One card on home that learns from your reading, on your device';
+
+  @override
+  String get sgSettingsCard => 'Suggestions card on home';
+
+  @override
+  String get sgSettingsNotify => 'Suggestions notification';
+
+  @override
+  String get sgSettingsNotifyHint =>
+      'At most one a day, at your usual reading time, merged with the wird reminder.';
+
+  @override
+  String get sgSettingsKinds => 'Kinds';
+
+  @override
+  String get sgSettingsPrivacy =>
+      'Suggestions are worked out on your device from your reading and tasmee; nothing goes to any server. What the app learned is backed up and syncs with your devices through your own account only.';
+
+  @override
+  String get sgClear => 'Clear what the app learned';
+
+  @override
+  String get sgClearConfirm =>
+      'What the app learned will be cleared here, and on your other devices when they sync. Your reading, hifz and notes are not touched.';
+
+  @override
+  String get sgClearDone => 'What the app learned was cleared.';
+
+  @override
+  String get sgCancel => 'Cancel';
+
+  @override
+  String get sgMore => 'More';
+
+  @override
+  String get sgRamadanPreview => 'Preview the Ramadan plan';
+
+  @override
+  String get sgNotifyChannel => 'Suggestions';
+
+  @override
+  String get sgNotifyTitle => 'Tibyan';
+
+  @override
+  String get sgCompareTitle => 'Two similar verses';
+
+  @override
+  String get sgCompareHint =>
+      'The words that differ between the two verses are marked.';
+
+  @override
+  String get sgCompareTasmee => 'Recite both verses';
+
+  @override
+  String get hpTitle => 'Hifz plan';
+
+  @override
+  String get hpNewToday => 'New memorization today';
+
+  @override
+  String hpNewAmount(String verses, String surah) {
+    return '$verses of Surah $surah';
+  }
+
+  @override
+  String hpLowered(String base, String retention) {
+    return 'Lowered from $base because last week\'s retention was $retention. Above 85% it goes back to $base.';
+  }
+
+  @override
+  String hpRaised(String base, String retention) {
+    return 'Raised from $base because last week\'s retention was $retention.';
+  }
+
+  @override
+  String hpKept(String retention) {
+    return 'Last week\'s retention was $retention, so the amount stays.';
+  }
+
+  @override
+  String hpNoData(String base) {
+    return 'No tasmee last week yet; the usual amount is $base.';
+  }
+
+  @override
+  String get hpWeekly => 'Retention each week';
+
+  @override
+  String get hpThisWeek => 'This week';
+
+  @override
+  String get hpStart => 'Start memorizing';
+
+  @override
+  String get hpReviewFirst => 'Review first';
+
+  @override
+  String get hpReviewToday => 'Today\'s review';
+
+  @override
+  String get hpWeakVerses => 'Weak verses';
+
+  @override
+  String get hpPace => 'Suggested pace';
+
+  @override
+  String hpPaceValue(String from, String to) {
+    return '$from–$to verses a day';
+  }
+
+  @override
+  String get hpNothingDue => 'Nothing due';
+
+  @override
+  String get hpReviewNote => 'Review always comes before new memorization.';
+
+  @override
+  String get hpDone =>
+      'You have memorized the whole mushaf; the plan is review only.';
+
+  @override
+  String jrTitle(String surah) {
+    return 'The journey of Surah $surah';
+  }
+
+  @override
+  String get jrRead => 'Read the surah';
+
+  @override
+  String get jrListen => 'Listen to it';
+
+  @override
+  String get jrTafsir => 'Read its tafsir';
+
+  @override
+  String get jrTadabbur => 'Reflect on a verse';
+
+  @override
+  String get jrMemorize => 'Memorize it';
+
+  @override
+  String get jrTasmee => 'Recite it';
+
+  @override
+  String jrContinue(String step) {
+    return 'Continue: $step';
+  }
+
+  @override
+  String get jrDone => 'You completed this surah\'s journey.';
+
+  @override
+  String get jrHint =>
+      'Steps are recorded from your use, and each one opens its place.';
+
+  @override
+  String get jrPick => 'Choose a surah';
+
+  @override
+  String get jrNoteHint => 'Write a note';
+
+  @override
+  String jrMemorized(String n) {
+    return '$n verses memorized';
+  }
+
+  @override
+  String get mapTitle => 'Mushaf map';
+
+  @override
+  String get mapRead => 'Read';
+
+  @override
+  String get mapMemorized => 'Memorized';
+
+  @override
+  String get mapUnread => 'Unread';
+
+  @override
+  String get mapReadLegend => 'Read';
+
+  @override
+  String get mapMemorizedLegend => 'Memorized';
+
+  @override
+  String get mapReview => 'Needs review';
+
+  @override
+  String mapPagesValue(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mapSurahsValue(int count, String n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$n surahs',
+      one: '1 surah',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mapHint =>
+      'Tap a cell to open its page. Orange cells open their tasmee.';
+
+  @override
+  String get mapSurahHint =>
+      'In this riwaya the map shows surahs; tap one to open it.';
+
+  @override
+  String mapCellPage(String n) {
+    return 'Page $n';
+  }
+
+  @override
+  String rmTitle(String year) {
+    return 'Ramadan $year plan';
+  }
+
+  @override
+  String rmBefore(String days) {
+    return '$days before Ramadan';
+  }
+
+  @override
+  String get rmHeadlineTwo => 'Two khatmas in Ramadan? Possible at your pace';
+
+  @override
+  String get rmHeadlineOne => 'A khatma in Ramadan at your pace';
+
+  @override
+  String rmBody(String minutes, String pages, String perPrayer, String each) {
+    return 'Your pace is about $minutes a page. You need $pages a day: $perPrayer after each prayer, about $each.';
+  }
+
+  @override
+  String get rmAfterFajr => 'After fajr';
+
+  @override
+  String get rmAfterDhuhrAsr => 'After dhuhr and asr';
+
+  @override
+  String get rmAfterMaghribIsha => 'After maghrib and isha';
+
+  @override
+  String get rmLastTen => 'The last ten nights';
+
+  @override
+  String get rmLastTenValue => 'Review juz Amma';
+
+  @override
+  String get rmAdopt => 'Adopt the plan';
+
+  @override
+  String get rmOne => 'One khatma';
+
+  @override
+  String get rmTwo => 'Two khatmas';
+
+  @override
+  String get rmAdopted => 'The khatma and its reminders were created.';
+
+  @override
+  String rmKhatmaTitle(String year) {
+    return 'Ramadan $year khatma';
+  }
+
+  @override
+  String get rmNotYet => 'The Ramadan plan appears two weeks before Ramadan.';
+
+  @override
+  String get rmTimesNote => 'Times come from your city\'s prayer times.';
+
+  @override
+  String get rmPreviewNote => 'Preview with a test date.';
+
+  @override
+  String rmDaysLeft(int n, String count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$count days',
+      one: '$count day',
+    );
+    return '$_temp0 left in Ramadan';
+  }
+
+  @override
+  String get rmCardTitle => 'Your Ramadan plan is ready';
+
+  @override
+  String get sgHomeMore => 'Plan, map and journey';
+
+  @override
+  String get sgKindAdhanHealth => 'Adhan';
+
+  @override
+  String get sgRsAdhanBlocked =>
+      'The adhan is on, and a device setting keeps it from working as it should.';
+
+  @override
+  String get sgAdhanFixed => 'Done: the adhan is ready.';
+
+  @override
+  String get sgAdhanNotifTitle =>
+      'The adhan will not show: notifications are off';
+
+  @override
+  String get sgAdhanNotifBody =>
+      'Allow Tibyan\'s notifications so the adhan reaches you on time.';
+
+  @override
+  String get sgAdhanNotifAction => 'Allow notifications';
+
+  @override
+  String get sgAdhanExactTitle =>
+      'The adhan will not sound on time: alarms are off';
+
+  @override
+  String get sgAdhanExactBody =>
+      'Turn on «Alarms & reminders» for Tibyan so the adhan sounds exactly on time.';
+
+  @override
+  String get sgAdhanExactAction => 'Turn on alarms';
+
+  @override
+  String get sgAdhanChannelTitle =>
+      'The adhan notifications are muted or turned down';
+
+  @override
+  String get sgAdhanChannelBody =>
+      'Set the adhan notifications to «Urgent» so it shows and sounds.';
+
+  @override
+  String get sgAdhanChannelAction => 'Open adhan notification settings';
+
+  @override
+  String get sgAdhanFullTitle =>
+      'The adhan will not show full screen on the lock screen';
+
+  @override
+  String get sgAdhanFullBody =>
+      'Allow Tibyan\'s full-screen notifications so the adhan shows while the phone is locked.';
+
+  @override
+  String get sgAdhanFullAction => 'Allow full screen';
+
+  @override
+  String get sgAdhanBatteryTitle => 'Battery saving may delay the adhan';
+
+  @override
+  String get sgAdhanBatteryBody =>
+      'Open Battery and choose Unrestricted so the adhan sounds on time.';
+
+  @override
+  String get sgAdhanBatteryAction => 'Open battery settings';
+
+  @override
+  String get iqamaSection => 'Iqama';
+
+  @override
+  String get iqamaNote =>
+      'The minutes between the adhan and the iqama of each prayer, as in most mosques in Egypt. «هل صليت؟» comes five minutes after the iqama, and the «between adhan and iqama» suggestion uses them.';
+
+  @override
+  String iqamaReset(String minutes) {
+    return 'Restore the default ($minutes)';
+  }
+
+  @override
+  String iqamaLess(String prayer) {
+    return 'Fewer minutes before the $prayer iqama';
+  }
+
+  @override
+  String iqamaMore(String prayer) {
+    return 'More minutes before the $prayer iqama';
+  }
+
+  @override
+  String iqamaValue(String prayer, String minutes) {
+    return '$prayer iqama $minutes after the adhan';
+  }
+
+  @override
+  String prayedAskTitle(String prayer) {
+    return 'Did you pray $prayer?';
+  }
+
+  @override
+  String get prayedAskBody => 'Tap «Yes, I prayed» to record it in «صلواتي».';
+
+  @override
+  String get prayedAskYes => 'Yes, I prayed';
+
+  @override
+  String get prayedAskChannel => 'Did you pray?';
+
+  @override
+  String hcHifzDue(String count) {
+    return 'Reviews due today: $count';
+  }
+
+  @override
+  String hcHifzNew(String verses) {
+    return 'New today: $verses';
+  }
+
+  @override
+  String hcMapRead(String percent) {
+    return '$percent of the mushaf read';
+  }
+
+  @override
+  String hcJourneyStep(String surah, String step, String total) {
+    return '$surah: step $step of $total';
+  }
+
+  @override
+  String hcJourneyDone(String surah) {
+    return '$surah: journey complete';
+  }
+
+  @override
+  String get sgPreviewGroup => 'Preview';
+
+  @override
+  String get sgRamadanPreviewNote =>
+      'The plan appears two weeks before Ramadan; this previews it now.';
+
+  @override
+  String get deleteDownloadOk => 'Delete';
+
+  @override
+  String deleteDownloadButton(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String deleteInUseTitle(String name) {
+    return '“$name” is open for reading';
+  }
+
+  @override
+  String get deleteInUseBody =>
+      'The mushaf you are reading can\'t be deleted. Switch to another edition first.';
+
+  @override
+  String deleteInUseSwitch(String name) {
+    return 'Switch to $name and delete';
+  }
+
+  @override
+  String get guideHow => 'How?';
+
+  @override
+  String get guideSheetTitle => 'Steps in Settings';
+
+  @override
+  String guideStepLabel(String n) {
+    return 'Step $n';
+  }
+
+  @override
+  String get guideOpen => 'Open settings';
+
+  @override
+  String get guideDone => 'Done';
+
+  @override
+  String get guideOpens =>
+      'The button opens Tibyan\'s page in your device settings.';
+
+  @override
+  String get guideComeBack =>
+      'Then return to Tibyan; it checks again by itself.';
+
+  @override
+  String guideTap(String item) {
+    return 'Tap “$item”.';
+  }
+
+  @override
+  String guideTurnOn(String item) {
+    return 'Turn on “$item”.';
+  }
+
+  @override
+  String guideChoose(String item) {
+    return 'Choose “$item”.';
+  }
+
+  @override
+  String get gmSettings => 'Settings';
+
+  @override
+  String get gmApps => 'Apps';
+
+  @override
+  String get gmAppInfo => 'App info';
+
+  @override
+  String get gmNotifications => 'Notifications';
+
+  @override
+  String get gmAllowNotifications => 'Allow notifications';
+
+  @override
+  String get gmAdhanChannel => 'Adhan';
+
+  @override
+  String get gmAlarms => 'Alarms & reminders';
+
+  @override
+  String get gmAllowAlarms => 'Allow setting alarms and reminders';
+
+  @override
+  String get gmFullScreen => 'Full-screen notifications';
+
+  @override
+  String get gmAllowFullScreen => 'Allow full-screen notifications';
+
+  @override
+  String get gmBatteryUsage => 'App battery usage';
+
+  @override
+  String get gmBackgroundUsage => 'Allow background usage';
+
+  @override
+  String get gmUnrestricted => 'Unrestricted';
+
+  @override
+  String get gmOptimized => 'Optimized';
+
+  @override
+  String get gmRestricted => 'Restricted';
+
+  @override
+  String get gmBattery => 'Battery';
+
+  @override
+  String get gmBatterySaver => 'Battery saver';
+
+  @override
+  String get gmNoRestrictions => 'No restrictions';
+
+  @override
+  String get gmAppLaunch => 'App launch';
+
+  @override
+  String get gmManageAuto => 'Manage automatically';
+
+  @override
+  String get gmManageManually => 'Manage manually';
+
+  @override
+  String get gmPermissions => 'Permissions';
+
+  @override
+  String get gmLocation => 'Location';
+
+  @override
+  String get gmMicrophone => 'Microphone';
+
+  @override
+  String get gmCamera => 'Camera';
+
+  @override
+  String get gmStorage => 'Storage';
+
+  @override
+  String get gmAllowWhileUsing => 'Allow only while using the app';
+
+  @override
+  String get gmDontAllow => 'Don\'t allow';
+
+  @override
+  String get gmWhileUsing => 'While Using the App';
+
+  @override
+  String get gmNever => 'Never';
+
+  @override
+  String get gmPrivacy => 'Privacy & Security';
+
+  @override
+  String get gmSystem => 'System';
+
+  @override
+  String get sgReflectRead => 'Read the verse';
+
+  @override
+  String get reflectionRemove => 'Remove highlight and note';
+
+  @override
+  String get reflectionRemoveTitle => 'Remove the note?';
+
+  @override
+  String get reflectionRemoveBody =>
+      'The reflection note is deleted and its verses are no longer highlighted.';
+
+  @override
+  String get reflectionVerseMenu => 'Verse services';
+
+  @override
+  String get khatmDuaTitle => 'Dua for completing the Quran';
+
+  @override
+  String get khatmDuaSource =>
+      'A traditional supplication printed at the end of Egyptian mushafs';
+
+  @override
+  String get khatmDuaEndTitle => 'You reached the end of the mushaf';
+
+  @override
+  String get khatmDuaSwipeHint => 'Swipe past the last page for the khatm dua';
+
+  @override
+  String get sgSettingsPlansCard => '«Plan, map and journey» card on home';
+
+  @override
+  String get sgAdhanAudioTitle => 'The adhan audio is not downloaded';
+
+  @override
+  String get sgAdhanAudioBody =>
+      'You will hear a short tone instead of the adhan until the muezzin\'s recording is downloaded.';
+
+  @override
+  String get sgAdhanAudioAction => 'Download';
 }

@@ -57,7 +57,7 @@ void main() {
   });
 
   testWidgets('delete removes the file', (tester) async {
-    await _ask(tester, const Locale('ar'), file, 'حذف');
+    await _ask(tester, const Locale('ar'), file, 'احذف');
     expect(file.existsSync(), isFalse);
   });
 

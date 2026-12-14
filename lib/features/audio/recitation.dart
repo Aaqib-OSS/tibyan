@@ -219,6 +219,13 @@ class AudioFiles {
     }
   }
 
+  /// Deletes every surah of [reciter] kept on the device.
+  void deleteReciter(int reciter) {
+    final dir = Directory(p.join(root.path, 'audio', '$reciter'));
+    if (dir.existsSync()) dir.deleteSync(recursive: true);
+    changes.value++;
+  }
+
   void delete(int reciter, int surah) {
     final f = file(reciter, surah);
     if (f.existsSync()) f.deleteSync();

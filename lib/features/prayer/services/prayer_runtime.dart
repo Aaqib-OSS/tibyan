@@ -15,11 +15,17 @@ import '../data/adhan_catalog.dart';
 import '../data/adhan_downloads.dart';
 import '../domain/prayer_calc.dart' show hijriOf, placeToday;
 import '../domain/prayer_plan.dart';
+import '../domain/prayed_ask.dart' show prayedAskLookBack;
 import '../domain/prayer_settings.dart';
 import '../domain/salawat_cues.dart';
 import '../prayer_providers.dart';
 import '../data/m4a_duration.dart';
 import 'prayer_alarms.dart';
+import 'prayed_asks.dart';
+import '../data/prayer_log_repository.dart' show prayerLogRepositoryProvider;
+
+import 'package:path_provider/path_provider.dart';
+
 import 'prayer_desktop.dart';
 import 'occasion_reminders.dart';
 import 'prayer_native.dart';
@@ -54,6 +60,24 @@ final prayerAlarmsProvider = Provider<PrayerAlarms>((ref) {
         lookupAppLocalizations(ref.read(settingsProvider).resolvedLocale),
         audio,
       );
+    },
+  );
+});
+
+/// «هل صليت؟» and what its «نعم، صليت» marked.
+final prayedAsksProvider = Provider<PrayedAsks>((ref) {
+  final reminders = ref.watch(reminderSchedulerProvider);
+  return PrayedAsks(
+    native: ref.watch(prayerNativeProvider),
+    plugin: () async =>
+        reminders is LocalReminderScheduler ? reminders.plugin() : null,
+    queueFile: () async {
+      try {
+        final dir = await getApplicationSupportDirectory();
+        return File('${dir.path}/prayed_queue.jsonl');
+      } catch (_) {
+        return null;
+      }
     },
   );
 });
@@ -112,11 +136,14 @@ class PrayerRuntime {
     _c.read(prayerNativeProvider).stopLabel = _l.adhanStop;
     _c.listen(prayerSettingsProvider, (_, _) => schedule());
     _c.listen(adhkarSettingsProvider, (_, _) => schedule());
+    _c.listen(iqamaProvider, (_, _) => schedule());
+    unawaited(takeInPrayed());
     final adhan = _c.read(adhanDownloadsProvider);
     adhan.changes.addListener(schedule);
     AppLifecycleListener(
       onResume: () {
         _front = true;
+        unawaited(takeInPrayed());
         schedule();
       },
       onHide: () => _front = false,
@@ -125,6 +152,17 @@ class PrayerRuntime {
       _tick = Timer.periodic(const Duration(seconds: 15), (_) => _onTick());
     }
     schedule();
+  }
+
+  /// «نعم، صليت» pressed while the app was away: into «صلواتي».
+  Future<void> takeInPrayed() async {
+    try {
+      await _c
+          .read(prayedAsksProvider)
+          .takeIn(_c.read(prayerLogRepositoryProvider));
+    } catch (e) {
+      debugPrint('prayed marks: $e');
+    }
   }
 
   /// Plans the alerts again (soon, once for a burst of changes).
@@ -137,6 +175,22 @@ class PrayerRuntime {
             .read(prayerAlarmsProvider)
             .sync(_c.read(prayerSettingsProvider), _l);
         await _planCues();
+      } catch (e) {
+        debugPrint('prayer alerts: $e');
+      }
+      // «هل صليت؟» five minutes after each iqama. Planned from prayers that
+      // began up to [prayedAskLookBack] ago too: the app opened between a
+      // prayer's adhan and its ask must keep that ask.
+      try {
+        final now = DateTime.now();
+        final askPlan = planAlerts(
+          settings: _c.read(prayerSettingsProvider),
+          now: now.subtract(prayedAskLookBack),
+          adhanReady: true,
+        );
+        await _c
+            .read(prayedAsksProvider)
+            .sync(askPlan, _c.read(iqamaProvider), _l, now: now);
       } catch (e) {
         debugPrint('prayer alerts: $e');
       }

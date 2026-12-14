@@ -3,6 +3,9 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../suggestions/suggestion_merge.dart';
+
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 
@@ -991,7 +994,19 @@ class KhatmaService {
               )
             : portion;
         candidates.add(reminder);
-        noticesById[reminder.id] = noticeFor(status.khatmah, reminder);
+        var notice = noticeFor(status.khatmah, reminder);
+        // «الاقتراحات»: the day's suggestion joins today's wird reminder
+        // instead of coming as a second notification.
+        final line = _ref.read(suggestionWirdLineProvider);
+        if (line != null && reminder.day == today && status.khatmah.isPrimary) {
+          notice = (
+            plan: notice.plan,
+            title: notice.title,
+            body: '${notice.body}\n$line',
+            payload: notice.payload,
+          );
+        }
+        noticesById[reminder.id] = notice;
       }
 
       final todayReminder = plannedPortions

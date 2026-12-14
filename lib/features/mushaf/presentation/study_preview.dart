@@ -341,8 +341,11 @@ class _QiraatStudyPreviewState extends ConsumerState<QiraatStudyPreview> {
               builder: (context, warsh) {
                 final source = hafs.data;
                 final verse = warsh.data;
+                // The KFGQPC text, made for the KFGQPC font: the Tanzil
+                // text's marks (the small high rounded zero of «أُو۟لَٰٓئِكَ»)
+                // drew as black circles on a dotted ring in it.
                 final hafsWords = RiwayaData.riwayaWords(
-                  source?.verseText ?? '',
+                  source?.displayText ?? '',
                 );
                 final warshWords = RiwayaData.riwayaWords(verse?.text ?? '');
                 final changed = <int>{
@@ -362,6 +365,7 @@ class _QiraatStudyPreviewState extends ConsumerState<QiraatStudyPreview> {
                         'UthmanicHafs',
                         changed,
                       ),
+                    const SizedBox(height: 12),
                     OutlinedButton.icon(
                       onPressed: _loading
                           ? null
@@ -371,7 +375,7 @@ class _QiraatStudyPreviewState extends ConsumerState<QiraatStudyPreview> {
                         studyText(context, 'استمع إلى حفص', 'Listen to Hafs'),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 24),
                     if (warsh.connectionState != ConnectionState.done)
                       const Center(child: CircularProgressIndicator())
                     else if (verse == null)
@@ -389,6 +393,7 @@ class _QiraatStudyPreviewState extends ConsumerState<QiraatStudyPreview> {
                         'TibyanComparisonWarsh',
                         changed,
                       ),
+                      const SizedBox(height: 12),
                       OutlinedButton.icon(
                         onPressed: _loading
                             ? null

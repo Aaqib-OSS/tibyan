@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tibyan/features/prayer/domain/iqama.dart';
+import 'package:tibyan/features/prayer/domain/prayed_ask.dart';
 import 'package:tibyan/features/prayer/domain/prayer_calc.dart';
 import 'package:tibyan/features/prayer/domain/prayer_plan.dart';
 import 'package:tibyan/features/prayer/domain/prayer_settings.dart';
@@ -41,6 +43,25 @@ void main() {
     for (var i = 1; i < plan.length; i++) {
       expect(plan[i].at.isAfter(plan[i - 1].at), isTrue);
     }
+  });
+
+  // With exact alarms off the adhan falls back to a notification, so no
+  // native alarm was kept and an update never posted «الأذان يحتاج إذنًا».
+  test('the adhan counts as on whether or not alarms can be exact', () {
+    expect(
+      plansAdhan(planAlerts(settings: on, now: now, adhanReady: true)),
+      isTrue,
+    );
+    expect(
+      plansAdhan(
+        planAlerts(
+          settings: const PrayerSettings(),
+          now: now,
+          adhanReady: true,
+        ),
+      ),
+      isFalse,
+    );
   });
 
   test('ids are unique and inside the prayer range', () {
@@ -271,5 +292,41 @@ void main() {
       at.firstWhere((a) => a.prayer == PrayerKind.dhuhr).sound,
       AlertSound.adhan,
     );
+  });
+
+  test('«هل صليت؟» stays planned when the app opens after the adhan', () {
+    final first = planAlerts(
+      settings: on,
+      now: now,
+      adhanReady: true,
+    ).firstWhere((a) => a.kind == AlertKind.atTime);
+    // Three minutes after that adhan, before its iqama.
+    final later = first.prayerAt.add(const Duration(minutes: 3));
+    const iqama = IqamaDelays();
+    // The plan from «now» alone has dropped that prayer.
+    expect(
+      planPrayedAsks(
+        planAlerts(settings: on, now: later, adhanReady: true),
+        iqama,
+        later,
+      ).where(
+        (a) =>
+            a.prayer == first.prayer &&
+            a.day == askDay(first.prayerAt.toLocal()),
+      ),
+      isEmpty,
+    );
+    // Planned from [prayedAskLookBack] earlier, its ask is kept.
+    final asks = planPrayedAsks(
+      planAlerts(
+        settings: on,
+        now: later.subtract(prayedAskLookBack),
+        adhanReady: true,
+      ),
+      iqama,
+      later,
+    );
+    expect(asks.first.prayer, first.prayer);
+    expect(asks.first.at, iqama.askAt(first.prayer, first.prayerAt).toUtc());
   });
 }

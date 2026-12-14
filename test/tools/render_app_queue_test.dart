@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tibyan/features/suggestions/suggestion_providers.dart';
+import 'package:tibyan/features/suggestions/presentation/home_plans_card.dart';
 import 'package:tibyan/features/adhkar/presentation/adhkar_settings_screen.dart';
 import 'package:tibyan/features/prayer/domain/hijri_occasions.dart'
     show gregorianOf;
@@ -165,6 +167,8 @@ void main() {
   }, skip: !run);
 
   final homeOverrides = [
+    suggestionsProvider.overrideWith((ref) async => const []),
+    homePlansProvider.overrideWith((ref, s) async => const HomePlans()),
     khatmaStatusProvider.overrideWith((ref) async => null),
     srsItemsProvider.overrideWith((ref) => Stream.value(const [])),
     journeyProvider.overrideWithValue((memorized: 0, mastered: 0)),

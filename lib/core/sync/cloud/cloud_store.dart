@@ -18,6 +18,20 @@ enum CloudUnavailable {
   noGoogleServices,
 }
 
+/// Signing in from [CloudStore.connect] did not finish: the reader closed
+/// the account picker ([cancelled]), or the sign-in itself failed. [detail]
+/// is the platform's reason, when it gave one.
+class CloudConnectException implements Exception {
+  const CloudConnectException({required this.cancelled, this.detail});
+
+  final bool cancelled;
+  final String? detail;
+
+  @override
+  String toString() =>
+      'CloudConnectException(cancelled: $cancelled, detail: $detail)';
+}
+
 /// Where a device's sync file lives: the reader's own iCloud or Google
 /// Drive app folder. Tibyan has no server in between and no account of its
 /// own. Each device writes only its own file ([write]) and reads every

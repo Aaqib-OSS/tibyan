@@ -10,7 +10,7 @@ import '../../core/crash/crash_consent.dart';
 import '../../core/privacy/store_privacy_prompt.dart';
 import '../../core/db/content_database.dart' show SurahRow;
 import '../../core/settings/settings_controller.dart'
-    show sharedPreferencesProvider;
+    show settingsProvider, sharedPreferencesProvider;
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/interface_style.dart';
 import '../../core/theme/ornaments.dart';
@@ -34,6 +34,7 @@ import '../tasmee/presentation/tasmee_setup_screen.dart' show showTasmeeSetup;
 import 'back_twice_to_exit.dart';
 import 'hijri_chip.dart';
 import 'next_prayer_card.dart';
+import '../prayer/presentation/prayed_card.dart' show PrayedAskPager;
 import 'whats_new.dart';
 import '../adhkar/presentation/adhkar_screen.dart' show adhkarLocation;
 import '../prayer/presentation/prayer_tracker_screen.dart'
@@ -41,6 +42,8 @@ import '../prayer/presentation/prayer_tracker_screen.dart'
 import '../prayer/presentation/qibla_screen.dart' show qiblaLocation;
 import '../../core/ui/responsive.dart';
 import 'home_sections.dart';
+import '../suggestions/presentation/home_plans_card.dart';
+import '../suggestions/presentation/suggestion_card.dart';
 import '../../core/ui/meta_separator.dart';
 
 /// How much larger the home's cards and buttons draw on a tablet or a
@@ -156,10 +159,13 @@ class HomeScreen extends ConsumerWidget {
     final prayerRadius = look.style == InterfaceStyle.makhtuta
         ? look.radius
         : null;
-    final prayerCard = _Depth(
-      radius: prayerRadius ?? 18,
-      child: NextPrayerCard(radius: prayerRadius),
-    );
+    final prayerCard =
+        ref.watch(settingsProvider.select((s) => s.homeNextPrayer))
+        ? _Depth(
+            radius: prayerRadius ?? 18,
+            child: NextPrayerCard(radius: prayerRadius),
+          )
+        : const SizedBox.shrink();
     // The page grows from this card (see [ContinueTransition]).
     Widget hero({double? fill}) => Builder(
       // Before any reading: Al-Fatiha, its first verse and page 1.
@@ -220,6 +226,16 @@ class HomeScreen extends ConsumerWidget {
             ),
           )
         : null;
+    // «الاقتراحات»: under «متابعة القراءة», in the home card's frame.
+    final suggestion = SuggestionCarousel(
+      key: const ValueKey('home-suggestion'),
+      surface: (child) => _HomeCardSurface(child: child),
+    );
+    // «هل صليت؟»: one card that pages between the unanswered asks.
+    final prayed = PrayedAskPager(
+      key: const ValueKey('home-prayed'),
+      radius: prayerRadius ?? 18,
+    );
     final journey = _JourneyCard(
       progress: ref.watch(journeyProvider),
       ladder: ref.watch(juzLadderProvider),
@@ -264,17 +280,31 @@ class HomeScreen extends ConsumerWidget {
                         hero: hero,
                         rest: Column(
                           children: [
+                            prayed,
+                            suggestion,
+                            HomePlansCard(
+                              surah: surah,
+                              scale: _scale(context),
+                              surface: (c) => _HomeCardSurface(child: c),
+                            ),
+                            const SizedBox(height: 16),
                             if (today != null) ...[
                               const SizedBox(height: 16),
                               today,
                             ],
-                            const SizedBox(height: 16),
-                            journey,
-                            const SizedBox(height: 16),
-                            prayerCard,
                           ],
                         ),
                         grid: bento,
+                        // The empty room under the sections: the next prayer
+                        // and the memorisation journey, in that order.
+                        under: Column(
+                          children: [
+                            const SizedBox(height: 16),
+                            prayerCard,
+                            const SizedBox(height: 16),
+                            journey,
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -294,6 +324,13 @@ class HomeScreen extends ConsumerWidget {
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                     children: [
                       hero(),
+                      prayed,
+                      suggestion,
+                      HomePlansCard(
+                        surah: surah,
+                        scale: _scale(context),
+                        surface: (c) => _HomeCardSurface(child: c),
+                      ),
                       if (today != null) ...[const SizedBox(height: 16), today],
                       const SizedBox(height: 16),
                       journey,
@@ -314,18 +351,21 @@ class HomeScreen extends ConsumerWidget {
 }
 
 /// Wide windows: the reading column ([hero] over [rest]) beside the
-/// sections, which [grid] lays out as tall as that column once it is
-/// measured (null until then).
+/// sections, which [grid] lays out in the room that column leaves once
+/// [under] — the next prayer and the journey — is measured, so both
+/// columns end on the same line (null until both are known).
 class _WideColumns extends StatefulWidget {
   const _WideColumns({
     required this.hero,
     required this.rest,
     required this.grid,
+    required this.under,
   });
 
   final Widget Function({double? fill}) hero;
   final Widget rest;
   final Widget Function(double? height) grid;
+  final Widget under;
 
   @override
   State<_WideColumns> createState() => _WideColumnsState();
@@ -333,26 +373,45 @@ class _WideColumns extends StatefulWidget {
 
 class _WideColumnsState extends State<_WideColumns> {
   double? _reading;
+  double? _under;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(
-        flex: 5,
-        child: _Measured(
-          onHeight: (h) {
-            if (h != _reading) setState(() => _reading = h);
-          },
-          // The arch at a steady height on a wide window (it never
-          // shrinks below its own content).
-          child: Column(children: [widget.hero(fill: 300), widget.rest]),
+  Widget build(BuildContext context) {
+    final grid = _reading == null || _under == null
+        ? null
+        : _reading! - _under!;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 5,
+          child: _Measured(
+            onHeight: (h) {
+              if (h != _reading) setState(() => _reading = h);
+            },
+            // The arch at a steady height on a wide window (it never
+            // shrinks below its own content).
+            child: Column(children: [widget.hero(fill: 300), widget.rest]),
+          ),
         ),
-      ),
-      const SizedBox(width: 32),
-      Expanded(flex: 6, child: widget.grid(_reading)),
-    ],
-  );
+        const SizedBox(width: 32),
+        Expanded(
+          flex: 6,
+          child: Column(
+            children: [
+              widget.grid(grid),
+              _Measured(
+                onHeight: (h) {
+                  if (h != _under) setState(() => _under = h);
+                },
+                child: widget.under,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Reports its child's laid-out height after the frame.
@@ -1089,6 +1148,12 @@ class _ElderlyHome extends ConsumerWidget {
                     },
                   ),
                 ],
+                // «هل صليت؟», then «الاقتراحات», as on the usual home.
+                PrayedAskPager(key: const ValueKey('home-prayed')),
+                SuggestionCarousel(
+                  key: const ValueKey('home-suggestion'),
+                  surface: (child) => _HomeCardSurface(child: child),
+                ),
                 const SizedBox(height: 16),
                 _BigAction(
                   icon: Icons.task_alt_outlined,
@@ -1119,6 +1184,10 @@ class _ElderlyHome extends ConsumerWidget {
                   label: l.tasmeeTitle,
                   detail: l.tasmeeDescription,
                   onTap: () => showTasmeeSetup(context),
+                ),
+                HomePlansCard(
+                  surah: position?.surah ?? 1,
+                  surface: (c) => _HomeCardSurface(child: c),
                 ),
               ],
             ),

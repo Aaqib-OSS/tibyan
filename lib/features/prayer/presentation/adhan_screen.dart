@@ -17,7 +17,6 @@ import '../services/prayer_runtime.dart';
 import '../../../core/router/app_router.dart' show openOverHome;
 import 'adhan_scene.dart';
 import 'prayer_times_screen.dart' show prayerTimesLocation;
-import 'prayer_tracker_screen.dart' show showPrayedSheet, trackerToday;
 import 'prayer_widgets.dart';
 
 export 'adhan_scene.dart' show AdhanScene, AdhanBackdrop;
@@ -79,6 +78,7 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
   /// always did. With a follow-up, nothing is cut: the scene stays until
   /// all of it ends ([_onPlaying]), with a cap only for a stuck player.
   void _onLimit() {
+    if (ref.read(prayerNativeProvider).toneEnded.value) return;
     if (!_followUp || !ref.read(prayerNativeProvider).playing.value) {
       unawaited(_close());
       return;
@@ -102,7 +102,10 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
   void _onPlaying() {
     final playing = _playing!.value;
     if (playing) _heard = true;
-    if (!playing && _heard) unawaited(_close());
+    // Only the fallback tone played: the scene stays until it is closed.
+    if (!playing && _heard && !ref.read(prayerNativeProvider).toneEnded.value) {
+      unawaited(_close());
+    }
   }
 
   /// Stops the adhan (if any) and leaves, as «إيقاف الأذان» does.
@@ -342,35 +345,6 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
                       },
                       child: Text(l.adhanOpenTimes),
                     ),
-                    if (!widget.test &&
-                        obligatoryPrayers.contains(widget.prayer))
-                      Padding(
-                        padding: const EdgeInsets.only(top: 10),
-                        child: OutlinedButton.icon(
-                          key: const ValueKey('adhan-prayed'),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size.fromHeight(48),
-                            foregroundColor: const Color(0xFFF6F1E8),
-                            backgroundColor: Colors.black.withValues(
-                              alpha: .18,
-                            ),
-                            side: BorderSide(
-                              color: Colors.white.withValues(alpha: .4),
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                          ),
-                          onPressed: () => showPrayedSheet(
-                            context,
-                            ref,
-                            widget.prayer,
-                            trackerToday(s),
-                          ),
-                          icon: const Icon(Icons.check_circle_outline),
-                          label: Text(l.prayedAction),
-                        ),
-                      ),
                   ],
                 ),
               ),

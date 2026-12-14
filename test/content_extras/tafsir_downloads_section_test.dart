@@ -218,7 +218,7 @@ void main() {
     expect(inside('library', onDevice), findsOneWidget);
     await tester.tap(inside('center', find.byIcon(Icons.delete_outline)).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('حذف'));
+    await tester.tap(find.text('احذف'));
     await tester.pumpAndSettle();
     expect(onDevice, findsNothing);
   });

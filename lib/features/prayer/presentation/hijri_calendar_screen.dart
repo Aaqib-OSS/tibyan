@@ -21,6 +21,7 @@ import '../domain/prayer_settings.dart';
 import '../prayer_providers.dart';
 import '../services/occasion_reminders.dart';
 import 'prayer_times_screen.dart' show prayerTimesLocation;
+import '../../../core/ui/app_toast.dart';
 
 const hijriCalendarLocation = '$prayerTimesLocation/hijri';
 
@@ -476,7 +477,7 @@ class _MonthGrid extends StatelessWidget {
                                 ScaffoldMessenger.of(context)
                                   ..hideCurrentSnackBar()
                                   ..showSnackBar(
-                                    SnackBar(
+                                    appToast(
                                       key: const ValueKey('hijri-day-name'),
                                       content: Text(name),
                                     ),

@@ -30,6 +30,9 @@ import 'package:tibyan/core/theme/interface_style.dart';
 import 'package:tibyan/features/adhkar/presentation/adhkar_screen.dart';
 import 'package:tibyan/features/audio/recitation.dart';
 import 'package:tibyan/features/hifz/data/memorize_prefs.dart';
+import 'package:tibyan/features/khatm_dua/khatm_dua.dart';
+import 'package:tibyan/features/khatma/khatma_providers.dart'
+    show activityRepositoryProvider;
 import 'package:tibyan/features/hifz/domain/memorize_session.dart';
 import 'package:tibyan/features/mushaf/presentation/navigation.dart';
 import 'package:tibyan/features/prayer/domain/prayer_settings.dart';
@@ -86,6 +89,8 @@ Future<void> snap(
   // ignore: avoid_print
   print('PNGEND:$_lang-$name');
 }
+
+String lookupIqamaTitle(String lang) => lang == 'en' ? 'Iqama' : 'الإقامة';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -191,6 +196,48 @@ void main() {
 
     router.go('/settings');
     await snap(t, '13-settings');
+
+    // 2.0: the suggestions card on home.
+    router.go('/');
+    await snap(t, '16-suggestions', wait: const Duration(seconds: 5));
+
+    // The study view on a verse of al-Kahf.
+    router.go('/mushaf?s=18&a=10&study=1&entry=home');
+    await snap(t, '17-study', wait: const Duration(seconds: 5));
+
+    // The iqama delays in the prayer settings.
+    router.go('$prayerTimesLocation/settings');
+    await pumpFor(t, const Duration(seconds: 2));
+    final iqama = find.byKey(const ValueKey('iqama-value-fajr'));
+    for (var i = 0; i < 30 && iqama.evaluate().isEmpty; i++) {
+      final lists = find.byType(Scrollable).evaluate().toList();
+      for (final e in lists) {
+        await t.drag(find.byWidget(e.widget).first, const Offset(0, -300),
+            warnIfMissed: false);
+      }
+      await pumpFor(t, const Duration(milliseconds: 200));
+    }
+    final title = find.text(lookupIqamaTitle(_lang));
+    if (title.evaluate().isNotEmpty) {
+      await t.ensureVisible(title.first);
+    }
+    await snap(t, '18-iqama');
+
+    // A reader's own note on a verse: the verse lit on the page. The note
+    // is a plain reminder, not a religious text.
+    await c
+        .read(activityRepositoryProvider)
+        .addReflection(
+          surah: 18,
+          ayah: 2,
+          text: _lang == 'en' ? 'Come back to this verse' : 'أعود إلى هذه الآية',
+        );
+    router.go(mushafLocation(293));
+    await snap(t, '19-reflection', wait: const Duration(seconds: 5));
+
+    // «دعاء ختم القرآن».
+    router.go(khatmDuaLocation);
+    await snap(t, '20-khatm', wait: const Duration(seconds: 3));
 
     // The home in the two other interface styles.
     for (final (style, tag) in [

@@ -8,6 +8,14 @@ import org.json.JSONObject
  * fired, and how long a stop holds.
  */
 object AdhanPolicy {
+    /**
+     * How the app hears that the sound stopped: "tone" when only the
+     * fallback tone played (the muezzin's file was missing), so the scene
+     * stays on screen until the reader closes it; true/false otherwise.
+     */
+    fun endedEvent(playing: Boolean, endedOnTone: Boolean): Any =
+        if (!playing && endedOnTone) "tone" else playing
+
     /** How an adhan alert plays. */
     enum class Playback {
         /** The adhan as chosen (full or short, then the dua). */
@@ -53,6 +61,16 @@ object AdhanPolicy {
             else -> Playback.NOTICE
         }
     }
+
+    /**
+     * Whether the adhan still sounds when audio focus was refused. From
+     * Android 15 ([sdk] 35) the system's «audio hardening» refuses focus to
+     * an app its alarm woke with the screen off, though nothing else plays:
+     * the adhan then sounds anyway, as an alarm clock does (a call was
+     * checked before). Earlier, a refusal means another app holds the
+     * sound, so the adhan stays a silent notice.
+     */
+    fun soundsWithoutFocus(sdk: Int): Boolean = sdk >= 35
 
     /** How late a salawat cue may start (as in the app: later, it would run into the adhan). */
     const val QUIET_LATE_MS = 2 * 1000L

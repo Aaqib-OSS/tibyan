@@ -35,6 +35,7 @@ import 'settings_widgets.dart';
 import 'windows_update_tile.dart';
 import '../../core/update/windows_updater.dart' show WindowsUpdater;
 import 'system_accessibility.dart';
+import '../../core/ui/app_toast.dart';
 
 /// The tiles of the settings grid, each opening its own screen.
 enum SettingsSection {
@@ -177,6 +178,14 @@ final Map<SettingsSection, List<SettingsGroup>> settingsCatalog = {
         keywords: 'كبار السن خط كبير تكبير large text big font accessibility',
       ),
     ]),
+    SettingsGroup(Icons.dashboard_outlined, (l) => l.homeCardsTitle, [
+      SettingEntry(
+        'homeCards',
+        (l) => l.homeCardsTitle,
+        (c, r) => const HomeCardsGroup(),
+        keywords: 'كروت الرئيسية بطاقات الرئيسية اقتراحات ورد مسيرة الحفظ الصلاة القادمة هل صليت إخفاء home cards cards suggestions wird hifz next prayer prayed hide home',
+      ),
+    ], shown: _always),
     SettingsGroup(Icons.translate, (l) => l.languageLabel, [
       SettingEntry(
         'language',
@@ -654,7 +663,7 @@ final Map<SettingsSection, List<SettingsGroup>> settingsCatalog = {
                     final text = AppLocalizations.of(c)
                         .systemSettingsUnavailable;
                     if (!await openSystemAccessibility()) {
-                      messenger?.showSnackBar(SnackBar(content: Text(text)));
+                      messenger?.showSnackBar(appToast(content: Text(text)));
                     }
                   },
                 )
@@ -748,6 +757,20 @@ final Map<SettingsSection, List<SettingsGroup>> settingsCatalog = {
     ]),
   ],
   SettingsSection.assistant: [
+    // «الاقتراحات»: the on-device suggestions card and notification.
+    SettingsGroup(Icons.tips_and_updates_outlined, (l) => l.sgSettingsTitle, [
+      SettingEntry(
+        'suggestions',
+        (l) => l.sgSettingsTitle,
+        (c, r) => SettingsNavTile(
+          icon: Icons.tips_and_updates_outlined,
+          title: AppLocalizations.of(c).sgSettingsTitle,
+          subtitle: AppLocalizations.of(c).sgSettingsHint,
+          onTap: () => c.push('/settings/suggestions'),
+        ),
+        keywords: 'اقتراحات اقتراح إشعار امسح ما تعلمه suggestions suggestion notification learned clear',
+      ),
+    ]),
     for (final g in HelpGroup.values)
       SettingsGroup(
         switch (g) {

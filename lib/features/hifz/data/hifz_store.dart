@@ -102,6 +102,14 @@ extension HifzStore on UserDatabase {
           .watch()
           .map((rows) => {for (final r in rows) r.ref: r.strength});
 
+  /// When each verse taken off by [clearVerseStrengths] was, by
+  /// `surah:ayah` (while it stays off).
+  Stream<Map<String, DateTime>> watchClearedVerses() =>
+      (select(memorizations)
+            ..where((t) => t.unit.equals('ayah') & t.deletedAt.isNotNull()))
+          .watch()
+          .map((rows) => {for (final r in rows) r.ref: r.deletedAt!});
+
   Future<Map<String, int>> verseStrengths(Iterable<String> refs) async {
     final rows =
         await (select(memorizations)..where(
@@ -137,6 +145,35 @@ extension HifzStore on UserDatabase {
               target: [memorizations.uuid],
             ),
           );
+          final row = await (select(
+            memorizations,
+          )..where((t) => t.uuid.equals(uuid))).getSingle();
+          await enqueueChange(
+            this,
+            table: 'memorization',
+            uuid: uuid,
+            row: row.toJson(),
+          );
+        }
+      });
+
+  /// «امسح حفظ هذه الآيات»: the verses, by `surah:ayah`, go back to not
+  /// memorized; the removal syncs like any other change.
+  Future<void> clearVerseStrengths(Iterable<String> refs) =>
+      transaction(() async {
+        final now = DateTime.now();
+        for (final ref in refs) {
+          final uuid = memoUuid('ayah', ref);
+          final n =
+              await (update(memorizations)
+                    ..where((t) => t.uuid.equals(uuid) & t.deletedAt.isNull()))
+                  .write(
+                    MemorizationsCompanion(
+                      updatedAt: Value(now),
+                      deletedAt: Value(now),
+                    ),
+                  );
+          if (n == 0) continue;
           final row = await (select(
             memorizations,
           )..where((t) => t.uuid.equals(uuid))).getSingle();

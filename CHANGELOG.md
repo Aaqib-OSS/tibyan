@@ -4,7 +4,33 @@ All notable changes to Tibyan are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.0.0] (build 72) - 2026-12-11
+
+### Added
+- «كروت الرئيسية» في الإعدادات › «المظهر»: سويتش لكل كرت على الرئيسية — الاقتراحات، الخطة والخريطة والرحلة، ورد اليوم، مسيرة الحفظ، الصلاة القادمة، وسؤال «هل صليت؟». الإخفاء للرئيسية وحدها، ولا يؤثر في التنبيهات ولا في الإشعارات.
+- «إظهار شريط التنقل دائمًا» في وضع التركيز (أندرويد): شريط النظام السفلي يظل ظاهرًا على صفحة المصحف بدل أن يختفي حتى تُلمس الصفحة.
+- «الاقتراحات»: one card on home under «متابعة القراءة» that learns from the reader's own records on the device, with twelve kinds: memory review, similar verses (mutashabihat), wird pace, khatma on schedule, between adhan and iqama, verses to reflect on, a lighter wird after a break, the Friday summary, reflection notes, tafsir, tasbih and adhkar, and «اكتشف تبيان». Each has «لاحقًا», a «لماذا؟» sheet and a switch to turn its kind off; every button opens the exact place.
+- An optional daily suggestion notification, off by default: at most one a day, at the usual reading time, merged with the wird reminder when they are close; it opens over home with a back button.
+- Settings › «الاقتراحات»: the card and the notification, a switch per kind, a privacy note and «امسح ما تعلّمه التطبيق».
+- «خطة الحفظ»: the new amount set by last week's tasmee retention (lower under 75%, higher over 85%), review always first.
+- «رحلة السورة»: read, listen, tafsir, tadabbur, memorize and tasmee, each step found from the records, with «تابع» to the next.
+- «خريطة المصحف»: every page of the edition (every surah in a riwaya) read, memorized or in need of review; a tap opens the page or its tasmee.
+- «خطة رمضان»: two weeks before Ramadan, one or two khatmas from the reader's speed and prayer times; «اعتمد الخطة» creates the khatma and its reminders, with the last ten nights for review.
+- Two similar verses side by side, their differing words marked, then their tasmee.
+- «الأذان» (Android): when the adhan is on but notifications, «Alarms & reminders», the adhan channel or full-screen notifications stop it, a card at the top of home and a row at the top of «إعدادات الأذان» name the exact problem and open its system page; «تمّ» when all pass. After an update or a reboot, a notice «الأذان يحتاج إذنًا» is posted at once, at most once a day. The suggestions card also shows on the elderly home.
+- «الإقامة» in «إعدادات الأذان»: minutes from each adhan to its iqama (الفجر 20، الظهر 15، العصر 15، المغرب 10، العشاء 15 by default), each changeable 0–60 with «استعادة الافتراضي»; synced and in the backup. «بين الأذان والإقامة» uses them.
+- «هل صليت؟» five minutes after each iqama, for the prayers whose adhan or reminder is on; «نعم، صليت» records it in «صلواتي» without opening the app.
+- «الخطة والخريطة والرحلة» is a home card with the hifz plan, the mushaf map (with a strip of what was read) and the surah's journey, each with its state.
+
+### Removed
+- «صليت» on the full-screen adhan and in the adhan notification: «هل صليت؟» after the iqama replaces it.
+
+### Changed
+- «هل صليت؟» على الرئيسية: كرت واحد يتنقّل بين الأسئلة غير المجابة بالسحب، أحدثها أولًا، والنقاط داخله؛ شكله وظلّه ونصف قطر زواياه ككرت «الصلاة القادمة».
+- «هل صليت؟» خارج الرئيسية: شريط عائم فوق الشاشات الداخلية، لا يحجز مكانًا، ولا يظهر على الرئيسية ولا المصحف ولا شاشات الإعدادات ولا «صلواتي».
+- الديسكتوب والشاشات العريضة: «الصلاة القادمة» و«مسيرة الحفظ» تحت شبكة الأقسام، فيتحاذى العمودان على السطر نفسه.
+- What the app learns (suggestion state and features used) syncs with the reader's devices through their own account and is in the backup; clearing it clears the other devices too. User database schema 14.
+- Links to a verse without its page open on that verse's page in the edition being read; the tasmee setup and the reflection journal open from links on a verse range or a surah.
 
 ## [1.0.7] - 2026-12-09
 
@@ -630,7 +656,9 @@ Phase 0: foundation. No Quran or religious text appears in this release.
 4. Switch the language to English and back to Arabic; the layout should flip direction.
 5. Close and reopen the app: every choice should be kept.
 
-[Unreleased]: https://github.com/helalrules7/tibyan/compare/v1.0.6...HEAD
+[Unreleased]: https://github.com/helalrules7/tibyan/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/helalrules7/tibyan/compare/v1.0.7...v2.0.0
+[1.0.7]: https://github.com/helalrules7/tibyan/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/helalrules7/tibyan/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/helalrules7/tibyan/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/helalrules7/tibyan/compare/v1.0.3...v1.0.4

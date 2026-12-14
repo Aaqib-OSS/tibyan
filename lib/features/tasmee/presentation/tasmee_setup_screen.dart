@@ -71,7 +71,11 @@ Future<void> showTasmeeSetup(BuildContext context) async {
 /// `/tasmee`: the setup sheet on a screen of its own (a link into the
 /// feature); the home's entry opens it as a sheet instead.
 class TasmeeSetupScreen extends StatelessWidget {
-  const TasmeeSetupScreen({super.key});
+  const TasmeeSetupScreen({super.key, this.initial});
+
+  /// A verse range to start from (a suggestion's link); null: the sheet's
+  /// own defaults.
+  final VerseRange? initial;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -95,8 +99,11 @@ class TasmeeSetupSheet extends ConsumerStatefulWidget {
     super.key,
     required this.onStart,
     required this.onClose,
+    this.initial,
   });
 
+  /// Opens on this verse range («الآيات») instead of a surah.
+  final VerseRange? initial;
   final ValueChanged<TasmeeSessionRequest> onStart;
   final VoidCallback onClose;
 
@@ -139,6 +146,15 @@ class _TasmeeSetupSheetState extends ConsumerState<TasmeeSetupSheet> {
     final s = ref.read(tasmeeSettingsProvider);
     _mode = s.mode;
     _onError = s.onError;
+    final r = widget.initial;
+    if (r != null) {
+      _kind = RecitationRangeKind.verses;
+      _fromSurah = r.fromSurah;
+      _fromAyah = r.fromAyah;
+      _toSurah = r.toSurah;
+      _toAyah = r.toAyah;
+      _surah = r.fromSurah;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _modelUpdate());
   }
 

@@ -400,6 +400,25 @@ class EditionDownload extends Notifier<PackProgress> {
   }
 
   Future<void> pause() => ref.read(backgroundPacksProvider).pause(_spec);
+
+  /// Whether this edition's pack may be deleted now: downloaded (not the
+  /// bundled Madina 1441) and not the edition being read.
+  bool get canDelete =>
+      PagePackInstaller(
+        root: ref.read(packsDirProvider),
+        spec: _spec,
+      ).deletable &&
+      ref.read(editionProvider) != edition;
+
+  /// Deletes the pack; false (nothing deleted) for the edition being read
+  /// or a bundled one.
+  Future<bool> delete() async {
+    if (!canDelete) return false;
+    await ref.read(backgroundPacksProvider).remove(_spec);
+    ref.read(packInstallsProvider.notifier).changed();
+    state = const PackProgress(PackPhase.idle);
+    return true;
+  }
 }
 
 final editionDownloadProvider =

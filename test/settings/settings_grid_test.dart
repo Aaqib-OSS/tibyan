@@ -140,7 +140,7 @@ void main() {
         for (final e in g.entries)
           if (e.link == null) e.id,
     ];
-    expect(drawn, [for (final t in helpTopics) 'help.${t.id}']);
+    expect(drawn, ['suggestions', for (final t in helpTopics) 'help.${t.id}']);
     final marks = searchSettings('علامات التجويد');
     expect(marks.first.$2.id, 'help.marks');
     expect(

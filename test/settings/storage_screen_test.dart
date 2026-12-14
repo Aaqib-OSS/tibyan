@@ -54,7 +54,7 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.delete_outline));
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.text('حذف').last);
+    await tester.tap(find.text('احذف').last);
     await tester.pump(const Duration(milliseconds: 500));
     expect(
       File(p.join(root.path, 'audio', '3', '001.mp3')).existsSync(),

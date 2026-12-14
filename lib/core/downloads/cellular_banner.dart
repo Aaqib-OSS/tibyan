@@ -2,6 +2,8 @@ import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/mushaf/presentation/widgets/illuminated_frame.dart'
+    show NumberFormatter;
 import '../../l10n/app_localizations.dart';
 import '../settings/settings_controller.dart';
 import '../theme/interface_style.dart';
@@ -33,15 +35,20 @@ class CellularDownloadsBanner extends ConsumerWidget {
           alwaysAllowed: always,
           pending: pending.count,
         );
+        final offline = showOfflineBanner(
+          applies: true,
+          state: state,
+          pending: pending.count,
+        );
         return Stack(
           children: [
             child,
-            if (show)
+            if (show || offline)
               Positioned(
                 left: 12,
                 right: 12,
                 top: MediaQuery.paddingOf(context).top + 8,
-                child: _Card(bytes: pending.bytes),
+                child: _Card(bytes: pending.bytes, offline: offline),
               ),
           ],
         );
@@ -51,18 +58,23 @@ class CellularDownloadsBanner extends ConsumerWidget {
 }
 
 class _Card extends ConsumerWidget {
-  const _Card({required this.bytes});
+  const _Card({required this.bytes, this.offline = false});
 
   final int bytes;
+
+  /// No connection at all: nothing to choose, downloads go on by themselves.
+  final bool offline;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final look = context.look;
-    final mb = (bytes / (1024 * 1024)).ceil();
+    final mb = NumberFormatter(Localizations.localeOf(context))(
+      (bytes / (1024 * 1024)).ceil(),
+    );
     final policy = ref.read(cellularPolicyProvider.notifier);
     return Dismissible(
-      key: const ValueKey('cellular-banner'),
+      key: ValueKey(offline ? 'offline-banner' : 'cellular-banner'),
       direction: DismissDirection.horizontal,
       onDismissed: (_) => policy.dismiss(),
       child: Semantics(
@@ -79,11 +91,14 @@ class _Card extends ConsumerWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.signal_cellular_alt, color: look.goldText),
+                    Icon(
+                      offline ? Icons.wifi_off : Icons.signal_cellular_alt,
+                      color: look.goldText,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        l.cellularPausedTitle,
+                        offline ? l.offlinePausedTitle : l.cellularPausedTitle,
                         style: TextStyle(
                           color: look.ink,
                           fontWeight: FontWeight.w600,
@@ -101,26 +116,31 @@ class _Card extends ConsumerWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  bytes > 0
-                      ? l.cellularPausedBody('$mb')
+                  offline
+                      ? l.offlinePausedBody
+                      : bytes > 0
+                      ? l.cellularPausedBody(mb)
                       : l.cellularPausedBodyNoSize,
                   style: TextStyle(color: look.sub),
                 ),
                 const SizedBox(height: 4),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 8,
-                  children: [
-                    TextButton(
-                      onPressed: policy.dismiss,
-                      child: Text(l.cellularWait),
-                    ),
-                    FilledButton(
-                      onPressed: policy.allowForNow,
-                      child: Text(l.cellularContinue),
-                    ),
-                  ],
-                ),
+                if (offline)
+                  const SizedBox(height: 6)
+                else
+                  Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 8,
+                    children: [
+                      TextButton(
+                        onPressed: policy.dismiss,
+                        child: Text(l.cellularWait),
+                      ),
+                      FilledButton(
+                        onPressed: policy.allowForNow,
+                        child: Text(l.cellularContinue),
+                      ),
+                    ],
+                  ),
               ],
             ),
           ),

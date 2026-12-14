@@ -1,3 +1,6 @@
+import '../../../core/ui/settings_guide.dart';
+import '../../../core/ui/settings_guides.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -482,7 +485,13 @@ class _MicDenied extends StatelessWidget {
             minimumSize: Size.fromHeight(context.look.target),
           ),
         ),
-        const SizedBox(height: 6),
+        SettingsGuideButton(
+          guide: (context) => buildSettingsGuide(
+            context,
+            GuideTopic.microphone,
+            open: () async => actions.onOpenSettings(),
+          ),
+        ),
         TextButton(
           onPressed: actions.onTouchTest,
           child: Text(l.tasmeeTestByTouch),

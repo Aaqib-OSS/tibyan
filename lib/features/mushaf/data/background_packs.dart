@@ -136,6 +136,15 @@ class BackgroundPacks implements DownloadHandler {
     _progress.add((spec.id, const PackProgress(PackPhase.idle)));
   }
 
+  /// Deletes an installed pack and its download record, so its row reads
+  /// «available to download» and a new download starts from zero.
+  Future<void> remove(PagePackSpec spec) async {
+    _installer(spec).uninstall();
+    // Cancelling also forgets the task's record (a finished one too).
+    await _downloads.cancel([spec.id]);
+    _progress.add((spec.id, const PackProgress(PackPhase.idle)));
+  }
+
   Future<void> resume(PagePackSpec spec) async {
     final t = await _dl.taskForId(spec.id);
     if (t is DownloadTask) await _dl.resume(t);
