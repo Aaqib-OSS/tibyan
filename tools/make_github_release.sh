@@ -78,7 +78,9 @@ if [ "$SKIP_BUILD" -eq 0 ]; then
   else
     echo "Warning: ~/.config/tibyan/sentry.env missing: this build sends no crash reports." >&2
   fi
-  ENV_ARG+=(--dart-define=TIBYAN_CHANNEL=beta --split-debug-info="build/symbols/$BUILD")
+  # The 2.0 mushaf-study features («مساحة التدبّر», «مختبر القراءات», «الوضع
+  # الصوتي») are hidden without this, and a GitHub release APK is a store build.
+  ENV_ARG+=(--dart-define=TIBYAN_CHANNEL=beta --dart-define=TIBYAN_STUDY_PREVIEW=true --split-debug-info="build/symbols/$BUILD")
 
   # Android: per-ABI APKs, then the universal one (the second build replaces the first's outputs).
   flutter build apk --release --split-per-abi --build-number="$BUILD" "${ENV_ARG[@]}"
