@@ -130,6 +130,7 @@ class PagePackSpec {
         fallbacks: [
           'https://$fallbackServerHost/mirror/packs/pages-$riwaya-v2.zip',
         ],
+        // Installed v1 packs go away by themselves once v2 lands.
         replaces: ['pages-$riwaya-v1'],
       );
 
