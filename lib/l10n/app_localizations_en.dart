@@ -2674,12 +2674,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'In focus mode and the single button, while you aren\'t touching it. It shows fully when touched.';
 
   @override
-  String playerOpacityValue(int percent) {
-    final intl.NumberFormat percentNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String percentString = percentNumberFormat.format(percent);
-
-    return '$percentString%';
+  String playerOpacityValue(String percent) {
+    return '$percent%';
   }
 
   @override

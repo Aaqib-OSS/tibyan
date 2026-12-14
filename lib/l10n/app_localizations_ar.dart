@@ -2710,12 +2710,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'في وضع التركيز والزر الواحد، وهو بعيد عن اللمس. يظهر كاملًا عند لمسه.';
 
   @override
-  String playerOpacityValue(int percent) {
-    final intl.NumberFormat percentNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String percentString = percentNumberFormat.format(percent);
-
-    return '$percentString٪';
+  String playerOpacityValue(String percent) {
+    return '$percent٪';
   }
 
   @override

@@ -31,6 +31,7 @@ import '../mushaf/presentation/widgets/theme_art.dart';
 import '../tasmee/data/tasmee_settings.dart';
 import 'theme_picker.dart';
 import '../../core/ui/meta_separator.dart';
+import '../audio/player_bar.dart' show PlayerOpacitySlider;
 
 // The settings' own controls, placed by settings_catalog.dart into the
 // sections of the settings grid.
@@ -634,6 +635,10 @@ class PlayerStyleCard extends ConsumerWidget {
               title: Text(name),
               subtitle: hint == null ? null : Text(hint, style: muted),
             ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: PlayerOpacitySlider(),
+          ),
         ],
       ),
     );

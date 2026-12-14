@@ -1859,7 +1859,7 @@
   "playerOpacityLabel": "وضوح المشغل العائم",
   "playerOpacityHint": "في وضع التركيز والزر الواحد، وهو بعيد عن اللمس. يظهر كاملًا عند لمسه.",
   "playerOpacityValue": "{percent}٪",
-  "@playerOpacityValue": {"placeholders": {"percent": {"type": "int", "format": "decimalPattern"}}},
+  "@playerOpacityValue": {"placeholders": {"percent": {"type": "String"}}},
   "focusExit": "إنهاء التركيز",
   "focusTools": "الأدوات",
   "focusShowTools": "إظهار الأدوات",

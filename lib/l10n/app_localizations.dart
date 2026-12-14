@@ -4517,7 +4517,7 @@ abstract class AppLocalizations {
   ///
   /// In ar, this message translates to:
   /// **'{percent}٪'**
-  String playerOpacityValue(int percent);
+  String playerOpacityValue(String percent);
 
   /// No description provided for @focusExit.
   ///

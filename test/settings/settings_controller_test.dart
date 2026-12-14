@@ -421,4 +421,22 @@ void main() {
     expect(odd.read(settingsProvider).sajdahSeconds, 20);
     expect(sajdahTimerLengths, [10, 15, 20, 30, 45, 60]);
   });
+
+  test(
+    'the floating player\'s idle visibility is kept, within its range',
+    () async {
+      final c = await containerWith({});
+      expect(
+        c.read(settingsProvider).playerIdleOpacity,
+        defaultPlayerIdleOpacity,
+      );
+      await c.read(settingsProvider.notifier).setPlayerIdleOpacity(0.8);
+      final again = await containerWith({'settings.playerIdleOpacity': 0.8});
+      expect(again.read(settingsProvider).playerIdleOpacity, 0.8);
+      await c.read(settingsProvider.notifier).setPlayerIdleOpacity(0.01);
+      expect(c.read(settingsProvider).playerIdleOpacity, minPlayerIdleOpacity);
+      final odd = await containerWith({'settings.playerIdleOpacity': 5.0});
+      expect(odd.read(settingsProvider).playerIdleOpacity, 1.0);
+    },
+  );
 }

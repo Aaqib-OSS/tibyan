@@ -454,6 +454,8 @@ class PlayerOptions extends ConsumerWidget {
         settings.playerStyle,
         ref.read(settingsProvider.notifier).setPlayerStyle,
       ),
+      const SizedBox(height: 8),
+      const PlayerOpacitySlider(),
       const SizedBox(height: 12),
     ];
     if (tafsirOnly) {
@@ -690,6 +692,49 @@ class PlayerOptions extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         Text(l.audioCredit, style: hint.copyWith(fontSize: 11)),
+      ],
+    );
+  }
+}
+
+/// «وضوح المشغل العائم»: how visible focus mode's pill and the single
+/// button are while untouched. Hidden for the normal bar, which never fades.
+class PlayerOpacitySlider extends ConsumerWidget {
+  const PlayerOpacitySlider({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final (style, value) = ref.watch(
+      settingsProvider.select((s) => (s.playerStyle, s.playerIdleOpacity)),
+    );
+    if (style == PlayerStyle.normal) return const SizedBox.shrink();
+    final percent = NumberFormatter(Localizations.localeOf(context))(
+      (value * 100).round(),
+    );
+    return Column(
+      key: const ValueKey('player-opacity'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(child: Text(l.playerOpacityLabel)),
+            Text(l.playerOpacityValue(percent)),
+          ],
+        ),
+        Slider(
+          value: value,
+          min: minPlayerIdleOpacity,
+          max: 1,
+          divisions: 17,
+          label: l.playerOpacityValue(percent),
+          semanticFormatterCallback: (_) => l.playerOpacityValue(percent),
+          onChanged: ref.read(settingsProvider.notifier).setPlayerIdleOpacity,
+        ),
+        Text(
+          l.playerOpacityHint,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
       ],
     );
   }
