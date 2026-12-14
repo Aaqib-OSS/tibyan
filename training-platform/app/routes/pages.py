@@ -129,7 +129,7 @@ def download_page(request: Request):
 
 
 # Informational pages of altibyan.app (Arabic here, English under /en).
-SITE_PAGES = ("/features", "/about", "/sources", "/changelog", "/help", "/press")
+SITE_PAGES = ("/features", "/about", "/sources", "/changelog", "/technology", "/help", "/press")
 
 
 def _site_page(request: Request, path: str, template: str, **context):
@@ -156,6 +156,13 @@ def sources_page(request: Request):
 @router.get("/changelog")
 def changelog_page(request: Request):
     return _site_page(request, "/changelog", "changelog.html", releases=changelog.releases())
+
+
+@router.get("/technology")
+def technology_page(request: Request):
+    if not is_root_host(request):
+        return RedirectResponse(f"{ROOT_ORIGIN}/technology", status_code=301)
+    return _site_page(request, "/technology", "technology.html", releases=changelog.releases()[:4])
 
 
 @router.get("/help")

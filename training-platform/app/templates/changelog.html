@@ -12,8 +12,10 @@
       {% for r in releases %}
       {% set title, body = r.ar if ar else r.en %}
       <section id="v{{ r.version }}" aria-labelledby="h-{{ loop.index }}">
-        <h2 id="h-{{ loop.index }}">{{ title }}</h2>
+        <h2 id="h-{{ loop.index }}">{{ title or ('v' ~ r.version) }}</h2>
+        {% if r.published %}<time datetime="{{ r.published }}" dir="ltr">{{ r.published }}</time>{% endif %}
         {{ body }}
+        <a href="{{ r.url }}">{{ 'الإصدار على GitHub' if ar else 'Release on GitHub' }}</a>
       </section>
       {% endfor %}
     </article>
