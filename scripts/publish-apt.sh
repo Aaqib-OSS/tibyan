@@ -75,7 +75,7 @@ case "$ARCH_SEL" in all) ARCHES="amd64 arm64" ;; amd64|arm64) ARCHES="$ARCH_SEL"
 ASSETS="$(gh release view "$TAG" -R "$REPO" --json assets -q '.assets[].name' 2>/dev/null || true)"
 DEBS=""; DEB_VERSION=""
 for a in $ARCHES; do
-  d="$(printf '%s\n' "$ASSETS" | grep -E "^tibyan_.*_${a}\.deb$" | head -1 || true)"
+  d="$(printf '%s\n' "$ASSETS" | grep -E "^tibyan_.*_${a}\.deb$" | awk -F'[-_]' '{print $2 "-" $3 "\t" $0}' | sort -V -k1,1 | tail -1 | cut -f2 || true)"
   if [ -n "$d" ]; then
     echo "  .deb (GitHub): $TAG/$d"; DEBS="$DEBS $d"
     v="${d#tibyan_}"; v="${v%_${a}.deb}"
