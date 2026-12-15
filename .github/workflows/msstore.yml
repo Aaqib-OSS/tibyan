@@ -43,7 +43,7 @@ jobs:
           printf '%s\n' "$SENTRY_ENV" > "$RUNNER_TEMP/tibyan/sentry.env"
           printf '%s\n' "$GOOGLE_ENV" > "$RUNNER_TEMP/tibyan/google.env"
       - shell: bash
-        run: flutter build windows --release --dart-define-from-file="$RUNNER_TEMP/tibyan/sentry.env" --dart-define-from-file="$RUNNER_TEMP/tibyan/google.env" --dart-define=TIBYAN_STORE=msstore --split-debug-info=build/symbols/desktop
+        run: flutter build windows --release --dart-define-from-file="$RUNNER_TEMP/tibyan/sentry.env" --dart-define-from-file="$RUNNER_TEMP/tibyan/google.env" --dart-define=TIBYAN_STORE=msstore --dart-define=TIBYAN_STUDY_PREVIEW=true --split-debug-info=build/symbols/desktop
       - name: Package the MSIX
         shell: bash
         run: |
