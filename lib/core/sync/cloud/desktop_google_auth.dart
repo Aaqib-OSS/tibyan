@@ -48,7 +48,7 @@ class DesktopGoogleAuth {
   static const _tokenEndpoint = 'https://oauth2.googleapis.com/token';
   static const _revokeEndpoint = 'https://oauth2.googleapis.com/revoke';
   static const _scope = 'https://www.googleapis.com/auth/drive.appdata';
-  static const _callbackPath = '/callback';
+  static const _callbackPath = '/';
 
   static const _accessKey = 'sync.gdrive.accessToken';
   static const _refreshKey = 'sync.gdrive.refreshToken';
