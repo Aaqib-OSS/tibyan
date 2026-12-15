@@ -11,6 +11,7 @@ import '../../core/db/habit_tables.dart' show newUuid;
 import '../../core/settings/settings_controller.dart';
 import '../../core/sync/cloud/cloud_store.dart';
 import '../../core/sync/cloud/cloud_sync_engine.dart';
+import '../../core/sync/cloud/desktop_google_auth.dart';
 import '../../core/sync/cloud/google_drive_store.dart';
 import '../../core/sync/cloud/icloud_store.dart';
 import '../../core/sync/cloud/sync_records.dart';
@@ -22,11 +23,15 @@ import '../suggestions/suggestion_providers.dart'
     show suggestionsRefreshProvider;
 
 /// The reader's own cloud on this platform: iCloud on Apple devices,
-/// Google Drive on Android; none elsewhere.
+/// Google Drive on Android and on Windows/Linux (through the browser
+/// sign-in); none on the web.
 final cloudStoreProvider = Provider<CloudStore?>((ref) {
   if (kIsWeb) return null;
   if (Platform.isIOS || Platform.isMacOS) return ICloudStore();
   if (Platform.isAndroid) return GoogleDriveStore.withGoogleSignIn();
+  if (Platform.isWindows || Platform.isLinux) {
+    return desktopGoogleDriveStore(prefs: ref.read(sharedPreferencesProvider));
+  }
   return null;
 });
 

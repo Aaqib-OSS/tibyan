@@ -111,9 +111,16 @@
 | Android | `Tibyan Android upload` | `app.tibyan.tibyan` | بصمة upload من الجدول أعلاه |
 | Android | `Tibyan Android Play` | `app.tibyan.tibyan` | بصمة Play من ج-1 |
 | Web application | `Tibyan Web` | (لا شيء) | (لا شيء) |
+| Desktop app | `Tibyan Desktop` | (لا شيء) | (لا شيء) |
 
 - لعميل Web: لا تضف Authorized origins ولا redirect URIs.
 - انسخ **Client ID** لعميل Web فقط (ينتهي بـ `.apps.googleusercontent.com`) إلى جدول «ما يُسلَّم». **لا تنسخ Client secret**، ولا تحمّل ملف JSON.
+- لعميل Desktop: هو لنسخ الويندوز واللينكس (تسجيل الدخول يفتح المتصفح ويرجع إلى منفذ محلي `http://127.0.0.1`، فلا تحتاج إضافة redirect URI). ضع في `~/.config/tibyan/google.env` سطرين إضافيين:
+  ```
+  TIBYAN_GOOGLE_DESKTOP_CLIENT_ID=...
+  TIBYAN_GOOGLE_DESKTOP_CLIENT_SECRET=...
+  ```
+  وحدّث سرّ `TIBYAN_GOOGLE_ENV` في GitHub بنفس الملف. مزامنة سطح المكتب في الكود الجاهز (`lib/core/sync/cloud/desktop_google_auth.dart` و`sync_controller.dart`)، وما بقي إلا هذان السطران في البناء.
 
 ---
 
