@@ -71,10 +71,13 @@ void main() {
       }
       return http.Response('unexpected ${r.url}', 500);
     });
+    var raised = false;
+    String? page;
     final store = desktopGoogleDriveStore(
       prefs: p,
       clientId: 'cid',
       client: client,
+      bringToFront: () async => raised = true,
       launch: (url) async {
         seenAuth = url;
         final redirect = url.queryParameters['redirect_uri']!;
@@ -88,7 +91,13 @@ void main() {
           },
         );
         // The browser's redirect reaches the local listener.
-        unawaited(http.get(back));
+        unawaited(() async {
+          try {
+            page = (await http.get(back)).body;
+          } on Object {
+            // The listener may already be closed: the code is what matters.
+          }
+        }());
         return true;
       },
     );
@@ -96,6 +105,11 @@ void main() {
     expect(await store.unavailable(), CloudUnavailable.noAccount);
     expect(await store.connect(), isTrue);
     expect(seenAuth, isNotNull);
+    // The page the browser lands on closes itself, and Tibyan comes back
+    // to the front.
+    expect(page, contains('تم تسجيل الدخول'));
+    expect(page, contains('window.close'));
+    expect(raised, isTrue);
     expect(p.getString('sync.gdrive.accessToken'), 'access-1');
     expect(p.getString('sync.gdrive.refreshToken'), 'refresh-1');
     expect(await store.unavailable(), isNull);
@@ -103,6 +117,55 @@ void main() {
     await store.write('tibyan-sync-a.json', '{}');
     expect(calls, contains('POST www.googleapis.com/upload/drive/v3/files'));
   });
+
+  test(
+    'the sign-in window is Edge on Windows, Chrome or Chromium on Linux',
+    () {
+      final edge =
+          r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe';
+      expect(
+        DesktopGoogleAuth.chromiumExecutable(
+          os: 'windows',
+          environment: {'ProgramFiles(x86)': r'C:\Program Files (x86)'},
+          exists: (p) => p == edge,
+        ),
+        edge,
+      );
+      expect(
+        DesktopGoogleAuth.chromiumExecutable(
+          os: 'windows',
+          environment: const {},
+          exists: (_) => true,
+        ),
+        isNull,
+      );
+      expect(
+        DesktopGoogleAuth.chromiumExecutable(
+          os: 'linux',
+          environment: const {},
+          exists: (p) => p == '/usr/bin/chromium',
+        ),
+        '/usr/bin/chromium',
+      );
+      // Firefox only: no app window, the default browser opens instead.
+      expect(
+        DesktopGoogleAuth.chromiumExecutable(
+          os: 'linux',
+          environment: const {},
+          exists: (_) => false,
+        ),
+        isNull,
+      );
+      expect(
+        DesktopGoogleAuth.chromiumExecutable(
+          os: 'macos',
+          environment: const {},
+          exists: (_) => true,
+        ),
+        isNull,
+      );
+    },
+  );
 
   test('a refused sign-in comes back as cancelled', () async {
     final p = await prefs();
