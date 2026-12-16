@@ -245,6 +245,9 @@ class DesktopGoogleAuth {
           '--window-size=520,760',
           '--no-first-run',
           '--no-default-browser-check',
+          // The window is closed as soon as the code arrives; without this
+          // the next sign-in would open with a «restore pages?» bubble.
+          '--hide-crash-restore-bubble',
           '--disable-sync',
         ]);
         _signInWindow = p;
