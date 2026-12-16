@@ -4,6 +4,11 @@ All notable changes to Tibyan are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.0.1] (build 75)
+
+### Changed
+- المزامنة عبر Google Drive في نسختي ويندوز ولينكس: تسجيل الدخول يفتح نافذة مستقلة تُغلق وحدها بعد الموافقة، ويرجع تبيان إلى المقدمة.
+
 ## [2.0.0] (build 74) - 2026-12-11
 
 ### Added
