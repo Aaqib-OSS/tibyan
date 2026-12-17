@@ -5407,5 +5407,17 @@
   "sgSettingsPlansCard": "كارت «الخطة والخريطة والرحلة» في الرئيسية",
   "sgAdhanAudioTitle": "صوت الأذان غير محمَّل",
   "sgAdhanAudioBody": "ستسمع نغمة قصيرة بدلًا من الأذان حتى يُحمَّل صوت المؤذن.",
-  "sgAdhanAudioAction": "حمِّل"
+  "sgAdhanAudioAction": "حمِّل",
+  "adhanDuaTitle": "دعاء ما بعد صلاة {prayer}",
+  "@adhanDuaTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "adhanSalawatTitle": "الصلاة والسلام على رسول الله",
+  "adhanVoiceShaarawy": "بصوت الشيخ الشعراوي",
+  "adhanVoiceMinshawi": "بصوت الشيخ المنشاوي",
+  "duaAudioName": "دعاء الشيخ الشعراوي"
 }

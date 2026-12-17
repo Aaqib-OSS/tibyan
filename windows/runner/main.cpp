@@ -27,7 +27,14 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 820);
-  if (!window.Create(L"\x062A\x0628\x064A\x0627\x0646", origin, size)) {
+  // The window title: the full app name in the system's language.
+  const bool arabic =
+      PRIMARYLANGID(::GetUserDefaultUILanguage()) == LANG_ARABIC;
+  const wchar_t* title =
+      arabic
+          ? L"\x062A\x0628\x064A\x0627\x0646 - \x0627\x0644\x0642\x0631\x0622\x0646 \x0627\x0644\x0643\x0631\x064A\x0645"
+          : L"Tibyan - The Holy Quran";
+  if (!window.Create(title, origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

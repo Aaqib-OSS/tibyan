@@ -80,15 +80,28 @@ static void my_application_activate(GApplication* application) {
     }
   }
 #endif
+  // The window title: the full app name in the system's language.
+  gboolean arabic = FALSE;
+  const gchar* const* languages = g_get_language_names();
+  for (int i = 0; languages[i] != nullptr; i++) {
+    if (g_strcmp0(languages[i], "C") == 0 ||
+        g_strcmp0(languages[i], "POSIX") == 0 ||
+        g_str_has_prefix(languages[i], "C.")) {
+      continue;
+    }
+    arabic = g_str_has_prefix(languages[i], "ar");
+    break;
+  }
+  const gchar* window_title =
+      arabic ? "تبيان - القرآن الكريم" : "Tibyan - The Holy Quran";
   if (use_header_bar) {
     GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
     gtk_widget_show(GTK_WIDGET(header_bar));
-    gtk_header_bar_set_title(header_bar, "تبيان");
+    gtk_header_bar_set_title(header_bar, window_title);
     gtk_header_bar_set_show_close_button(header_bar, TRUE);
     gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
-  } else {
-    gtk_window_set_title(window, "تبيان");
   }
+  gtk_window_set_title(window, window_title);
 
   gtk_window_set_default_size(window, 1280, 720);
 

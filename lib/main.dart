@@ -126,7 +126,7 @@ Future<void> main([List<String> args = const []]) async {
     if (!bg.launchAtLogin) exit(0);
     hidden = desktopTrayWanted(bg);
   }
-  await DesktopWindow.init(prefs, title: 'Tibyan', hidden: hidden);
+  await DesktopWindow.init(prefs, title: desktopWindowTitle(), hidden: hidden);
   startupMark('prefs+window');
   final content = await ContentDatabase.openBundled(rootBundle);
   final packRoot = await getApplicationSupportDirectory();

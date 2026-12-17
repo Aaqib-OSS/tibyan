@@ -26,7 +26,7 @@ import '../../onboarding/background_downloads.dart';
 import '../../prayer/data/adhan_catalog.dart';
 import '../../prayer/data/adhan_downloads.dart';
 import '../../prayer/presentation/adhan_library_screen.dart' show MuezzinAvatar;
-import '../../prayer/services/prayer_runtime.dart' show prayerNativeProvider;
+import '../../prayer/presentation/adhan_preview_button.dart';
 import '../../search/semantic/meaning_providers.dart';
 import '../../tasmee/data/background_model_download.dart';
 import '../../tasmee/data/tasmee_backend.dart';
@@ -1216,6 +1216,8 @@ class _CatalogBuilder extends ConsumerWidget {
         final adhanItems = [
           for (final (slug, muezzin) in [
             for (final m in muezzins) (m.slug, m),
+            // «دعاء الشيخ الشعراوي»: the after-prayer dua.
+            (duaSlug, null),
             // «الصلاة على النبي»: the adhkar reminder's recording.
             (salawatSlug, null),
           ])
@@ -1345,7 +1347,9 @@ _Item _adhanItem(
   NumberFormatter digits,
 ) {
   final st = adhan.stateOf(slug);
-  final name = muezzin?.name(arabic) ?? l.salawatAudioName;
+  final name =
+      muezzin?.name(arabic) ??
+      (slug == duaSlug ? l.duaAudioName : l.salawatAudioName);
   return _Item(
     section: DownloadsSection.adhan,
     id: slug,
@@ -1393,25 +1397,38 @@ _Item _adhanItem(
           icon: const Icon(Icons.download),
         ),
       };
+      final Widget leading = muezzin != null
+          ? MuezzinAvatar(muezzin: muezzin, size: 40)
+          : slug == duaSlug
+          ? ClipOval(
+              child: Image.asset(
+                shaarawyPhotoAsset,
+                width: 40,
+                height: 40,
+                fit: BoxFit.cover,
+              ),
+            )
+          : slug == salawatSlug
+          ? MuezzinAvatar(muezzin: muezzinOf('minshawi'), size: 40)
+          : const SizedBox.square(dimension: 40, child: Icon(Icons.graphic_eq));
       return DownloadRow(
         key: ValueKey('downloads-adhan-$slug'),
-        leading: muezzin == null
-            ? const SizedBox.square(
-                dimension: 40,
-                child: Icon(Icons.graphic_eq),
-              )
-            : MuezzinAvatar(muezzin: muezzin, size: 40),
+        leading: leading,
         title: name,
         status: '$status · ${l.adhanLicense(adhanLicense)}',
         fraction: st.progress,
         done:
             st.phase != AdhanPhase.downloading && st.phase != AdhanPhase.paused,
         actions: [
-          if (muezzin != null && st.phase == AdhanPhase.installed)
+          if (st.phase == AdhanPhase.installed)
             SizedBox(
               width: 48,
               child: Center(
-                child: _AdhanPlayButton(muezzin: muezzin, name: name),
+                child: AdhanPreviewButton(
+                  key: ValueKey('downloads-adhan-play-$slug'),
+                  slug: slug,
+                  name: name,
+                ),
               ),
             ),
           SizedBox(width: 48, child: Center(child: action)),
@@ -1419,54 +1436,6 @@ _Item _adhanItem(
       );
     },
   );
-}
-
-/// The muezzin whose recording the downloads center is playing.
-final _adhanPlaying = ValueNotifier<String?>(null);
-
-/// Play / stop for a downloaded muezzin, as in the adhan library: the
-/// same button stops the adhan while it sounds.
-class _AdhanPlayButton extends ConsumerWidget {
-  const _AdhanPlayButton({required this.muezzin, required this.name});
-
-  final Muezzin muezzin;
-  final String name;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final native = ref.watch(prayerNativeProvider);
-    final adhan = ref.watch(adhanDownloadsProvider);
-    return ListenableBuilder(
-      listenable: Listenable.merge([native.playing, _adhanPlaying]),
-      builder: (context, _) {
-        final playing =
-            native.playing.value && _adhanPlaying.value == muezzin.slug;
-        return IconButton(
-          key: ValueKey('downloads-adhan-play-${muezzin.slug}'),
-          tooltip: playing ? l.adhanStop : l.adhanPreview(name),
-          onPressed: () async {
-            if (playing) {
-              _adhanPlaying.value = null;
-              await native.stop();
-              return;
-            }
-            final file = await adhan.fileOf(muezzin.slug, 'full.m4a');
-            if (native.playing.value) await native.stop();
-            _adhanPlaying.value = muezzin.slug;
-            await native.play(
-              [file.path],
-              title: l.adhanPreview(name),
-              preview: true,
-            );
-          },
-          icon: Icon(
-            playing ? Icons.stop_circle_outlined : Icons.play_circle_outline,
-          ),
-        );
-      },
-    );
-  }
 }
 
 /// The edition being read cannot be deleted: say so, and offer to read

@@ -19,7 +19,6 @@ import '../domain/prayed_ask.dart' show prayedAskLookBack;
 import '../domain/prayer_settings.dart';
 import '../domain/salawat_cues.dart';
 import '../prayer_providers.dart';
-import '../data/m4a_duration.dart';
 import 'prayer_alarms.dart';
 import 'prayed_asks.dart';
 import '../data/prayer_log_repository.dart' show prayerLogRepositoryProvider;
@@ -449,21 +448,8 @@ class PrayerRuntime {
   /// What each of [files] is, with its length: the dua and the salawat by
   /// their file names, the rest the adhan of [slug] (the muezzin the
   /// player resolved).
-  static Future<List<AdhanPart>> adhanParts(
-    List<String> files,
-    String slug,
-  ) async => [
-    for (final f in files)
-      (
-        kind: f.endsWith('dua_shaarawy.m4a')
-            ? AdhanPartKind.dua
-            : f.endsWith('salawat_minshawi.m4a')
-            ? AdhanPartKind.salawat
-            : AdhanPartKind.adhan,
-        slug: slug,
-        length: await m4aDuration(File(f)),
-      ),
-  ];
+  static Future<List<AdhanPart>> adhanParts(List<String> files, String slug) =>
+      adhanPartsOf(files, slug);
 
   void _cancelCueTimers() {
     for (final timer in [..._cueTimers.values, ..._cueAdhanTimers.values]) {

@@ -3186,5 +3186,17 @@
   "sgSettingsPlansCard": "«Plan, map and journey» card on home",
   "sgAdhanAudioTitle": "The adhan audio is not downloaded",
   "sgAdhanAudioBody": "You will hear a short tone instead of the adhan until the muezzin's recording is downloaded.",
-  "sgAdhanAudioAction": "Download"
+  "sgAdhanAudioAction": "Download",
+  "adhanDuaTitle": "The dua after {prayer} prayer",
+  "@adhanDuaTitle": {
+    "placeholders": {
+      "prayer": {
+        "type": "String"
+      }
+    }
+  },
+  "adhanSalawatTitle": "Blessings and peace upon the Messenger of Allah",
+  "adhanVoiceShaarawy": "By Sheikh al-Shaarawy",
+  "adhanVoiceMinshawi": "By Sheikh al-Minshawi",
+  "duaAudioName": "Sheikh al-Shaarawy's dua"
 }

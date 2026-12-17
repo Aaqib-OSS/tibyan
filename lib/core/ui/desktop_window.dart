@@ -8,7 +8,17 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../settings/app_settings.dart' show resolveAppLocale;
 import 'responsive.dart';
+
+/// The full app name in the window title, in the system's language.
+const desktopTitleAr = 'تبيان - القرآن الكريم';
+const desktopTitleEn = 'Tibyan - The Holy Quran';
+
+String desktopWindowTitle({List<Locale>? system}) =>
+    resolveAppLocale(null, device: system).languageCode == 'ar'
+    ? desktopTitleAr
+    : desktopTitleEn;
 
 class DesktopWindow with WindowListener {
   DesktopWindow._(this._prefs);

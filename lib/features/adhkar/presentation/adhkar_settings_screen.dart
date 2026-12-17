@@ -14,6 +14,8 @@ import '../../mushaf/presentation/widgets/illuminated_frame.dart'
     show NumberFormatter;
 import '../../prayer/data/adhan_catalog.dart';
 import '../../prayer/data/adhan_downloads.dart';
+import '../../prayer/presentation/adhan_library_screen.dart';
+import '../../prayer/presentation/adhan_preview_button.dart';
 import '../adhkar_providers.dart';
 import '../domain/adhkar_settings.dart';
 
@@ -352,12 +354,21 @@ class _AudioRow extends StatelessWidget {
         ),
       ),
     };
+    final Widget? play = state.phase == AdhanPhase.installed
+        ? AdhanPreviewButton(
+            key: const ValueKey('salawat-play'),
+            slug: salawatSlug,
+            name: l.salawatAudioName,
+          )
+        : null;
     return ListTile(
       minTileHeight: 56,
-      leading: const Icon(Icons.graphic_eq),
+      leading: MuezzinAvatar(muezzin: muezzinOf('minshawi'), size: 40),
       title: Text(l.salawatAudioName),
       subtitle: Text('$status · ${l.adhanLicense(adhanLicense)}'),
-      trailing: action,
+      trailing: play == null
+          ? action
+          : Row(mainAxisSize: MainAxisSize.min, children: [play, ?action]),
     );
   }
 }

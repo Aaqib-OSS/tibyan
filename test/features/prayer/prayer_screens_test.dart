@@ -460,10 +460,40 @@ void main() {
     expect(voice(), 'بصوت الشيخ محمد رفعت');
     play(const Duration(seconds: 70));
     await tester.pump();
-    expect(voice(), 'الدعاء بعد الأذان — بصوت الشيخ الشعراوي');
+    expect(voice(), 'بصوت الشيخ الشعراوي');
+    expect(find.byKey(const ValueKey('adhan-photo-dua')), findsOneWidget);
     play(const Duration(seconds: 130));
     await tester.pump();
-    expect(voice(), 'الصلاة على النبي — بصوت الشيخ المنشاوي');
+    expect(voice(), 'بصوت الشيخ المنشاوي');
+    expect(find.text('الصلاة والسلام على رسول الله'), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhan-photo-dua')), findsNothing);
+    expect(find.byKey(const ValueKey('adhan-photo-minshawi')), findsOneWidget);
+  });
+
+  testWidgets('Android reports each playing file: the scene follows it', (
+    tester,
+  ) async {
+    final container = await openAdhanScene(tester);
+    final native = container.read(prayerNativeProvider);
+    native.playingPart.value =
+        '/data/user/0/files/adhan-downloads/refaat/short.m4a';
+    await tester.pump();
+    expect(find.text('أذان المغرب'), findsOneWidget);
+    expect(find.text('بصوت الشيخ محمد رفعت'), findsOneWidget);
+    // The dua: its heading, its voice and al-Sha'rawi's photo.
+    native.playingPart.value =
+        '/data/user/0/files/adhan-downloads/extras/dua_shaarawy.m4a';
+    await tester.pump();
+    expect(find.text('دعاء ما بعد صلاة المغرب'), findsOneWidget);
+    expect(find.text('بصوت الشيخ الشعراوي'), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhan-photo-dua')), findsOneWidget);
+    // The salawat: its heading, al-Minshawi's voice and his photo.
+    native.playingPart.value =
+        '/data/user/0/files/adhan-downloads/extras/salawat_minshawi.m4a';
+    await tester.pump();
+    expect(find.text('الصلاة والسلام على رسول الله'), findsOneWidget);
+    expect(find.text('بصوت الشيخ المنشاوي'), findsOneWidget);
+    expect(find.byKey(const ValueKey('adhan-photo-dua')), findsNothing);
   });
 
   testWidgets('the library: every muezzin with its licence; download and '
@@ -776,7 +806,6 @@ class _FakeAlarms implements PrayerAlarms {
   Future<void> testAdhan(
     PrayerSettings s,
     AppLocalizations l, {
-    required Future<void> Function() playInApp,
     PrayerKind? prayer,
     void Function(String location)? showScene,
   }) async => tested = prayer;

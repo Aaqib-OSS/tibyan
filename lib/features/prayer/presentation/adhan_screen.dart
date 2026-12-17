@@ -15,6 +15,7 @@ import '../services/adhan_presenter.dart';
 import '../services/prayer_native.dart';
 import '../services/prayer_runtime.dart';
 import '../../../core/router/app_router.dart' show openOverHome;
+import 'adhan_portrait.dart';
 import 'adhan_scene.dart';
 import 'prayer_times_screen.dart' show prayerTimesLocation;
 import 'prayer_widgets.dart';
@@ -129,8 +130,20 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
     }
   }
 
+  /// The adhan the screen follows is on Android, played by the service
+  /// which reports each file as it starts (its [AdhanPart] changes the
+  /// title, the voice line and the sheikh's photo).
+  void _onPart() {
+    if (mounted) setState(() {});
+  }
+
+  /// The service's current part (Android): read now, as `ref` is not
+  /// usable in dispose.
+  ValueNotifier<String?>? _part;
+
   @override
   void dispose() {
+    _part?.removeListener(_onPart);
     if (!widget.test) AdhanPresenter.instance?.closed(widget.at);
     _limit?.cancel();
     _tick?.cancel();
@@ -147,6 +160,9 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
         setState(() {});
       }
     });
+    _part = ref.read(prayerNativeProvider).playingPart;
+    _part!.addListener(_onPart);
+    unawaited(ref.read(prayerNativeProvider).syncPlayingPart());
     _playing = ref.read(prayerNativeProvider).playing..addListener(_onPlaying);
     _heard = _playing!.value;
     final at = widget.at;
@@ -173,21 +189,49 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
     }
   }
 
+  /// The muezzin this prayer's adhan resolves to (its own, the general
+  /// one, then the default).
+  String _resolvedSlug(PrayerSettings s) =>
+      ref.read(prayerAlarmsProvider).slugFor(s, widget.prayer) ??
+      s.forPrayer(widget.prayer).muezzin;
+
+  /// The part sounding now: on Android the service reports each file of
+  /// its queue; elsewhere the session counts them from their lengths.
+  AdhanPart? _currentPart(PrayerSettings s) {
+    final native = ref.read(prayerNativeProvider);
+    final file = native.playingPart.value;
+    if (file != null) {
+      return (
+        kind: adhanPartKindOf(file),
+        slug: _resolvedSlug(s),
+        length: null,
+      );
+    }
+    return native.session.value?.partAt(DateTime.now());
+  }
+
+  /// The scene's heading: the prayer's adhan, or while the dua or the
+  /// salawat sounds, its own title (the test shows it too).
+  String _title(AppLocalizations l, PrayerSettings s) {
+    final kind = _currentPart(s)?.kind;
+    return switch (kind) {
+      AdhanPartKind.dua => l.adhanDuaTitle(prayerName(l, widget.prayer)),
+      AdhanPartKind.salawat => l.adhanSalawatTitle,
+      _ =>
+        widget.test ? l.adhanTestBody : l.adhanOf(prayerName(l, widget.prayer)),
+    };
+  }
+
   /// Who is heard now: the muezzin the player resolved (this prayer's own,
   /// or the general one, or the default), then the dua or the salawat
   /// while each plays.
   String _voiceLine(AppLocalizations l, PrayerSettings s, bool arabic) {
-    final session = ref.read(prayerNativeProvider).session.value;
-    final part = session?.partAt(DateTime.now());
+    final part = _currentPart(s);
     return switch (part?.kind) {
-      AdhanPartKind.dua => l.adhanNowDua,
-      AdhanPartKind.salawat => l.adhanNowSalawat,
+      AdhanPartKind.dua => l.adhanVoiceShaarawy,
+      AdhanPartKind.salawat => l.adhanVoiceMinshawi,
       _ => l.adhanByMuezzin(
-        muezzinOf(
-          part?.slug ??
-              ref.read(prayerAlarmsProvider).slugFor(s, widget.prayer) ??
-              s.forPrayer(widget.prayer).muezzin,
-        ).name(arabic),
+        muezzinOf(part?.slug ?? _resolvedSlug(s)).name(arabic),
       ),
     };
   }
@@ -242,60 +286,83 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
                     const SizedBox(height: 56),
                     if (!widget.test)
                       Text(l.adhanNowLabel, style: ink.copyWith(fontSize: 18)),
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        widget.test
-                            ? l.adhanTestBody
-                            : l.adhanOf(prayerName(l, widget.prayer)),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: scene.title,
-                          fontSize: 54,
-                          height: 1.2,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    if (!widget.test && at != null && place != null)
-                      Text(
-                        formatPrayerTime(l, at, place),
-                        style: ink.copyWith(
-                          fontSize: 40,
-                          fontWeight: FontWeight.w300,
-                        ),
-                      ),
-                    // The session arrives after the scene opens.
-                    ValueListenableBuilder<AdhanSession?>(
-                      valueListenable: native.session,
-                      builder: (context, _, _) => Text(
-                        key: const ValueKey('adhan-voice'),
-                        _voiceLine(l, s, arabic),
-                        style: ink.copyWith(fontSize: 14),
-                      ),
-                    ),
-                    if (!widget.test && widget.missed != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 14),
-                        child: Text(
-                          l
-                              .adhanMissedEarlier(
-                                prayerName(l, widget.missed!),
-                                widget.missedAt != null && place != null
-                                    ? formatPrayerTime(
-                                        l,
-                                        widget.missedAt!,
-                                        place,
+                    // The part sounding now (the adhan, the dua, the
+                    // salawat) sets the heading, the voice line and the
+                    // sheikh's photo: the session arrives after the scene
+                    // opens, and Android reports each part as it starts.
+                    ListenableBuilder(
+                      listenable: Listenable.merge([
+                        native.session,
+                        native.playingPart,
+                      ]),
+                      builder: (context, _) {
+                        final part = _currentPart(s);
+                        return Column(
+                          children: [
+                            Semantics(
+                              header: true,
+                              child: Text(
+                                _title(l, s),
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: scene.title,
+                                  fontSize: 54,
+                                  height: 1.2,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            if (!widget.test && at != null && place != null)
+                              Text(
+                                formatPrayerTime(l, at, place),
+                                style: ink.copyWith(
+                                  fontSize: 40,
+                                  fontWeight: FontWeight.w300,
+                                ),
+                              ),
+                            Text(
+                              key: const ValueKey('adhan-voice'),
+                              _voiceLine(l, s, arabic),
+                              style: ink.copyWith(fontSize: 14),
+                            ),
+                            if (!widget.test && widget.missed != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 14),
+                                child: Text(
+                                  l
+                                      .adhanMissedEarlier(
+                                        prayerName(l, widget.missed!),
+                                        widget.missedAt != null && place != null
+                                            ? formatPrayerTime(
+                                                l,
+                                                widget.missedAt!,
+                                                place,
+                                              )
+                                            : '',
                                       )
-                                    : '',
-                              )
-                              .replaceAll(' ()', ''),
-                          key: const ValueKey('adhan-missed'),
-                          textAlign: TextAlign.center,
-                          style: ink.copyWith(fontSize: 13),
-                        ),
-                      ),
-                    const SizedBox(height: 240),
+                                      .replaceAll(' ()', ''),
+                                  key: const ValueKey('adhan-missed'),
+                                  textAlign: TextAlign.center,
+                                  style: ink.copyWith(fontSize: 13),
+                                ),
+                              ),
+                            // The sheikh sounding now (the muezzin,
+                            // al-Sha'rawi for the dua, al-Minshawi for the
+                            // salawat), above the buttons.
+                            SizedBox(
+                              height: 186,
+                              child: Center(
+                                child: AdhanPortrait(
+                                  key: const ValueKey('adhan-portrait'),
+                                  kind: part?.kind ?? AdhanPartKind.adhan,
+                                  adhanSlug: _resolvedSlug(s),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
                     ValueListenableBuilder<bool>(
                       valueListenable: native.playing,
                       builder: (context, playing, _) => FilledButton(

@@ -13788,6 +13788,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حمِّل'**
   String get sgAdhanAudioAction;
+
+  /// No description provided for @adhanDuaTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعاء ما بعد صلاة {prayer}'**
+  String adhanDuaTitle(String prayer);
+
+  /// No description provided for @adhanSalawatTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة والسلام على رسول الله'**
+  String get adhanSalawatTitle;
+
+  /// No description provided for @adhanVoiceShaarawy.
+  ///
+  /// In ar, this message translates to:
+  /// **'بصوت الشيخ الشعراوي'**
+  String get adhanVoiceShaarawy;
+
+  /// No description provided for @adhanVoiceMinshawi.
+  ///
+  /// In ar, this message translates to:
+  /// **'بصوت الشيخ المنشاوي'**
+  String get adhanVoiceMinshawi;
+
+  /// No description provided for @duaAudioName.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعاء الشيخ الشعراوي'**
+  String get duaAudioName;
 }
 
 class _AppLocalizationsDelegate

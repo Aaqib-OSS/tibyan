@@ -36,6 +36,16 @@ class MuezzinAvatar extends ConsumerWidget {
       muezzin.name(arabic).characters.first,
       style: TextStyle(color: t.goldText, fontWeight: FontWeight.w700),
     );
+    final bundled = muezzinPhotoAsset(muezzin.slug);
+    Widget fallback({Key? key}) => bundled == null
+        ? Center(child: letter)
+        : Image.asset(
+            bundled,
+            key: key,
+            fit: BoxFit.cover,
+            cacheWidth: (size * 3).round(),
+            errorBuilder: (_, _, _) => Center(child: letter),
+          );
     return SizedBox.square(
       dimension: size,
       child: ClipOval(
@@ -46,13 +56,13 @@ class MuezzinAvatar extends ConsumerWidget {
             builder: (context, _, _) => FutureBuilder<File?>(
               future: adhan.photoOf(muezzin.slug),
               builder: (context, snap) => snap.data == null
-                  ? Center(child: letter)
+                  ? fallback(key: ValueKey('muezzin-photo-${muezzin.slug}'))
                   : Image.file(
                       snap.data!,
                       key: ValueKey('muezzin-photo-${muezzin.slug}'),
                       fit: BoxFit.cover,
                       cacheWidth: (size * 3).round(),
-                      errorBuilder: (_, _, _) => Center(child: letter),
+                      errorBuilder: (_, _, _) => fallback(),
                     ),
             ),
           ),

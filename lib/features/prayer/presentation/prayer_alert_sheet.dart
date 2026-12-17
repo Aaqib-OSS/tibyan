@@ -13,9 +13,9 @@ import '../data/adhan_catalog.dart';
 import '../data/adhan_downloads.dart';
 import '../domain/prayer_calc.dart';
 import '../domain/prayer_settings.dart';
+import '../services/prayer_runtime.dart';
 import '../prayer_providers.dart';
 import '../services/prayer_alarms.dart';
-import '../services/prayer_runtime.dart';
 import 'adhan_library_screen.dart' show MuezzinAvatar;
 import 'prayer_widgets.dart';
 
@@ -346,8 +346,6 @@ class PrayerAlertSheet extends ConsumerWidget {
                               showScene: router == null
                                   ? null
                                   : (loc) => unawaited(router.push(loc)),
-                              playInApp: () async =>
-                                  PrayerRuntime.instance?.playAdhan(prayer),
                             );
                             messenger?.showSnackBar(
                               appToast(content: Text(l.adhanTestScheduled)),
