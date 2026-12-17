@@ -110,6 +110,47 @@ void main() {
       .evaluate()
       .isNotEmpty;
 
+  testWidgets('page actions use three columns or wrap to fit the viewport', (
+    tester,
+  ) async {
+    await open(tester, const Size(1440, 900), 50);
+    if (!chromeShown()) {
+      await tester.tapAt(const Offset(720, 4));
+      await settle(tester);
+    }
+
+    final actions = find.byKey(const ValueKey('mushaf-page-actions'));
+    Finder inside(Finder finder) =>
+        find.descendant(of: actions, matching: finder);
+    final jump = find.ancestor(
+      of: inside(find.text('انتقال إلى صفحة')),
+      matching: find.byWidgetPredicate((widget) => widget is FilledButton),
+    );
+    final modes = inside(find.byIcon(Icons.headphones_outlined));
+    final views = inside(find.byIcon(Icons.screen_rotation_outlined));
+
+    for (final size in [const Size(1440, 900), const Size(740, 360)]) {
+      tester.view.physicalSize = size;
+      await tester.pump();
+      final bar = tester.getRect(actions);
+      final center = tester.getCenter(jump);
+      expect(center.dx, closeTo(bar.center.dx, 1));
+      expect(tester.getCenter(modes).dx, greaterThan(center.dx));
+      expect(tester.getCenter(views).dx, lessThan(center.dx));
+      expect(tester.takeException(), isNull);
+    }
+
+    tester.view.physicalSize = const Size(320, 640);
+    await tester.pump();
+    expect(inside(find.byTooltip('انتقال إلى صفحة')), findsOneWidget);
+    final autoScroll = inside(find.byIcon(Icons.keyboard_double_arrow_down));
+    expect(
+      tester.getCenter(modes).dy,
+      lessThan(tester.getCenter(autoScroll).dy),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   // Phones held sideways, tallest to shortest.
   const sizes = [Size(915, 412), Size(844, 390), Size(740, 360)];
   const looks = {
