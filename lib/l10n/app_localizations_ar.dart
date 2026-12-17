@@ -7265,6 +7265,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get desktopTaskbarMac => 'شريط Dock';
 
   @override
+  String get backgroundExitTitle => 'إبقاء تبيان في الخلفية؟';
+
+  @override
+  String get backgroundExitBody =>
+      'يمكنك الرجوع إلى الشاشة الرئيسية للجهاز وإبقاء تبيان في الخلفية.';
+
+  @override
+  String get backgroundExitRemember => 'تذكّر اختياري دائمًا';
+
+  @override
+  String get backgroundExitReset => 'إعادة ضبط اختيار الإبقاء في الخلفية';
+
+  @override
   String get desktopRememberChoice => 'تذكّر اختياري';
 
   @override

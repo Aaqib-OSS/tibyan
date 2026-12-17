@@ -35,6 +35,7 @@ import '../prayer/prayer_providers.dart';
 import '../prayer/services/prayer_desktop.dart';
 import '../prayer/services/prayer_runtime.dart' show prayerDesktopProvider;
 import '../../core/ui/app_toast.dart';
+import 'background_exit_choice.dart';
 
 /// What closing the window does.
 enum CloseAction {
@@ -251,7 +252,10 @@ class DesktopBackgroundRuntime {
           }
           return;
         }
-        final answer = await _askWith((context) => const DesktopCloseDialog());
+        final answer = await _askWith<DesktopCloseAnswer>(
+          (_) => const DesktopCloseDialog(),
+          withoutContext: (action: CloseAction.quit, remember: false),
+        );
         // Dismissed: the window stays open.
         if (answer == null) return;
         if (answer.remember) {
@@ -272,35 +276,40 @@ class DesktopBackgroundRuntime {
     if (PrayerDesktop.quitting || _asking || !_alertsActive) {
       return AppExitResponse.exit;
     }
-    // From the menu bar the window may be hidden: the question needs it.
-    if (!await windowManager.isVisible()) await _desktop.showWindow();
-    final answer = await _askWith((context) => const DesktopQuitDialog());
-    switch (answer?.action) {
-      case CloseAction.quit:
-        return AppExitResponse.exit;
-      case CloseAction.background:
-        await _toTray();
-        return AppExitResponse.cancel;
-      default:
-        return AppExitResponse.cancel;
+    var keep = _c.read(backgroundExitChoiceProvider);
+    if (keep == null) {
+      // From the menu bar the window may be hidden.
+      if (!await windowManager.isVisible()) await _desktop.showWindow();
+      final answer = await _askWith<({bool keep, bool remember})>(
+        (_) => const DesktopQuitDialog(),
+        withoutContext: (keep: false, remember: false),
+      );
+      if (answer == null) return AppExitResponse.cancel;
+      keep = answer.keep;
+      if (answer.remember) {
+        await _c.read(backgroundExitChoiceProvider.notifier).remember(keep);
+      }
     }
+    if (!keep) return AppExitResponse.exit;
+    await _toTray();
+    return AppExitResponse.cancel;
   }
 
-  Future<DesktopCloseAnswer?> _askWith(WidgetBuilder dialog) async {
+  Future<T?> _askWith<T>(
+    WidgetBuilder dialog, {
+    required T withoutContext,
+  }) async {
     final context = _c
         .read(appRouterProvider)
         .routerDelegate
         .navigatorKey
         .currentContext;
     if (context == null || !context.mounted) {
-      return (action: CloseAction.quit, remember: false);
+      return withoutContext;
     }
     _asking = true;
     try {
-      return await showDialog<DesktopCloseAnswer>(
-        context: context,
-        builder: dialog,
-      );
+      return await showDialog<T>(context: context, builder: dialog);
     } finally {
       _asking = false;
     }
@@ -371,27 +380,10 @@ class DesktopQuitDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    void answer(CloseAction a) => Navigator.pop<DesktopCloseAnswer>(context, (
-      action: a,
-      remember: false,
-    ));
-    return AlertDialog(
-      key: const ValueKey('desktop-quit-ask'),
-      title: Text(l.desktopQuitAskTitle),
-      content: Text(l.desktopQuitAskBody(desktopTrayPlace(l))),
-      actions: [
-        TextButton(
-          key: const ValueKey('desktop-quit-quit'),
-          onPressed: () => answer(CloseAction.quit),
-          child: Text(l.prayerTrayQuit),
-        ),
-        FilledButton(
-          key: const ValueKey('desktop-quit-keep'),
-          autofocus: true,
-          onPressed: () => answer(CloseAction.background),
-          child: Text(l.desktopCloseKeep),
-        ),
-      ],
+    return RememberBackgroundChoice(
+      title: l.desktopQuitAskTitle,
+      body: l.desktopQuitAskBody(desktopTrayPlace(l)),
+      otherAction: l.prayerTrayQuit,
     );
   }
 }
