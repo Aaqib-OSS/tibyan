@@ -64,10 +64,65 @@ class AdhkarItem {
 /// الترغيب»), so it is left out, as in the misbaha.
 const excludedAdhkarOrders = {29};
 
-List<AdhkarItem> parseAdhkar(String json) => [
-  for (final e in jsonDecode(json) as List)
-    AdhkarItem.fromJson(e as Map<String, dynamic>),
-]..sort((a, b) => a.order.compareTo(b.order));
+// The source files are kept verbatim. Apply reviewed attributions and
+// separate the two tahleel reports for display and independent progress.
+Iterable<Map<String, dynamic>> _reviewedEntry(
+  Map<String, dynamic> entry,
+  bool ar,
+) sync* {
+  switch (entry['order']) {
+    case 21:
+      yield {
+        ...entry,
+        'source': ar
+            ? 'مسند أحمد ١٨٩٦٩، وفيه التصريح بالثلاث. وأصل الذكر في سنن أبي داود ٥٠٧٢ دون ذكر عدد.'
+            : 'Musnad Ahmad 18969 specifies three repetitions. Sunan Abi Dawud 5072 gives the remembrance without a count.',
+      };
+    case 28:
+      yield {
+        ...entry,
+        'count_description': ar ? 'عشر مرات' : 'Ten times',
+        'fadl': ar
+            ? 'ورد في فضل تكراره عشر مرات ما يعادل عتق أربعة من ولد إسماعيل.'
+            : 'The report compares saying it ten times to freeing four descendants of Isma’il.',
+        'source': ar
+            ? 'صحيح مسلم ٢٦٩٣، عن أبي أيوب الأنصاري.'
+            : 'Sahih Muslim 2693, narrated by Abu Ayyub al-Ansari.',
+      };
+      // 28 keeps its saved progress. The new card has a separate ID.
+      yield {
+        ...entry,
+        'order': 35,
+        'count': 1,
+        'count_description': ar
+            ? 'مرة صباحًا ومرة مساءً'
+            : 'Once in the morning or evening',
+        'fadl': ar
+            ? 'ورد في فضل قوله صباحًا الحفظ من الشيطان حتى المساء، وفي قوله مساءً مثل ذلك حتى الصباح.'
+            : 'The report mentions protection from Satan until evening when said in the morning, and until morning when said in the evening.',
+        'source': ar
+            ? 'سنن أبي داود ٥٠٧٧، عن أبي عيّاش.'
+            : 'Sunan Abi Dawud 5077, narrated by Abu Ayyash.',
+      };
+    default:
+      yield entry;
+  }
+}
+
+List<AdhkarItem> parseAdhkar(String json, {String? displayLanguage}) {
+  final entries = (jsonDecode(json) as List).cast<Map<String, dynamic>>()
+    ..sort((a, b) => (a['order'] as num).compareTo(b['order'] as num));
+  return [
+    for (final entry in entries)
+      if (displayLanguage == null)
+        AdhkarItem.fromJson(entry)
+      else
+        ..._reviewedEntry(
+          entry,
+          displayLanguage == 'ar',
+        ).map(AdhkarItem.fromJson),
+  ];
+}
 
 /// The items of [time] for the interface language: Arabic from `ar.json`;
 /// English from `en.json` (the same Arabic text with its published
@@ -79,6 +134,7 @@ Future<List<AdhkarItem>> loadAdhkar(
   final file = languageCode == 'ar' ? 'ar' : 'en';
   final all = parseAdhkar(
     await rootBundle.loadString('assets/adhkar/$file.json'),
+    displayLanguage: languageCode,
   );
   return [
     for (final a in all)

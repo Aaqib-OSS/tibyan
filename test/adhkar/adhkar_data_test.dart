@@ -55,6 +55,29 @@ void main() {
         contains('وَشَرِّ مَا بَعْدَهَا'),
       );
     });
+
+    test('reviewed tahleel reports have distinct targets and citations', () {
+      for (final language in ['ar', 'en']) {
+        final items = parseAdhkar(
+          File('assets/adhkar/$language.json').readAsStringSync(),
+          displayLanguage: language,
+        );
+        final index = items.indexWhere((item) => item.order == 28);
+        final ten = items[index];
+        final once = items[index + 1];
+        expect([ten.count, once.count], [10, 1]);
+        expect([ten.order, once.order], [28, 35]);
+        expect(ten.content, once.content);
+        expect(ten.source, contains(language == 'ar' ? '٢٦٩٣' : '2693'));
+        expect(once.source, contains(language == 'ar' ? '٥٠٧٧' : '5077'));
+        expect(once.isFor(AdhkarTime.morning), isTrue);
+        expect(once.isFor(AdhkarTime.evening), isTrue);
+        final pleased = items.singleWhere((item) => item.order == 21);
+        expect(pleased.count, 3);
+        expect(pleased.source, contains(language == 'ar' ? '٥٠٧٢' : '5072'));
+        expect(pleased.source, contains(language == 'ar' ? '١٨٩٦٩' : '18969'));
+      }
+    });
   });
 
   group('settings and salawat plan', () {
@@ -194,7 +217,7 @@ void main() {
     ) async {
       final c = await pump(tester, const AdhkarScreen());
       expect(find.byKey(const ValueKey('adhkar-item-1')), findsOneWidget);
-      expect(find.textContaining('من ٢٥'), findsOneWidget);
+      expect(find.textContaining('من ٢٦'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey('adhkar-item-31')),
         400,
