@@ -29,6 +29,7 @@ import '../tasbih/presentation/tasbih_screen.dart'
 import '../tasbih/presentation/tasbih_settings_tiles.dart';
 import '../khatma/services/home_widget_sync.dart' show homeWidgetsSupported;
 import 'desktop_background.dart';
+import 'background_exit_choice.dart';
 import 'home_widgets_card.dart';
 import '../../core/ui/responsive.dart' show isDesktopPlatform;
 import 'settings_widgets.dart';
@@ -210,6 +211,14 @@ final Map<SettingsSection, List<SettingsGroup>> settingsCatalog = {
         keywords: 'ودجت ودجات أداة أدوات الشاشة الرئيسية آية اليوم widget widgets home screen verse of the day',
       ),
     ], shown: homeWidgetsSupported),
+    SettingsGroup(Icons.exit_to_app, (l) => l.backgroundExitTitle, [
+      SettingEntry(
+        'resetBackgroundExitChoice',
+        (l) => l.backgroundExitReset,
+        (c, r) => const ResetBackgroundExitChoiceTile(),
+        keywords: 'إعادة ضبط تذكر اختياري الخلفية خروج reset remember background exit',
+      ),
+    ], shown: supportsBackgroundExitChoice),
     SettingsGroup(Icons.computer_outlined, (l) => l.settingsGroupDesktop, [
       SettingEntry(
         'desktopBackground',

@@ -7181,6 +7181,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get desktopTaskbarMac => 'Dock';
 
   @override
+  String get backgroundExitTitle => 'Keep Tibyan in the background?';
+
+  @override
+  String get backgroundExitBody =>
+      'You can return to your device’s home screen and keep Tibyan in the background.';
+
+  @override
+  String get backgroundExitRemember => 'Always remember my choice';
+
+  @override
+  String get backgroundExitReset => 'Reset the saved background choice';
+
+  @override
   String get desktopRememberChoice => 'Remember my choice';
 
   @override

@@ -107,6 +107,7 @@ class AdhkarSettingsScreen extends ConsumerWidget {
           toggle: (v) => s.copyWith(morningOn: v),
           setAt: (m) => s.copyWith(morningAt: m),
         ),
+        const SizedBox(height: 12),
         reminder(
           key: 'evening',
           title: l.adhkarEveningReminder,

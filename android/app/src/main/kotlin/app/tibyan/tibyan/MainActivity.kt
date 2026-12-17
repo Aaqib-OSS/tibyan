@@ -79,6 +79,10 @@ class MainActivity : AudioServiceActivity() {
                         result.success(Build.MANUFACTURER ?: "")
                         return@setMethodCallHandler
                     }
+                    "moveTaskToBackground" -> {
+                        result.success(moveTaskToBack(true))
+                        return@setMethodCallHandler
+                    }
                     "openAppSettings" -> {
                         result.success(SettingsLinks.open(this, SettingsLinks.Link.APP))
                         return@setMethodCallHandler

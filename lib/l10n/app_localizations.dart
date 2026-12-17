@@ -12043,6 +12043,30 @@ abstract class AppLocalizations {
   /// **'شريط Dock'**
   String get desktopTaskbarMac;
 
+  /// No description provided for @backgroundExitTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إبقاء تبيان في الخلفية؟'**
+  String get backgroundExitTitle;
+
+  /// No description provided for @backgroundExitBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك الرجوع إلى الشاشة الرئيسية للجهاز وإبقاء تبيان في الخلفية.'**
+  String get backgroundExitBody;
+
+  /// No description provided for @backgroundExitRemember.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكّر اختياري دائمًا'**
+  String get backgroundExitRemember;
+
+  /// No description provided for @backgroundExitReset.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة ضبط اختيار الإبقاء في الخلفية'**
+  String get backgroundExitReset;
+
   /// No description provided for @desktopRememberChoice.
   ///
   /// In ar, this message translates to:
