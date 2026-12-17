@@ -9,9 +9,10 @@ import '../../../core/ui/on_screen.dart';
 /// [FollowMark] on the page asks it to scroll there, unless the reader
 /// scrolled by hand a moment ago.
 class FitWidthScroll extends StatefulWidget {
-  const FitWidthScroll({super.key, required this.child});
+  const FitWidthScroll({super.key, required this.child, this.zoomed = false});
 
   final Widget child;
+  final bool zoomed;
 
   /// How long a scroll by hand holds the following back.
   static const userHold = Duration(seconds: 4);
@@ -34,9 +35,22 @@ class FitWidthScrollState extends State<FitWidthScroll> {
     super.dispose();
   }
 
+  /// Continues a zoomed drag through the part of the page below the viewport.
+  void panBy(double delta) {
+    if (delta == 0 || !_controller.hasClients) return;
+    final position = _controller.position;
+    final target = (position.pixels + delta).clamp(
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    if (target == position.pixels) return;
+    _userScrolled = now();
+    _controller.jumpTo(target);
+  }
+
   /// Scrolls so [box] (on the page) is in view, if it is not already.
   void reveal(RenderObject box) {
-    if (!_controller.hasClients || !box.attached) return;
+    if (widget.zoomed || !_controller.hasClients || !box.attached) return;
     final held = _userScrolled;
     if (held != null && now().difference(held) < FitWidthScroll.userHold) {
       return;
@@ -82,6 +96,9 @@ class FitWidthScrollState extends State<FitWidthScroll> {
           state: this,
           child: SingleChildScrollView(
             controller: _controller,
+            physics: widget.zoomed
+                ? const NeverScrollableScrollPhysics()
+                : null,
             child: widget.child,
           ),
         ),

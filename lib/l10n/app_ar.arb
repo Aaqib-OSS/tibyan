@@ -1396,6 +1396,7 @@
   "mapPages": "الصفحات",
   "mapSurahs": "السور",
   "mapZoomIn": "تكبير",
+  "mushafResetZoom": "إرجاع الصفحة إلى حجمها الأصلي",
   "mapZoomOut": "تصغير",
   "mapCell": "{name}: {strength}",
   "@mapCell": {

@@ -921,6 +921,7 @@
   "mapPages": "Pages",
   "mapSurahs": "Surahs",
   "mapZoomIn": "Zoom in",
+  "mushafResetZoom": "Reset page zoom",
   "mapZoomOut": "Zoom out",
   "mapCell": "{name}: {strength}",
   "tajweedColors": "Tajweed colours",

@@ -1,0 +1,189 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tibyan/features/mushaf/presentation/widgets/page_zoom.dart';
+import 'package:tibyan/l10n/app_localizations.dart';
+
+void main() {
+  const verse = Key('verse');
+  const highlight = Key('highlight');
+
+  Widget reader(
+    TargetPlatform platform,
+    ValueChanged<Offset> onVerseTap, {
+    PageController? controller,
+  }) => MaterialApp(
+    theme: ThemeData(platform: platform),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(
+      body: _Pager(
+        controller: controller,
+        child: Stack(
+          children: [
+            Positioned(
+              left: 260,
+              top: 200,
+              child: GestureDetector(
+                key: verse,
+                onTapUp: (details) => onVerseTap(details.localPosition),
+                child: const SizedBox(
+                  width: 80,
+                  height: 40,
+                  child: ColoredBox(key: highlight, color: Colors.amber),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  testWidgets('pinch moves the highlight and verse hit target together', (
+    tester,
+  ) async {
+    final taps = <Offset>[];
+    final controller = PageController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      reader(TargetPlatform.android, taps.add, controller: controller),
+    );
+    final original = tester.getRect(find.byKey(highlight));
+    await tester.tap(find.byKey(verse));
+    expect(taps.single, const Offset(40, 20));
+
+    final first = await tester.startGesture(const Offset(245, 220));
+    final second = await tester.startGesture(const Offset(355, 220));
+    await first.moveBy(const Offset(-55, 0));
+    await second.moveBy(const Offset(55, 0));
+    await first.up();
+    await second.up();
+    await tester.pumpAndSettle();
+
+    final zoomed = tester.getRect(find.byKey(highlight));
+    expect(zoomed.width, closeTo(original.width * 2, 0.01));
+    expect(controller.page, 0);
+    expect(taps, hasLength(1));
+    await tester.tapAt(zoomed.center);
+    expect(taps.last.dx, closeTo(40, 0.01));
+    expect(taps.last.dy, closeTo(20, 0.01));
+
+    await tester.dragFrom(zoomed.center, const Offset(80, 0));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byKey(highlight)).left,
+      greaterThan(zoomed.left),
+    );
+    expect(controller.page, 0);
+
+    await tester.tap(find.byTooltip('Reset page zoom'));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(highlight)), original);
+
+    await tester.drag(find.byType(MushafPageZoom), const Offset(-550, 0));
+    await tester.pumpAndSettle();
+    expect(controller.page, 1);
+  });
+
+  testWidgets('zoomed landscape drag reaches below the original viewport', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.android),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: MushafPageZoom(
+            fitWidthHeight: 1400,
+            resetToken: 0,
+            onZoomChanged: (_) {},
+            child: const Stack(
+              children: [
+                Positioned(
+                  left: 390,
+                  top: 950,
+                  child: SizedBox(key: verse, width: 20, height: 20),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final first = await tester.startGesture(const Offset(350, 250));
+    final second = await tester.startGesture(const Offset(450, 250));
+    await first.moveBy(const Offset(-50, 0));
+    await second.moveBy(const Offset(50, 0));
+    await first.up();
+    await second.up();
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < 3; i++) {
+      await tester.dragFrom(const Offset(400, 530), const Offset(0, -450));
+      await tester.pumpAndSettle();
+    }
+    expect(tester.getCenter(find.byKey(verse)).dy, inInclusiveRange(0, 600));
+  });
+
+  testWidgets('desktop buttons zoom and paging clears the zoom', (
+    tester,
+  ) async {
+    final controller = PageController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      reader(TargetPlatform.macOS, (_) {}, controller: controller),
+    );
+    final original = tester.getRect(find.byKey(highlight));
+    await tester.tap(find.byTooltip('Zoom in'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.byKey(highlight)).width,
+      greaterThan(original.width),
+    );
+    await tester.tap(find.byTooltip('Zoom out'));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(highlight)), original);
+
+    await tester.tap(find.byTooltip('Zoom in'));
+    await tester.pumpAndSettle();
+    controller.jumpToPage(1);
+    await tester.pumpAndSettle();
+    controller.jumpToPage(0);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(highlight)), original);
+  });
+}
+
+class _Pager extends StatefulWidget {
+  const _Pager({this.controller, required this.child});
+
+  final PageController? controller;
+  final Widget child;
+
+  @override
+  State<_Pager> createState() => _PagerState();
+}
+
+class _PagerState extends State<_Pager> {
+  bool _zoomed = false;
+  int _reset = 0;
+
+  @override
+  Widget build(BuildContext context) => PageView(
+    controller: widget.controller,
+    physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
+    onPageChanged: (_) => setState(() {
+      _zoomed = false;
+      _reset++;
+    }),
+    children: [
+      MushafPageZoom(
+        resetToken: _reset,
+        onZoomChanged: (zoomed) => setState(() => _zoomed = zoomed),
+        child: widget.child,
+      ),
+      const SizedBox(),
+    ],
+  );
+}

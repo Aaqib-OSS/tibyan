@@ -3248,6 +3248,12 @@ abstract class AppLocalizations {
   /// **'تكبير'**
   String get mapZoomIn;
 
+  /// No description provided for @mushafResetZoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرجاع الصفحة إلى حجمها الأصلي'**
+  String get mushafResetZoom;
+
   /// No description provided for @mapZoomOut.
   ///
   /// In ar, this message translates to:

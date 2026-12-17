@@ -1934,6 +1934,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapZoomIn => 'Zoom in';
 
   @override
+  String get mushafResetZoom => 'Reset page zoom';
+
+  @override
   String get mapZoomOut => 'Zoom out';
 
   @override

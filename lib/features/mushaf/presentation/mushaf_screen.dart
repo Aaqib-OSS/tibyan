@@ -85,6 +85,7 @@ import 'download_screen.dart';
 import '../../../core/ui/responsive.dart';
 import 'page_spreads.dart';
 import 'widgets/page_turn_effect.dart';
+import 'widgets/page_zoom.dart';
 import 'widgets/art_frame.dart';
 import 'widgets/fasil_bookmarks.dart';
 import 'widgets/fasil_sheet.dart';
@@ -93,7 +94,6 @@ import 'widgets/illuminated_frame.dart';
 import 'widgets/mushaf_page.dart';
 import 'widgets/ornate_pages.dart';
 import 'widgets/old_mushaf_page.dart';
-import 'fit_width_scroll.dart';
 import 'study_preview.dart';
 import 'mushaf_page_recitation.dart';
 import 'widgets/page_interaction.dart';
@@ -961,11 +961,43 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
   /// The page the pager crossed to mid-turn, shown once it comes to rest.
   int? _pendingIndex;
 
+  int? _zoomedIndex;
+  PageController? _zoomedController;
+  int _zoomReset = 0;
+
+  bool get _isPageZoomed =>
+      _zoomedIndex != null && identical(_zoomedController, _controller);
+
+  Widget _zoomablePage(
+    int index,
+    Widget child, {
+    bool spread = false,
+    double? fitWidthHeight,
+    PageStorageKey<String>? fitWidthStorageKey,
+  }) => MushafPageZoom(
+    resetToken: (_controller, _zoomReset),
+    spread: spread,
+    fitWidthHeight: fitWidthHeight,
+    fitWidthStorageKey: fitWidthStorageKey,
+    onZoomChanged: (zoomed) => setState(() {
+      _zoomedIndex = zoomed ? index : null;
+      _zoomedController = zoomed ? _controller : null;
+    }),
+    child: child,
+  );
+
   /// The pager turned to [index] (a page, or a spread). The pager reports
   /// this half way through the turn; the page's state, overlays and saved
   /// position wait for the turn to finish, so the animation keeps the
   /// frame budget.
   Future<void> _onPageChanged(int index) async {
+    if (_isPageZoomed && _zoomedIndex != index) {
+      setState(() {
+        _zoomedIndex = null;
+        _zoomedController = null;
+        _zoomReset++;
+      });
+    }
     // The khatm dua after the last page: the reading place stays on the
     // last page.
     if (index >= _spreads.count) {
@@ -1840,6 +1872,10 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
                                                                             ),
                                                                             controller:
                                                                                 _controller,
+                                                                            physics:
+                                                                                _isPageZoomed
+                                                                                ? const NeverScrollableScrollPhysics()
+                                                                                : null,
                                                                             // One more index after the last page: the khatm dua.
                                                                             itemCount:
                                                                                 _spreads.count +
@@ -1866,27 +1902,29 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
                                                                                 if (pages.length == 1) {
                                                                                   final one = pageOf(pages.single);
                                                                                   final fit = fitWidthHeight(box.biggest, largeDevice: context.isLargeDevice, fit: settings.landscapeFit);
-                                                                                  if (fit == null) {
-                                                                                    return one;
-                                                                                  }
-                                                                                  // A phone held sideways: the page
-                                                                                  // as wide as the screen, read by
-                                                                                  // scrolling down.
-                                                                                  return FitWidthScroll(
-                                                                                    key: PageStorageKey('fit-width-${pages.single}'),
-                                                                                    child: SizedBox(height: fit, child: one),
+                                                                                  // In landscape fit-width mode, the page
+                                                                                  // continues below the viewport.
+                                                                                  return _zoomablePage(
+                                                                                    i,
+                                                                                    one,
+                                                                                    fitWidthHeight: fit,
+                                                                                    fitWidthStorageKey: PageStorageKey('fit-width-${pages.single}'),
                                                                                   );
                                                                                 }
                                                                                 // Right page first: the mushaf opens
                                                                                 // from the right.
-                                                                                return FasilSpineLayer(
-                                                                                  right: fawasilOn(pages.first),
-                                                                                  left: fawasilOn(pages.last),
-                                                                                  look: fasilLook,
-                                                                                  onLongPress: _fasilActions,
-                                                                                  child: Row(
-                                                                                    textDirection: TextDirection.rtl,
-                                                                                    children: [for (final pg in pages) Expanded(child: pageOf(pg, bookmarks: false))],
+                                                                                return _zoomablePage(
+                                                                                  i,
+                                                                                  spread: true,
+                                                                                  FasilSpineLayer(
+                                                                                    right: fawasilOn(pages.first),
+                                                                                    left: fawasilOn(pages.last),
+                                                                                    look: fasilLook,
+                                                                                    onLongPress: _fasilActions,
+                                                                                    child: Row(
+                                                                                      textDirection: TextDirection.rtl,
+                                                                                      children: [for (final pg in pages) Expanded(child: pageOf(pg, bookmarks: false))],
+                                                                                    ),
                                                                                   ),
                                                                                 );
                                                                               }(),
@@ -2596,6 +2634,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
   /// The mouse wheel turns the page: down or right is forward. A trackpad
   /// swipe comes as a drag instead (see the page view's scroll behaviour).
   void _onWheel(PointerSignalEvent e) {
+    if (_isPageZoomed) return;
     if (e is! PointerScrollEvent || e.kind == PointerDeviceKind.trackpad) {
       return;
     }
