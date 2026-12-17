@@ -1975,6 +1975,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mapZoomIn => 'تكبير';
 
   @override
+  String get mushafResetZoom => 'إرجاع الصفحة إلى حجمها الأصلي';
+
+  @override
   String get mapZoomOut => 'تصغير';
 
   @override
