@@ -341,7 +341,7 @@ final class PrayerChannel: NSObject, CLLocationManagerDelegate {
 
   /// In-app only: the player's own volume (alerts follow the system's).
   private func play(_ files: [String], volume: Float) {
-    stop()
+    stop(report: false)
     let items = files.compactMap { f -> AVPlayerItem? in
       let url = f.hasPrefix("http") ? URL(string: f) : URL(fileURLWithPath: f)
       return url.map { AVPlayerItem(url: $0) }
@@ -357,13 +357,13 @@ final class PrayerChannel: NSObject, CLLocationManagerDelegate {
     channel.invokeMethod("playing", arguments: true)
   }
 
-  private func stop() {
+  private func stop(report: Bool = true) {
     if let o = endObserver { NotificationCenter.default.removeObserver(o) }
     endObserver = nil
     if player != nil {
       player?.pause()
       player = nil
-      channel.invokeMethod("playing", arguments: false)
+      if report { channel.invokeMethod("playing", arguments: false) }
     }
   }
 

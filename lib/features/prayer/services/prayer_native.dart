@@ -23,6 +23,7 @@ class NativeAdhan {
     this.playLabel,
     DateTime? prayerAt,
     this.shortFiles = const [],
+    this.salawatCueFor,
     this.inUse = 'notify',
     this.quiet = false,
   }) : prayerAt = prayerAt ?? at;
@@ -35,6 +36,9 @@ class NativeAdhan {
 
   /// The short cut («حي على الصلاة»), for the phone in use.
   final List<String> shortFiles;
+
+  /// Pairs a before-adhan recording with the adhan it belongs to.
+  final DateTime? salawatCueFor;
 
   /// [InUseAdhan]'s name.
   final String inUse;
@@ -71,6 +75,7 @@ class NativeAdhan {
     'shortFiles': shortFiles,
     'inUse': inUse,
     'quiet': quiet,
+    'salawatCueFor': salawatCueFor?.millisecondsSinceEpoch,
   };
 }
 

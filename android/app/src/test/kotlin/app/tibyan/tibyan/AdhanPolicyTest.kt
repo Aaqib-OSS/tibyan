@@ -8,6 +8,17 @@ import org.junit.Test
 
 class AdhanPolicyTest {
     @Test
+    fun completedBeforeCueOmitsOnlySalawatFromTheQueue() {
+        val adhan = "/adhan/short.m4a"
+        val salawat = "/extras/salawat_minshawi.m4a"
+        val dua = "/extras/dua_shaarawy.m4a"
+        for (queue in listOf(listOf(adhan, dua, salawat), listOf(adhan, salawat, dua))) {
+            assertEquals(listOf(adhan, dua), AdhanPolicy.withoutPlayedSalawat(queue, true))
+            assertEquals(queue, AdhanPolicy.withoutPlayedSalawat(queue, false))
+        }
+    }
+
+    @Test
     fun aCallAlwaysGetsASilentNotice() {
         for (choice in listOf("notify", "short", "full", null)) {
             assertEquals(Playback.SILENT_NOTICE, AdhanPolicy.decide(true, true, choice))

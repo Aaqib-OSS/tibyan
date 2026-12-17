@@ -5,10 +5,8 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -20,6 +18,7 @@ import android.media.session.PlaybackState
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import android.util.Log
 import org.json.JSONObject
 
@@ -27,16 +26,17 @@ import org.json.JSONObject
  * Plays the adhan (then the dua, when chosen) as a media-playback
  * foreground service: an ongoing notification with «إيقاف», and a
  * MediaSession so the volume keys change the adhan's volume and nothing
- * else. Turning the screen off (the power key) stops it.
+ * else. Locking the screen leaves the audio queue playing.
  */
 class AdhanService : Service() {
     private var player: MediaPlayer? = null
     private var session: MediaSession? = null
     private var queue: List<String> = emptyList()
     private var index = 0
-    private var screenOff: BroadcastReceiver? = null
     private var preview = false
     private var quiet = false
+    private var salawatCueFor = 0L
+    private val isBeforeCue get() = quiet && salawatCueFor > 0L
 
     /** The foreground notice of what plays now (kept when a cue is dropped). */
     private var shown: Notification? = null
@@ -120,6 +120,7 @@ class AdhanService : Service() {
         }
         preview = intent?.getBooleanExtra("preview", false) ?: false
         quiet = incomingQuiet
+        salawatCueFor = alert?.optLong("salawatCueFor") ?: 0L
         volume = if (intent?.hasExtra("volume") == true) {
             intent.getDoubleExtra("volume", AlarmVolume.DEFAULT)
         } else {
@@ -153,21 +154,23 @@ class AdhanService : Service() {
             if (!preview) alert?.let { AdhanGate.postNotice(this, it, silent = true) }
             return START_NOT_STICKY
         }
-        if (!requestFocus() && !AdhanPolicy.soundsWithoutFocus(Build.VERSION.SDK_INT)) {
+        if (!playing && !requestFocus() && !AdhanPolicy.soundsWithoutFocus(Build.VERSION.SDK_INT)) {
             finish()
             if (!preview) alert?.let { AdhanGate.postNotice(this, it, silent = true) }
             return START_NOT_STICKY
         }
         releasePlayer()
         // An alert with nothing on the device still sounds: the tone.
-        queue = if (files.isEmpty()) listOf(TONE) else files
+        queue = AdhanPolicy.withoutPlayedSalawat(
+            files,
+            cueHandled = !quiet && AdhanGate.salawatCueHandled(this, salawatCueFor),
+        ).ifEmpty { listOf(TONE) }
         index = 0
         startSession(title)
-        listenScreenOff()
-        playCurrent()
         endedOnTone = false
         playing = true
-        onPlaying?.invoke(true)
+        if (!isBeforeCue) onPlaying?.invoke(true)
+        playCurrent()
         return START_NOT_STICKY
     }
 
@@ -212,6 +215,7 @@ class AdhanService : Service() {
 
     /** The reader stopped it: it does not start again for a while. */
     private fun userStop() {
+        if (quiet) AdhanGate.markSalawatCueHandled(this, salawatCueFor)
         AdhanGate.markStopped(this, quiet = quiet)
         finish()
     }
@@ -319,19 +323,6 @@ class AdhanService : Service() {
         )
     }
 
-    private fun listenScreenOff() {
-        if (screenOff != null) return
-        screenOff = object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) = userStop()
-        }
-        val filter = IntentFilter(Intent.ACTION_SCREEN_OFF)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(screenOff, filter, RECEIVER_NOT_EXPORTED)
-        } else {
-            registerReceiver(screenOff, filter)
-        }
-    }
-
     private fun playCurrent() {
         val src = queue.getOrNull(index) ?: return finish()
         if (src == TONE) return playTone()
@@ -340,7 +331,7 @@ class AdhanService : Service() {
         val remote = src.startsWith("http://") || src.startsWith("https://")
         if ((remote && !preview) || (!remote && !java.io.File(src).isFile)) {
             Log.w(TAG, "adhan source not playable: $src")
-            return if (index == 0) playTone() else finish()
+            return onFileFailed(isTone = false)
         }
         start(src, isTone = false)
     }
@@ -359,6 +350,8 @@ class AdhanService : Service() {
         releasePlayer()
         try {
             val p = MediaPlayer()
+            player = p
+            p.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK)
             p.setAudioAttributes(
                 AudioAttributes.Builder()
                     // The alarm stream: heard with the ringer or media muted.
@@ -374,26 +367,46 @@ class AdhanService : Service() {
                 p.setDataSource(src)
             }
             p.setOnCompletionListener {
+                if (player !== it) return@setOnCompletionListener
+                if (quiet && !isTone) AdhanGate.markSalawatCueHandled(this, salawatCueFor)
                 // The tone alone ended: the scene stays (the app is told).
                 if (isTone) endedOnTone = true
                 index++
                 releasePlayer()
                 if (!isTone && index < queue.size) playCurrent() else finish()
             }
-            p.setOnErrorListener { _, what, extra ->
+            p.setOnErrorListener { current, what, extra ->
+                if (player !== current) return@setOnErrorListener true
                 Log.e(TAG, "adhan playback error $what/$extra: $src")
-                if (isTone || preview) finish() else playTone()
+                onFileFailed(isTone)
                 true
             }
             p.setOnPreparedListener {
-                alarmVolume.apply(volume)
-                it.start()
+                if (player !== it) return@setOnPreparedListener
+                try {
+                    alarmVolume.apply(volume)
+                    it.start()
+                } catch (e: IllegalStateException) {
+                    Log.e(TAG, "adhan source could not start: $src", e)
+                    onFileFailed(isTone)
+                }
             }
-            player = p
             p.prepareAsync()
         } catch (e: Exception) {
             Log.e(TAG, "adhan source failed: $src", e)
-            if (isTone || preview) finish() else playTone()
+            onFileFailed(isTone)
+        }
+    }
+
+    private fun onFileFailed(isTone: Boolean) {
+        releasePlayer()
+        when {
+            isTone || preview || quiet -> finish()
+            index == 0 -> playTone()
+            else -> {
+                index++
+                playCurrent()
+            }
         }
     }
 
@@ -412,13 +425,6 @@ class AdhanService : Service() {
         releasePlayer()
         abandonFocus()
         alarmVolume.restore()
-        screenOff?.let {
-            try {
-                unregisterReceiver(it)
-            } catch (_: Exception) {
-            }
-        }
-        screenOff = null
         session?.release()
         session = null
         // Only a sound that really played reports «stopped»: a stop sent
@@ -426,7 +432,7 @@ class AdhanService : Service() {
         // not turn the app's fresh «playing» back off.
         val was = playing
         playing = false
-        if (was) onPlaying?.invoke(false)
+        if (was && !isBeforeCue) onPlaying?.invoke(false)
         onFinished?.invoke()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -442,12 +448,6 @@ class AdhanService : Service() {
         releasePlayer()
         abandonFocus()
         alarmVolume.restore()
-        screenOff?.let {
-            try {
-                unregisterReceiver(it)
-            } catch (_: Exception) {
-            }
-        }
         session?.release()
         super.onDestroy()
     }
