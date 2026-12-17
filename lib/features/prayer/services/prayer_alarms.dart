@@ -516,21 +516,33 @@ class PrayerAlarms {
   /// How long after «جرّب الأذان» the test alert fires.
   static const testDelay = Duration(seconds: 10);
 
-  /// «جرّب الأذان»: the chosen adhan (full or short, then the dua when on)
-  /// through the same path as a real alert, [testDelay] from now. Android:
-  /// the exact alarm and the adhan service. Apple: a notification with the
-  /// short cut as its sound (heard in front too). Desktop: the app plays
-  /// it. Returns when it is scheduled.
+  /// «جرّب الأذان»: the whole flow of a prayer's adhan, through the same
+  /// path as a real alert, [testDelay] from now: the salawat before the
+  /// adhan when chosen (it plays first, then the adhan), or the salawat
+  /// after it in the reader's order with the dua. Android: the exact
+  /// alarm and the adhan service. Apple: a notification with the short
+  /// cut as its sound (heard in front too); macOS and the desktops: the
+  /// app plays the queue. Returns when it is scheduled.
   /// [prayer]: that prayer's own adhan («جرّب» in its sheet).
   Future<void> testAdhan(
     PrayerSettings s,
     AppLocalizations l, {
-    required Future<void> Function() playInApp,
     PrayerKind? prayer,
     void Function(String location)? showScene,
   }) async {
     final at = DateTime.now().add(testDelay);
-    final files = await adhanFiles(s, prayer: prayer);
+    final placement = prayer == null ? s.salawatAdhan : s.salawatFor(prayer);
+    final salawat = placement == SalawatPlacement.off
+        ? null
+        : await salawatFile();
+    final files = [
+      if (salawat != null && placement == SalawatPlacement.before) salawat,
+      ...await adhanFiles(
+        s,
+        prayer: prayer,
+        salawatAfter: salawat != null && placement == SalawatPlacement.after,
+      ),
+    ];
     // A test never claims a real prayer time: its own title, the next
     // prayer's scene.
     final place = s.place;
@@ -585,9 +597,46 @@ class PrayerAlarms {
         body: body,
         payload: payload,
       );
-      if (mac) Timer(testDelay, () => unawaited(playInApp()));
+      if (mac) {
+        Timer(
+          testDelay,
+          () => unawaited(_playTest(files, slugNow, s, prayer, title, body)),
+        );
+      }
       return;
     }
-    Timer(testDelay, () => unawaited(playInApp()));
+    Timer(
+      testDelay,
+      () => unawaited(_playTest(files, slugNow, s, prayer, title, body)),
+    );
+  }
+
+  /// The test's queue played by the app (macOS, the desktops), with its
+  /// parts so the scene names each one as it sounds.
+  Future<void> _playTest(
+    List<String> files,
+    String? slug,
+    PrayerSettings s,
+    PrayerKind? prayer,
+    String title,
+    String body,
+  ) async {
+    if (files.isEmpty) return;
+    final parts = await adhanPartsOf(files, slug ?? s.muezzin);
+    await native.play(
+      files,
+      title: title,
+      body: body,
+      volume: s.forPrayer(prayer).adhanVolume,
+      parts: parts,
+    );
   }
 }
+
+/// What each of [files] is, with its length: the dua and the salawat by
+/// their file names, the rest the adhan of [slug] (the muezzin the
+/// player resolved).
+Future<List<AdhanPart>> adhanPartsOf(List<String> files, String slug) async => [
+  for (final f in files)
+    (kind: adhanPartKindOf(f), slug: slug, length: await m4aDuration(File(f))),
+];

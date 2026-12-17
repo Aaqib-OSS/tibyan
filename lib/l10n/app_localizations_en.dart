@@ -8335,4 +8335,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sgAdhanAudioAction => 'Download';
+
+  @override
+  String adhanDuaTitle(String prayer) {
+    return 'The dua after $prayer prayer';
+  }
+
+  @override
+  String get adhanSalawatTitle =>
+      'Blessings and peace upon the Messenger of Allah';
+
+  @override
+  String get adhanVoiceShaarawy => 'By Sheikh al-Shaarawy';
+
+  @override
+  String get adhanVoiceMinshawi => 'By Sheikh al-Minshawi';
+
+  @override
+  String get duaAudioName => 'Sheikh al-Shaarawy\'s dua';
 }

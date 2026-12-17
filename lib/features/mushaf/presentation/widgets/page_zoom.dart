@@ -14,6 +14,9 @@ class MushafPageZoom extends StatefulWidget {
     this.spread = false,
     this.fitWidthHeight,
     this.fitWidthStorageKey,
+    this.initialScale,
+    this.initialOffset,
+    this.onTransform,
   });
 
   final Object resetToken;
@@ -22,6 +25,15 @@ class MushafPageZoom extends StatefulWidget {
   final bool spread;
   final double? fitWidthHeight;
   final PageStorageKey<String>? fitWidthStorageKey;
+
+  /// A remembered zoom of this page: the scale and the pan as fractions
+  /// of the viewport, restored when the page first lays out.
+  final double? initialScale;
+  final Offset? initialOffset;
+
+  /// Every change of the zoom and the pan (the pan as fractions of the
+  /// viewport), for the screen to remember for this page.
+  final void Function(double scale, Offset normalized)? onTransform;
 
   @override
   State<MushafPageZoom> createState() => _MushafPageZoomState();
@@ -33,6 +45,7 @@ class _MushafPageZoomState extends State<MushafPageZoom> {
   double _scale = 1;
   Offset _offset = Offset.zero;
   Offset? _hover;
+  bool _needsRestore = true;
   final _fitScroll = GlobalKey<FitWidthScrollState>();
   bool get _zoomed => _scale > 1;
 
@@ -43,7 +56,39 @@ class _MushafPageZoomState extends State<MushafPageZoom> {
       _scale = 1;
       _offset = Offset.zero;
       _hover = null;
+      _needsRestore = false;
     }
+  }
+
+  /// Restores this page's remembered zoom the first time it lays out.
+  void _restore(Size size) {
+    _needsRestore = false;
+    final s = (widget.initialScale ?? 1).clamp(1.0, _maxScale);
+    if (s <= 1) return;
+    _scale = s;
+    final n = widget.initialOffset;
+    _offset = n == null
+        ? Offset.zero
+        : _bounded(Offset(n.dx * size.width, n.dy * size.height), s, size);
+    if (_zoomed) {
+      // After the frame: the screen updates its own state on this.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onZoomChanged(_zoomed);
+      });
+    }
+  }
+
+  void _notifyTransform(Size size) {
+    final onTransform = widget.onTransform;
+    if (onTransform == null) return;
+    final offset = _bounded(_offset, _scale, size);
+    onTransform(
+      _scale,
+      Offset(
+        size.width == 0 ? 0 : offset.dx / size.width,
+        size.height == 0 ? 0 : offset.dy / size.height,
+      ),
+    );
   }
 
   Offset _bounded(Offset offset, double scale, Size size) => Offset(
@@ -63,6 +108,7 @@ class _MushafPageZoomState extends State<MushafPageZoom> {
       );
       _scale = clamped;
     });
+    _notifyTransform(size);
     if (wasZoomed != _zoomed) widget.onZoomChanged(_zoomed);
   }
 
@@ -100,6 +146,7 @@ class _MushafPageZoomState extends State<MushafPageZoom> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = constraints.biggest;
+        if (_needsRestore) _restore(size);
         void step(double factor) {
           final anchor =
               _hover ??

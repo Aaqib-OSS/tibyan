@@ -348,6 +348,10 @@ class AdhanService : Service() {
 
     private fun start(src: String, isTone: Boolean) {
         releasePlayer()
+        if (!isTone) {
+            currentSource = src
+            onPart?.invoke(src)
+        }
         try {
             val p = MediaPlayer()
             player = p
@@ -425,6 +429,7 @@ class AdhanService : Service() {
         releasePlayer()
         abandonFocus()
         alarmVolume.restore()
+        currentSource = null
         session?.release()
         session = null
         // Only a sound that really played reports «stopped»: a stop sent
@@ -493,6 +498,13 @@ class AdhanService : Service() {
         /** The last sound was the fallback tone, played to its end. */
         @Volatile
         var endedOnTone = false
+
+        /** The file sounding now (null while idle or on the tone). */
+        @Volatile
+        var currentSource: String? = null
+
+        /** Told when each file of the queue starts (the adhan screen's texts). */
+        var onPart: ((String) -> Unit)? = null
 
         fun start(
             ctx: Context,

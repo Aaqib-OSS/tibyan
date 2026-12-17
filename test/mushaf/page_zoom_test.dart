@@ -126,6 +126,45 @@ void main() {
     expect(tester.getCenter(find.byKey(verse)).dy, inInclusiveRange(0, 600));
   });
 
+  testWidgets('a remembered zoom and pan are restored and changes reported', (
+    tester,
+  ) async {
+    final changes = <(double, Offset)>[];
+    var zoomed = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(platform: TargetPlatform.android),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: MushafPageZoom(
+            resetToken: 0,
+            initialScale: 2,
+            initialOffset: const Offset(-0.1, -0.1),
+            onZoomChanged: (z) => zoomed = z,
+            onTransform: (s, o) => changes.add((s, o)),
+            child: const SizedBox(key: verse, width: 400, height: 400),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(zoomed, isTrue);
+    final size = tester.getSize(find.byType(MushafPageZoom));
+    final rect = tester.getRect(find.byKey(verse));
+    expect(rect.width, closeTo(size.width * 2, 1));
+    expect(rect.left, closeTo(-size.width * 0.1, 1));
+    // Panning is reported back for the screen to remember.
+    await tester.dragFrom(
+      Offset(size.width / 2, size.height * .6),
+      const Offset(40, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(changes, isNotEmpty);
+    expect(changes.last.$1, closeTo(2, 0.001));
+    expect(changes.last.$2.dx, closeTo(-0.1 + 40 / size.width, 0.001));
+  });
+
   testWidgets('desktop buttons zoom and paging clears the zoom', (
     tester,
   ) async {

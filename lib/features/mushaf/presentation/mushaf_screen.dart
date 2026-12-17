@@ -86,6 +86,7 @@ import '../../../core/ui/responsive.dart';
 import 'page_spreads.dart';
 import 'widgets/page_turn_effect.dart';
 import 'widgets/page_zoom.dart';
+import 'mushaf_zoom_memory.dart';
 import 'widgets/art_frame.dart';
 import 'widgets/fasil_bookmarks.dart';
 import 'widgets/fasil_sheet.dart';
@@ -312,6 +313,9 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
   late final ReadingTracker _tracker;
   late final AppLifecycleListener _lifecycle;
 
+  /// Each page's remembered zoom and pan, on the device.
+  late final MushafZoomMemory _zoomMemory;
+
   /// No sajdah card during a hifz test; read now, as ref is not usable in
   /// dispose.
   late final SajdahMuted _sajdahMuted = ref.read(sajdahMutedProvider.notifier);
@@ -349,6 +353,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     // The weights of the pages, at hand before the first page counts.
     ref.read(quranIndexProvider.future).ignore();
     ref.read(editionPagesProvider(ref.read(editionProvider)).future).ignore();
+    _zoomMemory = MushafZoomMemory(ref.read(sharedPreferencesProvider));
     // The picture is taken on leaving focus elsewhere. On Android even
     // «inactive» is too late: the engine draws the picture after the call,
     // when the surface may be gone, and Impeller's OpenGL backend crashed
@@ -358,7 +363,10 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       onInactive: defaultTargetPlatform == TargetPlatform.android
           ? null
           : _captureSnapshot,
-      onHide: _tracker.end,
+      onHide: () {
+        _tracker.end();
+        _zoomMemory.flush();
+      },
       onShow: _trackPage,
     );
     // Opened by «متابعة القراءة» with a picture of the page left: shown at
@@ -400,6 +408,8 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     if (controller == null) return;
     if (!controller.hasClients) {
       controller.dispose();
+      _zoomedIndex = null;
+      _zoomedController = null;
       _controller = PageController(initialPage: _indexOf(start));
       _page = start;
       return;
@@ -688,6 +698,8 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
       _page = start;
       if (_selA != null) _pageA = _pageB = start;
       _barHold = null;
+      _zoomedIndex = null;
+      _zoomedController = null;
       _controller = PageController(initialPage: _indexOf(start));
     });
     _trackPage();
@@ -935,6 +947,7 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     _ticker?.dispose();
     _vertical?.dispose();
     _controller?.dispose();
+    _zoomMemory.dispose();
     super.dispose();
   }
 
@@ -963,10 +976,19 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
 
   int? _zoomedIndex;
   PageController? _zoomedController;
-  int _zoomReset = 0;
 
   bool get _isPageZoomed =>
       _zoomedIndex != null && identical(_zoomedController, _controller);
+
+  /// The pager's index now (the page turned to, while a turn settles).
+  int get _pagerIndex {
+    final c = _controller;
+    if (c != null && c.hasClients) {
+      final p = c.page;
+      if (p != null) return p.round();
+    }
+    return _indexOf(_page);
+  }
 
   Widget _zoomablePage(
     int index,
@@ -974,28 +996,48 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     bool spread = false,
     double? fitWidthHeight,
     PageStorageKey<String>? fitWidthStorageKey,
-  }) => MushafPageZoom(
-    resetToken: (_controller, _zoomReset),
-    spread: spread,
-    fitWidthHeight: fitWidthHeight,
-    fitWidthStorageKey: fitWidthStorageKey,
-    onZoomChanged: (zoomed) => setState(() {
-      _zoomedIndex = zoomed ? index : null;
-      _zoomedController = zoomed ? _controller : null;
-    }),
-    child: child,
-  );
+  }) {
+    final edition = ref.read(editionProvider).name;
+    final page = _pagesAt(index).first;
+    final saved = _zoomMemory.of(edition, page);
+    return MushafPageZoom(
+      resetToken: _zoomMemory,
+      spread: spread,
+      fitWidthHeight: fitWidthHeight,
+      fitWidthStorageKey: fitWidthStorageKey,
+      initialScale: saved?.scale,
+      initialOffset: saved == null ? null : Offset(saved.dx, saved.dy),
+      onTransform: (scale, normalized) =>
+          _zoomMemory.save(edition, page, scale, normalized),
+      onZoomChanged: (zoomed) {
+        // A neighbouring page restored from memory says nothing about the
+        // page on screen.
+        if (zoomed && index != _pagerIndex) return;
+        setState(() {
+          _zoomedIndex = zoomed ? index : null;
+          _zoomedController = zoomed ? _controller : null;
+        });
+      },
+      child: child,
+    );
+  }
 
   /// The pager turned to [index] (a page, or a spread). The pager reports
   /// this half way through the turn; the page's state, overlays and saved
   /// position wait for the turn to finish, so the animation keeps the
   /// frame budget.
   Future<void> _onPageChanged(int index) async {
-    if (_isPageZoomed && _zoomedIndex != index) {
+    // A page left zoomed shows its remembered zoom again; the pager stays
+    // still while it does.
+    final zoomed =
+        index < _spreads.count &&
+        _zoomMemory.of(ref.read(editionProvider).name, _pagesAt(index).first) !=
+            null;
+    final want = zoomed ? index : null;
+    if (_zoomedIndex != want) {
       setState(() {
-        _zoomedIndex = null;
-        _zoomedController = null;
-        _zoomReset++;
+        _zoomedIndex = want;
+        _zoomedController = zoomed ? _controller : null;
       });
     }
     // The khatm dua after the last page: the reading place stays on the
@@ -1112,6 +1154,8 @@ class _MushafScreenState extends ConsumerState<MushafScreen>
     setState(() {
       _spread = on;
       _barHold = null;
+      _zoomedIndex = null;
+      _zoomedController = null;
       _controller = PageController(initialPage: _indexOf(page));
     });
     WidgetsBinding.instance.addPostFrameCallback((_) => old?.dispose());

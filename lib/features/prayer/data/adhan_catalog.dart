@@ -56,6 +56,10 @@ List<String> adhanFilesFor({required bool apple}) => [
 /// The after-prayer dua (Sheikh al-Sha'rawi), downloaded with the first
 /// adhan when the reader turns it on.
 const duaSlug = 'extras';
+
+/// Sheikh al-Sha'rawi's photo (public domain), bundled with the app so
+/// the dua always shows it, even offline.
+const shaarawyPhotoAsset = 'assets/prayer/shaarawy.jpg';
 List<String> duaFilesFor({required bool apple}) => [
   'dua_shaarawy.m4a',
   if (apple) 'dua_shaarawy.caf',
@@ -72,6 +76,22 @@ List<String> salawatFilesFor({required bool apple}) => [
 
 /// The server (and device) folder of a download.
 String adhanFolderOf(String slug) => slug == salawatSlug ? duaSlug : slug;
+
+/// Muezzins who are also reciters in the bundled library
+/// (`assets/reciters/<id>.webp`): their photo shows even offline, and
+/// Sheikh al-Minshawi's shows with the salawat.
+const _bundledMuezzinPhotos = {
+  'minshawi': 1,
+  'abdulbasit': 3,
+  'banna': 4,
+  'mustafa_ismail': 5,
+};
+
+/// The bundled photo of a muezzin, or null when the app has none.
+String? muezzinPhotoAsset(String slug) {
+  final id = _bundledMuezzinPhotos[slug];
+  return id == null ? null : 'assets/reciters/$id.webp';
+}
 
 /// Parses a `SHA256SUMS` file: `<hex>  <path>` per line.
 Map<String, String> parseSums(String text) {

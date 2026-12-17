@@ -8448,4 +8448,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sgAdhanAudioAction => 'حمِّل';
+
+  @override
+  String adhanDuaTitle(String prayer) {
+    return 'دعاء ما بعد صلاة $prayer';
+  }
+
+  @override
+  String get adhanSalawatTitle => 'الصلاة والسلام على رسول الله';
+
+  @override
+  String get adhanVoiceShaarawy => 'بصوت الشيخ الشعراوي';
+
+  @override
+  String get adhanVoiceMinshawi => 'بصوت الشيخ المنشاوي';
+
+  @override
+  String get duaAudioName => 'دعاء الشيخ الشعراوي';
 }

@@ -124,6 +124,7 @@ class PrayerNative(
                     AdhanAlarms.test(ctx, call.arguments as Map<String, Any?>)
                     result.success(null)
                 }
+                "playingPart" -> result.success(AdhanService.currentSource)
                 "leaveLockScreen" -> {
                     (activity as? MainActivity)?.leaveLockScreen(call.argument<Boolean>("open") ?: false)
                     result.success(null)
@@ -170,6 +171,9 @@ class PrayerNative(
             val event = AdhanPolicy.endedEvent(playing, AdhanService.endedOnTone)
             if (playing) AdhanService.endedOnTone = false
             activity.runOnUiThread { channel.invokeMethod("playing", event) }
+        }
+        AdhanService.onPart = { src ->
+            activity.runOnUiThread { channel.invokeMethod("part", src) }
         }
     }
 

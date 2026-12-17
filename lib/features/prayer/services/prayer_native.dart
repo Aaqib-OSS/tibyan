@@ -86,6 +86,14 @@ class NativeAdhan {
 /// after it, or the salawat.
 enum AdhanPartKind { adhan, dua, salawat }
 
+/// What one of the adhan files is, by its name.
+AdhanPartKind adhanPartKindOf(String path) {
+  final name = p.basename(path);
+  if (name.startsWith('dua_shaarawy')) return AdhanPartKind.dua;
+  if (name.startsWith('salawat_minshawi')) return AdhanPartKind.salawat;
+  return AdhanPartKind.adhan;
+}
+
 typedef AdhanPart = ({AdhanPartKind kind, String? slug, Duration? length});
 
 /// What the app started playing and when: the screen names the part that
@@ -131,6 +139,9 @@ class PrayerNative {
         if (call.arguments == true) toneEnded.value = false;
         if (call.arguments == 'tone') toneEnded.value = true;
         playing.value = call.arguments == true;
+        if (call.arguments != true) playingPart.value = null;
+      } else if (call.method == 'part') {
+        playingPart.value = call.arguments as String?;
       }
     });
   }
@@ -149,6 +160,19 @@ class PrayerNative {
 
   /// What the app last started (null after a stop).
   final session = ValueNotifier<AdhanSession?>(null);
+
+  /// Android: the file the adhan service is playing now (reported as each
+  /// part of its queue starts). Null on the other players, where [session]
+  /// counts the parts from their lengths.
+  final playingPart = ValueNotifier<String?>(null);
+
+  /// Android: reads which file the service plays now (the scene may have
+  /// opened after the service had already started).
+  Future<void> syncPlayingPart() async {
+    if (!_android) return;
+    final src = await _call<String>('playingPart');
+    if (playingPart.value != src) playingPart.value = src;
+  }
 
   AudioPlayer? _desktop;
 
@@ -208,6 +232,7 @@ class PrayerNative {
   }) async {
     if (files.isEmpty) return;
     playingQuiet = quiet;
+    playingPart.value = null;
     session.value = parts == null ? null : AdhanSession(parts, DateTime.now());
     if (_mobileOrMac) {
       playing.value = true;
@@ -278,6 +303,7 @@ class PrayerNative {
     stoppedAt = DateTime.now();
     stoppedQuiet = playingQuiet;
     playing.value = false;
+    playingPart.value = null;
     session.value = null;
     if (_mobileOrMac) {
       await _call<void>('stop');

@@ -24,6 +24,7 @@ import '../services/prayer_desktop.dart';
 import '../services/prayer_runtime.dart';
 import '../services/prayer_alarms.dart' show prayerName;
 import 'adhan_library_screen.dart' show MuezzinAvatar;
+import 'adhan_preview_button.dart';
 import 'prayer_alert_sheet.dart' show PrayerAdhanRow;
 import 'prayer_enable.dart';
 import 'prayer_widgets.dart';
@@ -337,6 +338,11 @@ class PrayerSettingsScreen extends ConsumerWidget {
           ),
           SwitchListTile(
             key: const ValueKey('prayer-dua'),
+            secondary: AdhanPreviewButton(
+              key: const ValueKey('prayer-dua-play'),
+              slug: duaSlug,
+              name: l.duaAudioName,
+            ),
             title: Text(l.prayerDuaAfter),
             subtitle: Text(l.prayerDuaAfterNote),
             value: s.duaAfter,
@@ -349,6 +355,11 @@ class PrayerSettingsScreen extends ConsumerWidget {
           ),
           SwitchListTile(
             key: const ValueKey('prayer-salawat'),
+            secondary: AdhanPreviewButton(
+              key: const ValueKey('prayer-salawat-play'),
+              slug: salawatSlug,
+              name: l.salawatAudioName,
+            ),
             title: Text(l.salawatAdhanTitle),
             subtitle: Text(l.salawatAdhanNote),
             value: s.salawatAdhan != SalawatPlacement.off,
@@ -453,11 +464,6 @@ class PrayerSettingsScreen extends ConsumerWidget {
                               s.copyWith(custom: const {}),
                               l,
                               showScene: (loc) => unawaited(router.push(loc)),
-                              playInApp: () async =>
-                                  PrayerRuntime.instance?.playAdhan(
-                                    PrayerKind.maghrib,
-                                    general: true,
-                                  ),
                             );
                         messenger?.showSnackBar(
                           appToast(content: Text(l.adhanTestScheduled)),
