@@ -104,19 +104,19 @@ class _AdhanScreenState extends ConsumerState<AdhanScreen> {
     if (playing) _heard = true;
     // Only the fallback tone played: the scene stays until it is closed.
     if (!playing && _heard && !ref.read(prayerNativeProvider).toneEnded.value) {
-      unawaited(_close());
+      unawaited(_close(stopAudio: false));
     }
   }
 
   /// Stops the adhan (if any) and leaves, as «إيقاف الأذان» does.
-  Future<void> _close() async {
+  Future<void> _close({bool stopAudio = true}) async {
     if (_closing || !mounted) return;
     _closing = true;
     _limit?.cancel();
     final native = ref.read(prayerNativeProvider);
     // The scene leaves even if the platform side fails to answer.
     try {
-      await native.stop().timeout(const Duration(seconds: 2));
+      if (stopAudio) await native.stop().timeout(const Duration(seconds: 2));
       await native.leaveLockScreen().timeout(const Duration(seconds: 2));
     } catch (_) {}
     if (!mounted) return;

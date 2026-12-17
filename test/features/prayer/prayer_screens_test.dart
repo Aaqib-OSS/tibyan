@@ -40,7 +40,7 @@ void main() {
     List overrides = const [],
   }) async {
     tester.view
-      ..physicalSize = const Size(390, 1600)
+      ..physicalSize = const Size(390, 1750)
       ..devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.view.reset);
@@ -426,6 +426,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
     expect(find.byType(AdhanScreen), findsNothing);
+    expect(native.stoppedAt, isNull);
   });
 
   testWidgets('the adhan alone still closes at three minutes, as before', (
@@ -621,6 +622,7 @@ void main() {
     );
     final row = find.byKey(const ValueKey('prayer-adhan-row-maghrib'));
     await tester.scrollUntilVisible(row, 200);
+    await tester.ensureVisible(row);
     await tester.tap(row);
     await settle(tester);
     await tester.tap(find.byKey(const ValueKey('prayer-mode-custom')));
@@ -644,6 +646,7 @@ void main() {
     );
     final row = find.byKey(const ValueKey('prayer-adhan-row-maghrib'));
     await tester.scrollUntilVisible(row, 200);
+    await tester.ensureVisible(row);
     await tester.tap(row);
     await settle(tester);
     await tester.tap(find.byKey(const ValueKey('prayer-mode-custom')));

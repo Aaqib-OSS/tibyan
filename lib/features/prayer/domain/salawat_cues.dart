@@ -12,7 +12,10 @@ const salawatAdhanAppleMax = 5;
 /// after the adhan instead (the adhan is never delayed).
 const salawatStartGrace = Duration(seconds: 2);
 
-/// One salawat that must end exactly when [prayer]'s adhan starts.
+/// Allow for player startup and the small permitted delivery delay.
+const salawatStartBuffer = Duration(seconds: 3);
+
+/// One salawat scheduled to finish just before the adhan.
 class SalawatCue {
   const SalawatCue({
     required this.id,
@@ -23,7 +26,7 @@ class SalawatCue {
 
   final int id;
 
-  /// When it starts: the adhan alert's time minus the recording's length.
+  /// When it starts, allowing for the recording and player startup.
   final DateTime start;
   final PrayerKind prayer;
 
@@ -48,7 +51,7 @@ List<SalawatCue> planSalawatBefore(
     if (a.kind != AlertKind.atTime || a.sound != AlertSound.adhan) continue;
     if (a.late) continue;
     if (s.salawatFor(a.prayer) != SalawatPlacement.before) continue;
-    final start = a.at.subtract(length);
+    final start = a.at.subtract(length + salawatStartBuffer);
     if (start.isBefore(now)) continue;
     out.add(
       SalawatCue(

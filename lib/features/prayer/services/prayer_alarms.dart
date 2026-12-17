@@ -106,7 +106,7 @@ String? adhanSlugFor(
 ///   Library/Sounds; the full adhan plays only in the app (a tap on the
 ///   alert, or the app in front).
 /// - Android: an adhan alert is an exact alarm that starts the adhan
-///   service (MediaSession, «إيقاف», the power key stops it). Without the
+///   service (MediaSession and «إيقاف»). Without the
 ///   exact-alarm permission it falls back to a notification with the tone.
 /// - Windows: scheduled toasts as a fallback for the tray's adhan.
 /// - Linux: no system schedule: the running app shows the alerts itself
@@ -314,8 +314,9 @@ class PrayerAlarms {
     final files = <PrayerKind, List<String>>{};
     final withSalawat = <PrayerKind, List<String>>{};
     final shortFiles = <PrayerKind, List<String>>{};
+    final shortWithSalawat = <PrayerKind, List<String>>{};
     final slugs = <PrayerKind, String?>{};
-    // «الصلاة على النبي قبل الأذان»: its own alarm, timed to end as the
+    // «الصلاة على النبي قبل الأذان»: its own alarm, timed to finish before the
     // adhan starts; an adhan with no time left for it gets it after.
     final length = s.salawatAdhan == SalawatPlacement.off
         ? null
@@ -330,6 +331,9 @@ class PrayerAlarms {
           ? files[p]!
           : await adhanFiles(s, prayer: p, salawatAfter: true);
       shortFiles[p] = await adhanFiles(s, prayer: p, full: false);
+      shortWithSalawat[p] = s.salawatFor(p) == SalawatPlacement.off
+          ? shortFiles[p]!
+          : await adhanFiles(s, prayer: p, full: false, salawatAfter: true);
       slugs[p] = slugFor(s, p);
     }
     final appleSounds = apple
@@ -340,7 +344,9 @@ class PrayerAlarms {
       final salawatAfter = salawatAfterAdhan(
         s,
         a.prayer,
-        beforePlayed: cued.contains(a.at),
+        // Android checks completion at playback time. A scheduled cue
+        // can still be delayed or skipped by the system.
+        beforePlayed: !Platform.isAndroid && cued.contains(a.at),
       );
       final mine =
           (salawatAfter ? withSalawat[a.prayer] : files[a.prayer]) ??
@@ -363,7 +369,10 @@ class PrayerAlarms {
             stopLabel: l.adhanStop,
             playLabel: l.adhanPlay,
             prayerAt: a.prayerAt,
-            shortFiles: shortFiles[a.prayer] ?? const [],
+            shortFiles:
+                (salawatAfter ? shortWithSalawat : shortFiles)[a.prayer] ??
+                const [],
+            salawatCueFor: cued.contains(a.at) ? a.at : null,
             inUse: s.inUse.name,
           ),
         );
@@ -447,6 +456,7 @@ class PrayerAlarms {
             playLabel: l.adhanPlay,
             inUse: s.inUse.name,
             quiet: true,
+            salawatCueFor: c.adhanAt,
           ),
         );
       } else if (Platform.isIOS &&

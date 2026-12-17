@@ -5841,11 +5841,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get salawatBeforeNote =>
-      'The recording ends the moment the adhan starts on time. If there is not enough time before it, it plays after.';
+      'Playback starts early enough to allow for the recording and a short startup margin. If it misses that time, it plays in full after the adhan.';
 
   @override
   String get salawatAfterNote =>
-      'The recording plays right after the adhan ends, with the dua before or after it, in the order you choose.';
+      'Salawat plays after the adhan ends. If dua is enabled too, choose the order of the two recordings after the adhan.';
 
   @override
   String get salawatBeforeAdhanOf => 'Salawat before the adhan';
@@ -5867,7 +5867,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prayerDuaAfterNote =>
-      'By Sheikh al-Sha\'rawi, played when the adhan ends';
+      'Sheikh al-Sha’rawi’s dua plays only after the adhan ends.';
 
   @override
   String get prayerShuruqAlert => 'Sunrise alert';

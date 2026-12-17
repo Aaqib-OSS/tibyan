@@ -9869,13 +9869,13 @@ abstract class AppLocalizations {
   /// No description provided for @salawatBeforeNote.
   ///
   /// In ar, this message translates to:
-  /// **'ينتهي التسجيل لحظة بدء الأذان في وقته. وإن لم يتسع الوقت قبله يُشغَّل بعده.'**
+  /// **'يبدأ التسجيل قبل موعد الأذان بقدر مدته مع مهلة قصيرة للتشغيل. إذا فات وقته، يُشغَّل كاملًا بعد الأذان.'**
   String get salawatBeforeNote;
 
   /// No description provided for @salawatAfterNote.
   ///
   /// In ar, this message translates to:
-  /// **'يُشغَّل التسجيل بعد انتهاء الأذان مباشرة، ويتبعه الدعاء أو يسبقه بحسب الترتيب الذي تختاره.'**
+  /// **'تُشغَّل الصلاة على النبي بعد اكتمال الأذان. لو فعّلت الدعاء أيضًا، اختر ترتيب المقطعين بعد الأذان.'**
   String get salawatAfterNote;
 
   /// No description provided for @salawatBeforeAdhanOf.
@@ -9917,7 +9917,7 @@ abstract class AppLocalizations {
   /// No description provided for @prayerDuaAfterNote.
   ///
   /// In ar, this message translates to:
-  /// **'بصوت الشيخ الشعراوي، يُشغَّل بعد انتهاء الأذان'**
+  /// **'دعاء الشيخ الشعراوي. يُشغَّل بعد اكتمال الأذان فقط.'**
   String get prayerDuaAfterNote;
 
   /// No description provided for @prayerShuruqAlert.

@@ -5924,11 +5924,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get salawatBeforeNote =>
-      'ينتهي التسجيل لحظة بدء الأذان في وقته. وإن لم يتسع الوقت قبله يُشغَّل بعده.';
+      'يبدأ التسجيل قبل موعد الأذان بقدر مدته مع مهلة قصيرة للتشغيل. إذا فات وقته، يُشغَّل كاملًا بعد الأذان.';
 
   @override
   String get salawatAfterNote =>
-      'يُشغَّل التسجيل بعد انتهاء الأذان مباشرة، ويتبعه الدعاء أو يسبقه بحسب الترتيب الذي تختاره.';
+      'تُشغَّل الصلاة على النبي بعد اكتمال الأذان. لو فعّلت الدعاء أيضًا، اختر ترتيب المقطعين بعد الأذان.';
 
   @override
   String get salawatBeforeAdhanOf => 'الصلاة على النبي قبل الأذان';
@@ -5950,7 +5950,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prayerDuaAfterNote =>
-      'بصوت الشيخ الشعراوي، يُشغَّل بعد انتهاء الأذان';
+      'دعاء الشيخ الشعراوي. يُشغَّل بعد اكتمال الأذان فقط.';
 
   @override
   String get prayerShuruqAlert => 'تنبيه الشروق';

@@ -245,6 +245,7 @@ class PrayerRuntime {
   /// «الصلاة على النبي قبل الأذان» where the app plays the adhan itself.
   List<SalawatCue> _cues = const [];
   final _cueTimers = <int, Timer>{};
+  final _cueAdhanTimers = <int, Timer>{};
   final _cuePlayed = <int>{};
 
   Future<void> _planCues() async {
@@ -253,6 +254,22 @@ class PrayerRuntime {
     final length = s.salawatAdhan == SalawatPlacement.off
         ? null
         : await _c.read(prayerAlarmsProvider).salawatLength();
+    for (final timer in _cueTimers.values) {
+      timer.cancel();
+    }
+    _cueTimers.clear();
+    _cueAdhanTimers.removeWhere((key, timer) {
+      if (_plan.any(
+        (alert) =>
+            alert.at.millisecondsSinceEpoch == key &&
+            alert.kind == AlertKind.atTime &&
+            alert.sound == AlertSound.adhan,
+      )) {
+        return false;
+      }
+      timer.cancel();
+      return true;
+    });
     _cues = length == null
         ? const []
         : planSalawatBefore(_plan, s, length, DateTime.now());
@@ -267,7 +284,7 @@ class PrayerRuntime {
   );
 
   /// Arms the cues starting before the next check: exact timers for the
-  /// salawat and for its adhan, so the one ends as the other starts.
+  /// salawat and for its adhan, with startup time allowed before the adhan.
   void _armCues(DateTime now) {
     for (final c in _cues) {
       final key = c.adhanAt.millisecondsSinceEpoch;
@@ -277,20 +294,30 @@ class PrayerRuntime {
       // Too late to play it whole: the adhan brings it after.
       if (-lead > salawatStartGrace) continue;
       _cueTimers[key] = Timer(lead.isNegative ? Duration.zero : lead, () {
+        _cueTimers.remove(key);
         unawaited(_playCue(c));
       });
       final alert = _plan
-          .where((a) => a.at == c.adhanAt && a.prayer == c.prayer)
+          .where(
+            (a) =>
+                a.at == c.adhanAt &&
+                a.prayer == c.prayer &&
+                a.kind == AlertKind.atTime &&
+                a.sound == AlertSound.adhan,
+          )
           .firstOrNull;
       if (alert != null) {
-        Timer(c.adhanAt.difference(DateTime.now()), () {
+        _cueAdhanTimers[key]?.cancel();
+        _cueAdhanTimers[key] = Timer(c.adhanAt.difference(DateTime.now()), () {
+          _cueAdhanTimers.remove(key);
           if (Platform.isIOS && !_front) return;
+          if (_c.read(prayerNativeProvider).adhanHeld) return;
           if (wasPlayed(alert.prayerAt)) return;
           markPlayed(alert.prayerAt);
           unawaited(
             playAdhan(
               alert.prayer,
-              salawatAfter: false,
+              salawatAfter: salawatAfterFor(alert.prayer, alert.at),
             ).then((_) => onAdhan?.call(alert.prayer, alert.prayerAt)),
           );
         });
@@ -301,12 +328,20 @@ class PrayerRuntime {
   Future<void> _playCue(SalawatCue c) async {
     if (Platform.isIOS && !_front) return;
     final native = _c.read(prayerNativeProvider);
-    if (native.stoppedRecently || native.adhanPlaying) return;
+    final key = c.adhanAt.millisecondsSinceEpoch;
+    if (_cuePlayed.contains(key) ||
+        native.stoppedRecently ||
+        native.adhanPlaying) {
+      return;
+    }
     // Late: it would run into the adhan, which always starts on time.
     if (DateTime.now().difference(c.start) > salawatStartGrace) return;
     final path = await _c.read(prayerAlarmsProvider).salawatFile();
-    if (path == null) return;
-    _cuePlayed.add(c.adhanAt.millisecondsSinceEpoch);
+    if (path == null ||
+        DateTime.now().difference(c.start) > salawatStartGrace) {
+      return;
+    }
+    _cuePlayed.add(key);
     final l = _l;
     await native.play(
       [path],
@@ -430,10 +465,16 @@ class PrayerRuntime {
       ),
   ];
 
-  void dispose() {
-    for (final t in _cueTimers.values) {
-      t.cancel();
+  void _cancelCueTimers() {
+    for (final timer in [..._cueTimers.values, ..._cueAdhanTimers.values]) {
+      timer.cancel();
     }
+    _cueTimers.clear();
+    _cueAdhanTimers.clear();
+  }
+
+  void dispose() {
+    _cancelCueTimers();
     _tick?.cancel();
     _debounce?.cancel();
   }

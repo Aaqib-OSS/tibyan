@@ -59,6 +59,15 @@ object AdhanGate {
     fun hasFired(ctx: Context, prayerAt: Long): Boolean =
         AdhanPolicy.FiredLog(prefs(ctx).getString(FIRED, null)).has(prayerAt)
 
+    private const val HANDLED_SALAWAT_CUE = "handledSalawatCue"
+
+    fun markSalawatCueHandled(ctx: Context, adhanAt: Long) {
+        if (adhanAt > 0) prefs(ctx).edit().putLong(HANDLED_SALAWAT_CUE, adhanAt).apply()
+    }
+
+    fun salawatCueHandled(ctx: Context, adhanAt: Long): Boolean =
+        adhanAt > 0 && prefs(ctx).getLong(HANDLED_SALAWAT_CUE, 0L) == adhanAt
+
     /** [quiet]: what was stopped was the salawat, not an adhan. */
     fun markStopped(ctx: Context, quiet: Boolean = false) {
         prefs(ctx).edit()

@@ -55,23 +55,29 @@ void main() {
     expect(back.salawatFor(PrayerKind.shuruq), SalawatPlacement.off);
   });
 
-  test('«before» starts exactly its length before the adhan, which keeps '
-      'its time', () {
-    const len = Duration(seconds: 28, milliseconds: 500);
-    final s = const PrayerSettings().copyWith(
-      salawatAdhan: SalawatPlacement.before,
-    );
-    final cues = planSalawatBefore(
-      [atTime(PrayerKind.dhuhr, dhuhr)],
-      s,
-      len,
-      dhuhr.subtract(const Duration(hours: 1)),
-    );
-    expect(cues, hasLength(1));
-    expect(cues.single.start.add(len), dhuhr);
-    expect(cues.single.adhanAt, dhuhr);
-    expect(salawatAfterAdhan(s, PrayerKind.dhuhr, beforePlayed: true), isFalse);
-  });
+  test(
+    '«before» allows for player startup without moving the adhan, which keeps '
+    'its time',
+    () {
+      const len = Duration(seconds: 28, milliseconds: 500);
+      final s = const PrayerSettings().copyWith(
+        salawatAdhan: SalawatPlacement.before,
+      );
+      final cues = planSalawatBefore(
+        [atTime(PrayerKind.dhuhr, dhuhr)],
+        s,
+        len,
+        dhuhr.subtract(const Duration(hours: 1)),
+      );
+      expect(cues, hasLength(1));
+      expect(cues.single.start.add(len + salawatStartBuffer), dhuhr);
+      expect(cues.single.adhanAt, dhuhr);
+      expect(
+        salawatAfterAdhan(s, PrayerKind.dhuhr, beforePlayed: true),
+        isFalse,
+      );
+    },
+  );
 
   test('no time left for «before»: no cue, it plays after the adhan', () {
     const len = Duration(seconds: 30);

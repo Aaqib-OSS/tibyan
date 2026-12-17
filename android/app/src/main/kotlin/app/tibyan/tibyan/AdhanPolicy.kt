@@ -21,7 +21,7 @@ object AdhanPolicy {
         /** The adhan as chosen (full or short, then the dua). */
         FULL,
 
-        /** The short cut only. */
+        /** The short adhan followed by the enabled recordings. */
         SHORT,
 
         /** A notification with a light sound and «تشغيل الأذان». */
@@ -30,6 +30,10 @@ object AdhanPolicy {
         /** A silent notification with «تشغيل الأذان» (during a call). */
         SILENT_NOTICE,
     }
+
+    fun withoutPlayedSalawat(files: List<String>, cueHandled: Boolean): List<String> =
+        if (cueHandled) files.filterNot { it.substringAfterLast('/') == "salawat_minshawi.m4a" }
+        else files
 
     /** «عندما يكون الهاتف قيد الاستخدام»: the setting's values. */
     const val IN_USE_NOTIFY = "notify"

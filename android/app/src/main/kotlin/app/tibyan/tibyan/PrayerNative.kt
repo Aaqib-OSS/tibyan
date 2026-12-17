@@ -363,6 +363,7 @@ object AdhanAlarms {
             o.put("playLabel", a["playLabel"] as? String ?: "")
             // Not an adhan (the salawat reminder): no full-screen adhan.
             o.put("quiet", a["quiet"] as? Boolean ?: false)
+            o.put("salawatCueFor", (a["salawatCueFor"] as? Number)?.toLong() ?: 0L)
             // Already fired (or stopped): a reschedule never re-arms it.
             if (AdhanGate.hasFired(ctx, o.getLong("prayerAt"))) continue
             now.put(o)
@@ -423,11 +424,18 @@ object AdhanAlarms {
             if (at <= now) continue
             if (AdhanGate.hasFired(ctx, o.optLong("prayerAt", at))) continue
             try {
-                am.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    at,
-                    intent(ctx, o.getInt("id"), o),
-                )
+                val operation = intent(ctx, o.getInt("id"), o)
+                if (o.optLong("salawatCueFor") > 0L) {
+                    // The cue and the adhan are close together. Idle-mode
+                    // throttling must not make the second alarm wait.
+                    val show = PendingIntent.getActivity(
+                        ctx, 0, Intent(ctx, MainActivity::class.java),
+                        PendingIntent.FLAG_IMMUTABLE,
+                    )
+                    am.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), operation)
+                } else {
+                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
+                }
             } catch (_: SecurityException) {
                 return
             }
