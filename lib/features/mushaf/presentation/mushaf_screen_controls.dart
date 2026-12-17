@@ -303,6 +303,84 @@ class _BottomControls extends StatelessWidget {
   Widget build(BuildContext context) =>
       LookTheme(child: Builder(builder: _dressed));
 
+  Widget _actionBar(AppLocalizations l) {
+    final modes = [
+      IconButton.filledTonal(
+        tooltip: l.reciteMode,
+        isSelected: recite,
+        onPressed: onRecite,
+        icon: const Icon(Icons.visibility_outlined),
+      ),
+      IconButton.filledTonal(
+        tooltip: l.memorizeMode,
+        isSelected: memorize,
+        onPressed: onMemorize,
+        icon: const Icon(Icons.psychology_outlined),
+      ),
+      IconButton.filledTonal(
+        tooltip: l.listen,
+        isSelected: listening,
+        onPressed: onListen,
+        icon: const Icon(Icons.headphones_outlined),
+      ),
+    ];
+    final views = [
+      IconButton.filledTonal(
+        tooltip: l.oneVerse,
+        onPressed: onOneVerse,
+        icon: const Icon(Icons.screen_rotation_outlined),
+      ),
+      IconButton.filledTonal(
+        tooltip: l.continuousView,
+        onPressed: onContinuous,
+        icon: const Icon(Icons.view_agenda_outlined),
+      ),
+      IconButton.filledTonal(
+        tooltip: l.autoScroll,
+        onPressed: onAutoScroll,
+        icon: const Icon(Icons.keyboard_double_arrow_down),
+      ),
+    ];
+
+    Widget group(List<Widget> children, {double spacing = 8}) => Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: spacing,
+      runSpacing: 6,
+      children: children,
+    );
+
+    return LayoutBuilder(
+      key: const ValueKey('mushaf-page-actions'),
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= 600;
+        final pageButton = wide
+            ? FilledButton.tonalIcon(
+                onPressed: onGoTo,
+                icon: const Icon(Icons.menu_book_outlined, size: 18),
+                label: Text(l.goToPage, textAlign: TextAlign.center),
+              )
+            : IconButton.filled(
+                tooltip: l.goToPage,
+                onPressed: onGoTo,
+                icon: const Icon(Icons.menu_book_outlined),
+              );
+
+        if (!wide) return group([...modes, pageButton, ...views], spacing: 4);
+
+        // Use thirds of the available width so the jump button stays in
+        // the middle in either text direction.
+        return Row(
+          children: [
+            Expanded(child: group(modes)),
+            Expanded(child: Center(child: pageButton)),
+            Expanded(child: group(views)),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _dressed(BuildContext context) {
     final t = context.tokens.colors;
     final l = AppLocalizations.of(context);
@@ -380,62 +458,7 @@ class _BottomControls extends StatelessWidget {
                   ],
                 )
               else
-                Row(
-                  children: [
-                    IconButton.filledTonal(
-                      tooltip: l.reciteMode,
-                      isSelected: recite,
-                      onPressed: onRecite,
-                      icon: const Icon(Icons.visibility_outlined),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton.filledTonal(
-                      tooltip: l.memorizeMode,
-                      isSelected: memorize,
-                      onPressed: onMemorize,
-                      icon: const Icon(Icons.psychology_outlined),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton.filledTonal(
-                      tooltip: l.listen,
-                      isSelected: listening,
-                      onPressed: onListen,
-                      icon: const Icon(Icons.headphones_outlined),
-                    ),
-                    const Spacer(),
-                    // On a narrow phone the labelled button gives way (it
-                    // shrinks) so the five tools beside it stay on screen.
-                    Flexible(
-                      flex: 8,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: FilledButton.tonalIcon(
-                          onPressed: onGoTo,
-                          icon: const Icon(Icons.menu_book_outlined, size: 18),
-                          label: Text(l.goToPage),
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    IconButton.filledTonal(
-                      tooltip: l.oneVerse,
-                      onPressed: onOneVerse,
-                      icon: const Icon(Icons.screen_rotation_outlined),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton.filledTonal(
-                      tooltip: l.continuousView,
-                      onPressed: onContinuous,
-                      icon: const Icon(Icons.view_agenda_outlined),
-                    ),
-                    const SizedBox(width: 8),
-                    IconButton.filledTonal(
-                      tooltip: l.autoScroll,
-                      onPressed: onAutoScroll,
-                      icon: const Icon(Icons.keyboard_double_arrow_down),
-                    ),
-                  ],
-                ),
+                _actionBar(l),
               const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.symmetric(
