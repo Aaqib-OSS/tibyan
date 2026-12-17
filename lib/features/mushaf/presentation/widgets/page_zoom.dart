@@ -249,6 +249,7 @@ class _PagePinch extends OneSequenceGestureRecognizer {
 
   @override
   void rejectGesture(int pointer) {
+    resolvePointer(pointer, GestureDisposition.rejected);
     _points.remove(pointer);
     stopTrackingPointer(pointer);
   }
