@@ -8,8 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 enum AdhkarTime { morning, evening }
 
 /// One dhikr exactly as Seen-Arabic's Morning-And-Evening-Adhkar-DB
-/// publishes it (assets/adhkar, commit 39d422fb3e3a). Nothing here is
-/// edited or written by the app.
+/// publishes it (assets/adhkar, commit 39d422fb3e3a), with the documented
+/// vocalization correction applied when loading.
 @immutable
 class AdhkarItem {
   const AdhkarItem({
@@ -43,7 +43,11 @@ class AdhkarItem {
 
   factory AdhkarItem.fromJson(Map<String, dynamic> j) => AdhkarItem(
     order: (j['order'] as num).toInt(),
-    content: _s(j['content']),
+    // Hisn al-Muslim, evening variant of the supplication sourced to Abu Dawud 5084.
+    content: j['order'] == 24
+        ? _s(j['content'])
+              .replaceFirst('وَشَرَّ مَا بَعْدَهَا', 'وَشَرِّ مَا بَعْدَهَا')
+        : _s(j['content']),
     count: (j['count'] as num?)?.toInt() ?? 1,
     countDescription: _s(j['count_description']),
     fadl: _s(j['fadl']),

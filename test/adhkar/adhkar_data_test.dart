@@ -33,7 +33,7 @@ void main() {
       );
     });
 
-    test('parsed as published: 34 items, morning and evening by type', () {
+    test('34 items, morning and evening by type', () {
       final ar = parseAdhkar(File('assets/adhkar/ar.json').readAsStringSync());
       final en = parseAdhkar(File('assets/adhkar/en.json').readAsStringSync());
       expect(ar, hasLength(34));
@@ -50,6 +50,10 @@ void main() {
         expect(en[i].translation, isNotEmpty);
       }
       expect(ar.first.order, 1);
+      expect(
+        ar.singleWhere((item) => item.order == 24).content,
+        contains('وَشَرِّ مَا بَعْدَهَا'),
+      );
     });
   });
 

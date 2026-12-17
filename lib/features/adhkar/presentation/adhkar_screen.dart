@@ -192,6 +192,14 @@ class _AdhkarCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final t = context.tokens.colors;
     final digits = NumberFormatter(Locale(l.localeName));
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
+    final countLabel = switch (item.order) {
+      1 => ar ? 'افتتاح الأذكار' : 'Opening praise',
+      3 => ar ? 'مرة واحدة في الليل' : 'Once at night',
+      27 => ar ? 'مرة واحدة بعد صلاة الفجر' : 'Once after Fajr prayer',
+      32 => ar ? 'مئة مرة في اليوم' : 'One hundred times a day',
+      _ => item.countDescription,
+    };
     final complete = count >= item.count;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -210,7 +218,7 @@ class _AdhkarCard extends StatelessWidget {
             button: true,
             enabled: !complete,
             label:
-                '${item.content}. ${item.countDescription}. '
+                '${item.content}. $countLabel. '
                 '${l.adhkarCount(digits(count), digits(item.count))}',
             excludeSemantics: true,
             child: InkWell(
@@ -254,7 +262,7 @@ class _AdhkarCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            item.countDescription,
+                            countLabel,
                             style: TextStyle(color: t.muted),
                           ),
                         ),
