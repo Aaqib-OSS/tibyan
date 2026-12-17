@@ -4,6 +4,20 @@ All notable changes to Tibyan are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.0.2] (build 76)
+
+### Added
+- «شاشة الأذان»: صورة الشيخ الذي يقرأ الآن في دائرة فوق الأزرار — صورة المؤذن أثناء الأذان، وصورة الشيخ الشعراوي أثناء دعاء ما بعد الصلاة، وصورة الشيخ المنشاوي أثناء «الصلاة والسلام على رسول الله» — ويتغيّر العنوان ونص «بصوت الشيخ …» معهما.
+- زر تشغيل لدعاء الشيخ الشعراوي و«الصلاة على النبي» بصوت الشيخ المنشاوي في «مركز التحميلات» و«إعدادات الأذان» و«إعدادات الأذكار».
+- دعاء الشيخ الشعراوي في «مركز التحميلات» › قسم الأذان: تحميل وحذف وتشغيل.
+- «تجربة الأذان» تشغّل التسلسل كاملًا: الأذان ثم الدعاء ثم الصلاة على النبي (أو الصلاة على النبي ثم الدعاء حسب الإعداد)، مع تبدّل الصورة والعنوان.
+- «المصحف»: يتذكّر زوم الصفحة وموضعها لكل صفحة، فإذا خرجت من التطبيق أو من الشاشة ورجعت فتحها في الموضع نفسه والزوم نفسه.
+- عنوان نافذة الديسكتوب (ويندوز وماك ولينكس): الاسم الكامل «تبيان - القرآن الكريم» أو «Tibyan - The Holy Quran» حسب لغة النظام.
+
+### Changed
+- صورة الشيخ في شاشة الأذان أصغر بنسبة ٣٠٪.
+- صورة الشيخ المنشاوي تظهر في «الصلاة على النبي» وفي قائمة المؤذنين حتى دون اتصال.
+
 ## [2.0.1] (build 75)
 
 ### Changed
@@ -662,7 +676,8 @@ Phase 0: foundation. No Quran or religious text appears in this release.
 4. Switch the language to English and back to Arabic; the layout should flip direction.
 5. Close and reopen the app: every choice should be kept.
 
-[Unreleased]: https://github.com/helalrules7/tibyan/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/helalrules7/tibyan/compare/v2.0.2...HEAD
+[2.0.2]: https://github.com/helalrules7/tibyan/compare/v2.0.0...v2.0.2
 [2.0.0]: https://github.com/helalrules7/tibyan/compare/v1.0.7...v2.0.0
 [1.0.7]: https://github.com/helalrules7/tibyan/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/helalrules7/tibyan/compare/v1.0.5...v1.0.6
